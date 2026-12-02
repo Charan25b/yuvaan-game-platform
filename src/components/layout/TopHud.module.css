@@ -1,0 +1,165 @@
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-chrome);
+  height: var(--hud-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  background-color: rgba(13, 16, 33, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: var(--border-ink-width) solid var(--border-subtle);
+}
+
+@media (min-width: 768px) {
+  .hud {
+    padding: 0 var(--space-4);
+  }
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.mobileBrand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .mobileBrand {
+    display: none;
+  }
+}
+
+.levelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--accent-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-comic-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .levelLink {
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .right {
+    gap: var(--space-2);
+  }
+}
+
+.scanLabel {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .scanLabel {
+    display: inline;
+  }
+}
+
+.iconBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+}
+
+.iconBtn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-surface-hover);
+}
+
+/* Placed after .iconBtn so mobile hiding always wins over .iconBtn display */
+.desktopOnly {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .desktopOnly {
+    display: inline-flex;
+  }
+}
+
+.iconSvg {
+  width: 18px;
+  height: 18px;
+}
+
+.dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-coral);
+  border: 1.5px solid var(--bg-surface-elevated);
+}
+
+.avatarLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: var(--border-ink-width) solid var(--accent-primary);
+  background-color: var(--bg-surface-elevated);
+}
+
+.avatarImg {
+  border-radius: var(--radius-pill);
+}
+
+.handleText {
+  display: none;
+  padding-right: var(--space-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .handleText {
+    display: inline;
+  }
+}

@@ -1,0 +1,18 @@
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes subtleBeacon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.35), var(--shadow-comic-sm);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 77, 109, 0), var(--shadow-comic-sm);
+  }
+}

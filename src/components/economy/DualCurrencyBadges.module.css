@@ -1,0 +1,153 @@
+.container {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: var(--radius-pill);
+  border: var(--border-ink-width) solid var(--border-ink);
+  box-shadow: var(--shadow-comic-sm);
+  padding: 0.22rem 0.5rem;
+  min-height: 32px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    gap: var(--space-2);
+  }
+
+  .pill {
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    min-height: 36px;
+  }
+}
+
+.official {
+  background-color: var(--currency-official-bg);
+  border-color: var(--currency-official-border);
+  color: var(--currency-official-text);
+}
+
+.redeemable {
+  background-color: var(--currency-redeemable-bg);
+  border-color: var(--currency-redeemable-border);
+  color: var(--currency-redeemable-text);
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.official .icon {
+  color: var(--currency-official);
+}
+
+.redeemable .icon {
+  color: var(--currency-redeemable);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .value {
+    font-size: 0.875rem;
+  }
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.compact .label {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .compact .label {
+    display: inline;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.statCard {
+  border: var(--border-ink-width) solid var(--border-ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.statCardOfficial {
+  border-color: var(--currency-official-border);
+  background-color: var(--bg-surface);
+}
+
+.statCardRedeemable {
+  border-color: var(--currency-redeemable-border);
+  background-color: var(--bg-surface);
+}
+
+.statHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statCardOfficial .statHeader {
+  color: var(--currency-official-text);
+}
+
+.statCardRedeemable .statHeader {
+  color: var(--currency-redeemable-text);
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.statHint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}

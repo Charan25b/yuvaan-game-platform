@@ -1,0 +1,44 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.official {
+  background-color: var(--currency-official-bg);
+  border-color: var(--currency-official-border);
+  color: var(--currency-official-text);
+}
+
+.redeemable {
+  background-color: var(--currency-redeemable-bg);
+  border-color: var(--currency-redeemable-border);
+  color: var(--currency-redeemable-text);
+}
+
+.warning {
+  background-color: var(--status-warning-bg);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+.success {
+  background-color: var(--status-success-bg);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #bbf7d0;
+}
+
+.info {
+  background-color: var(--status-info-bg);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}

@@ -1,0 +1,119 @@
+/*
+ * Yuvaan 2027 Game Platform — Design Tokens
+ * Canonical responsive breakpoints (used consistently in CSS Modules):
+ *   Mobile base: < 768px (tested down to 360px)
+ *   Tablet / Desktop Shell: >= 768px
+ *   Wide Desktop: >= 1024px
+ */
+:root {
+  /* Typography (populated by next/font in root layout) */
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Canvas & Comic Panel Surfaces */
+  --bg-canvas: #0d1021;
+  --bg-canvas-accent: #141a36;
+  --bg-surface: #161b33;
+  --bg-surface-elevated: #1f2747;
+  --bg-surface-hover: #273157;
+  --bg-overlay: rgba(7, 9, 19, 0.8);
+
+  /* Ink Borders & Comic Hard-Offset Shadows */
+  --border-subtle: #2e3a66;
+  --border-strong: #445591;
+  --border-ink: #070913;
+  --border-ink-width: 2px;
+  --shadow-comic-sm: 0 3px 0 var(--border-ink);
+  --shadow-comic-md: 0 5px 0 var(--border-ink);
+  --shadow-comic-lg: 0 8px 0 var(--border-ink);
+  --shadow-glow-primary: 0 0 24px rgba(124, 92, 255, 0.28);
+
+  /* Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #b8c2e0;
+  --text-muted: #8492b8;
+  --text-inverse: #0d1021;
+
+  /* Brand & Interactive Accents */
+  --accent-primary: #7c5cff;
+  --accent-primary-hover: #8f73ff;
+  --accent-coral: #ff4d6d;
+  --accent-coral-hover: #ff6682;
+
+  /* STRICT DUAL-CURRENCY SEPARATION */
+  /* Official Competition Points: Solar Gold / Amber */
+  --currency-official: #ffb703;
+  --currency-official-bg: rgba(255, 183, 3, 0.14);
+  --currency-official-border: rgba(255, 183, 3, 0.55);
+  --currency-official-text: #fff3cc;
+
+  /* Redeemable Game Points: Arcane Cyan / Teal */
+  --currency-redeemable: #00e5c3;
+  --currency-redeemable-bg: rgba(0, 229, 195, 0.14);
+  --currency-redeemable-border: rgba(0, 229, 195, 0.55);
+  --currency-redeemable-text: #d4fff7;
+
+  /* Faction Placeholder Tokens */
+  --faction-ember: #ff5c4d;
+  --faction-astral: #38bdf8;
+  --faction-verdant: #22c55e;
+
+  /* Semantic Status */
+  --status-success: #22c55e;
+  --status-success-bg: rgba(34, 197, 94, 0.14);
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.16);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+
+  /* High-Contrast Stall Voucher Surface (Phase 7 readiness) */
+  --surface-voucher-bg: #ffffff;
+  --surface-voucher-text: #0f172a;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+
+  /* Layout Dimensions */
+  --rail-width: 216px;
+  --hud-height: 64px;
+  --dock-height: 74px;
+  --content-max-width: 1240px;
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-chrome: 40;
+  --z-dev: 50;
+  --z-drawer: 60;
+  --z-modal: 80;
+
+  /* Motion Timing */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --rail-width: 248px;
+    --hud-height: 68px;
+  }
+}

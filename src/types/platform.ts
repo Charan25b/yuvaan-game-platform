@@ -1,0 +1,90 @@
+/**
+ * UI display types and view-models for the Yuvaan 2027 Game Platform frontend.
+ * These represent frontend presentation shapes only—not backend schemas or API contracts.
+ */
+
+export type GlobalLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type FactionId = "ember-forge" | "astral-weave" | "verdant-pact";
+
+export type DevPresetId =
+  | "logged-out"
+  | "level-0-explorer"
+  | "level-3-active"
+  | "level-3-capped"
+  | "level-6-uncapped"
+  | "empty-zero-state"
+  | "spotty-connectivity";
+
+export interface FactionSummary {
+  id: FactionId;
+  name: string;
+  motto: string;
+  accentToken: string;
+  crestSrc: string;
+  totalOfficialPoints: number;
+  rank: number;
+}
+
+export interface CurrencyBalances {
+  /** Official Competition Points — governs individual & faction rankings; capped by global level */
+  officialPoints: number;
+  /** Redeemable Game Points — store currency earned across runs; strictly separate from official points */
+  redeemablePoints: number;
+}
+
+export interface LevelCapInfo {
+  currentLevel: GlobalLevel;
+  levelTitle: string;
+  /** Null represents uncapped official competition scoring (Level 6) */
+  officialScoreCap: number | null;
+  remainingCapRoom: number | null;
+  isCapReached: boolean;
+  isOfficialScoringUnlocked: boolean;
+}
+
+export interface PlayerIdentity {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarSrc: string;
+  factionId: FactionId;
+  factionName: string;
+  individualRank: number | null;
+  factionContributionPoints: number;
+}
+
+export interface PlayerSessionSnapshot {
+  isAuthenticated: boolean;
+  hasCompletedOnboarding: boolean;
+  player: PlayerIdentity | null;
+  balances: CurrencyBalances;
+  levelInfo: LevelCapInfo;
+}
+
+export interface ActivityNotification {
+  id: string;
+  title: string;
+  detail: string;
+  timeLabel: string;
+  tone: "official" | "redeemable" | "info" | "warning";
+}
+
+export interface MiniGameCatalogItem {
+  slug: string;
+  title: string;
+  tagline: string;
+  tags: string[];
+  estimatedPlaytime: string;
+  personalBestScore: number | null;
+  /** Open Access Rule: always true regardless of unlocked level */
+  isPlayableAtAnyLevel: true;
+}
+
+export interface GameModuleProps {
+  gameSlug: string;
+  isPaused: boolean;
+  isMuted: boolean;
+  onScoreUpdate: (liveScore: number) => void;
+  onGameOver: (rawRunScore: number) => void;
+}

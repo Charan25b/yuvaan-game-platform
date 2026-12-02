@@ -1,0 +1,30 @@
+.card {
+  background-color: var(--bg-surface);
+  border: var(--border-ink-width) solid var(--border-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-comic-md);
+  padding: var(--space-5);
+  position: relative;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-lg) - 2px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.elevated {
+  background-color: var(--bg-surface-elevated);
+}
+
+.accent {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--accent-primary);
+}
+
+.compact {
+  padding: var(--space-4);
+}
