@@ -58,6 +58,9 @@ export function HomeFoundationView() {
                 </h1>
                 <div className={styles.meta}>
                   <BadgePill tone="info">Phase 1 Foundation</BadgePill>
+                  {snapshot.player?.characterName ? (
+                    <BadgePill>{snapshot.player.characterName}</BadgePill>
+                  ) : null}
                   {snapshot.player ? (
                     <BadgePill>
                       {snapshot.player.factionName}

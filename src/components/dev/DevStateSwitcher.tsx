@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
@@ -13,12 +14,21 @@ const PRESET_LIST = Object.values(DEV_PRESETS);
  * Development-only preset switcher. Mounted exclusively in NODE_ENV === "development".
  */
 export function DevStateSwitcher() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const { presetId, selectPreset, reducedMotion, toggleReducedMotion, isLoading } =
     useMockSession();
 
+  const hasNoMobileDock =
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/onboarding") ||
+    pathname.startsWith("/play");
+
   return (
-    <aside className={styles.wrapper} aria-label="Development state switcher">
+    <aside
+      className={`${styles.wrapper} ${hasNoMobileDock ? styles.wrapperNoDock : ""}`.trim()}
+      aria-label="Development state switcher"
+    >
       {isOpen ? (
         <div className={styles.panel}>
           <div className={styles.panelHead}>

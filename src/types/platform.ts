@@ -16,6 +16,20 @@ export type DevPresetId =
   | "empty-zero-state"
   | "spotty-connectivity";
 
+export interface AvatarOption {
+  id: string;
+  label: string;
+  src: string;
+}
+
+export interface FantasyCharacterOption {
+  id: string;
+  name: string;
+  archetype: string;
+  shortDescription: string;
+  artworkSrc: string;
+}
+
 export interface FactionSummary {
   id: FactionId;
   name: string;
@@ -48,7 +62,10 @@ export interface PlayerIdentity {
   handle: string;
   displayName: string;
   avatarSrc: string;
-  factionId: FactionId;
+  characterId?: string;
+  characterName?: string;
+  /** Null when faction selection/assignment is pending [OPEN DECISION] */
+  factionId: FactionId | null;
   factionName: string;
   individualRank: number | null;
   factionContributionPoints: number;

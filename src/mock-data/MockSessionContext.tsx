@@ -27,6 +27,12 @@ interface MockSessionContextValue {
   isNotificationsOpen: boolean;
   reducedMotion: boolean;
   selectPreset: (nextPreset: DevPresetId) => void;
+  applyAuthSession: (
+    nextSnapshot: PlayerSessionSnapshot,
+    nextPresetId?: DevPresetId
+  ) => void;
+  completeMockOnboarding: (nextSnapshot: PlayerSessionSnapshot) => void;
+  logoutMockSession: () => void;
   retryLoad: () => void;
   openQrModal: () => void;
   closeQrModal: () => void;
@@ -86,6 +92,39 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     [loadPreset]
   );
 
+  const applyAuthSession = useCallback(
+    (nextSnapshot: PlayerSessionSnapshot, nextPresetId: DevPresetId = "level-3-active") => {
+      setPresetId(nextPresetId);
+      setSnapshot(nextSnapshot);
+      setNotifications(DEV_PRESETS[nextPresetId].notifications);
+      setNetworkError(null);
+    },
+    []
+  );
+
+  const completeMockOnboarding = useCallback((nextSnapshot: PlayerSessionSnapshot) => {
+    setPresetId("level-0-explorer");
+    setSnapshot(nextSnapshot);
+    setNotifications([
+      {
+        id: "notif-onboarded",
+        title: "Level 0 Player Pass Active",
+        detail:
+          "Play any mini-game right away, or scan a Level 1 campus QR to unlock Official Competition Points.",
+        timeLabel: "Just now",
+        tone: "info",
+      },
+    ]);
+    setNetworkError(null);
+  }, []);
+
+  const logoutMockSession = useCallback(() => {
+    setPresetId("logged-out");
+    setSnapshot(DEV_PRESETS["logged-out"].snapshot);
+    setNotifications([]);
+    setNetworkError(null);
+  }, []);
+
   const retryLoad = useCallback(() => {
     void loadPreset(presetId, true);
   }, [loadPreset, presetId]);
@@ -123,6 +162,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       isNotificationsOpen,
       reducedMotion,
       selectPreset,
+      applyAuthSession,
+      completeMockOnboarding,
+      logoutMockSession,
       retryLoad,
       openQrModal,
       closeQrModal,
@@ -140,6 +182,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       isNotificationsOpen,
       reducedMotion,
       selectPreset,
+      applyAuthSession,
+      completeMockOnboarding,
+      logoutMockSession,
       retryLoad,
       openQrModal,
       closeQrModal,

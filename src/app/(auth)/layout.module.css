@@ -4,8 +4,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-5);
-  gap: var(--space-5);
+  padding: var(--space-4) var(--space-4) 3.75rem;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .authWrapper {
+    padding: var(--space-6);
+    gap: var(--space-5);
+  }
 }
 
 .brandBar {
@@ -16,11 +23,18 @@
 
 .brandText {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 768px) {
+  .brandText {
+    font-size: 1.3rem;
+  }
 }
 
 .cardSlot {
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
 }

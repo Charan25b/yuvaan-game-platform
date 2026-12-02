@@ -1,28 +1,26 @@
-import { BadgePill } from "@/components/ui/BadgePill";
-import { ButtonLink } from "@/components/ui/Button";
+import { Suspense } from "react";
+import { AuthGateView } from "@/components/auth/AuthGateView";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
+import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 
-export default function AuthPage() {
+function AuthGateSkeleton() {
   return (
     <ComicPanelCard>
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <div>
-          <BadgePill tone="info">Phase 2 Foundation Slot</BadgePill>
-        </div>
-        <h1>Student Entry &amp; Auth Gate</h1>
-        <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-          This isolated <code>(auth)</code> route group hosts future adaptable college-email
-          registration, login, and recovery UI without loading the game HUD or bottom dock.
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-          <ButtonLink href="/onboarding" variant="primary">
-            Preview Onboarding Route
-          </ButtonLink>
-          <ButtonLink href="/" variant="secondary">
-            Enter Platform Shell
-          </ButtonLink>
-        </div>
+        <SkeletonBlock width="100%" height="44px" />
+        <SkeletonBlock width="60%" height="28px" />
+        <SkeletonBlock width="100%" height="46px" />
+        <SkeletonBlock width="100%" height="46px" />
+        <SkeletonBlock width="100%" height="50px" />
       </div>
     </ComicPanelCard>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<AuthGateSkeleton />}>
+      <AuthGateView />
+    </Suspense>
   );
 }
