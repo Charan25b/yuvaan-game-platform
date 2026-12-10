@@ -198,4 +198,42 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     notifications: [],
     recentActivity: [],
   },
+  {
+    key: "profile-empty-extras",
+    basePresetId: "level-0-explorer",
+    label: "Empty Stats & Achievements",
+    description:
+      "Signed-in player on Team Astral Weave with 0 game stats, 0 achievements, and empty inventory (dev-only).",
+    snapshot: {
+      isAuthenticated: true,
+      hasCompletedOnboarding: true,
+      player: {
+        id: "stu-077",
+        handle: "quiet_voyager",
+        displayName: "Karan Mehta (Mock)",
+        avatarSrc: "/assets/avatar-scholar.svg",
+        characterId: "lyra",
+        characterName: "Lyra, Rune Weaver",
+        factionId: "astral-weave",
+        factionName: "Team Astral Weave",
+        individualRank: null,
+        factionContributionPoints: 0,
+      },
+      balances: {
+        officialPoints: 0,
+        redeemablePoints: 45,
+      },
+      availableCredits: 2,
+      levelInfo: {
+        currentLevel: 0,
+        levelTitle: "Campus Drifter",
+        officialScoreCap: 0,
+        remainingCapRoom: 0,
+        isCapReached: false,
+        isOfficialScoringUnlocked: false,
+      },
+    },
+    notifications: [],
+    recentActivity: [],
+  },
 ];

@@ -1,4 +1,12 @@
-import { RouteFoundationCard } from "@/components/layout/RouteFoundationCard";
+import { PublicPlayerProfileView } from "@/components/profile/PublicPlayerProfileView";
+
+function decodePlayerParam(rawParam: string): string {
+  try {
+    return decodeURIComponent(rawParam);
+  } catch {
+    return rawParam;
+  }
+}
 
 export default async function PublicPlayerProfilePage({
   params,
@@ -6,13 +14,7 @@ export default async function PublicPlayerProfilePage({
   params: Promise<{ playerId: string }>;
 }) {
   const { playerId } = await params;
+  const decodedPlayerId = decodePlayerParam(playerId);
 
-  return (
-    <RouteFoundationCard
-      phaseLabel="Phase 6 Target"
-      title={`Public Player Profile: @${playerId}`}
-      description="Inspectable player identity view reached from Leaderboards or Faction rosters. Public field visibility remains an open decision (Redeemable balance stays private by default)."
-      primaryAction={{ href: "/leaderboards", label: "Back to Leaderboards" }}
-    />
-  );
+  return <PublicPlayerProfileView playerId={decodedPlayerId} />;
 }

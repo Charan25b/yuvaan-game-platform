@@ -86,6 +86,9 @@ export interface PlayerIdentity {
   avatarSrc: string;
   characterId?: string;
   characterName?: string;
+  /** Optional private contact fields; never shown on public profiles */
+  email?: string;
+  phone?: string;
   /** Null when team selection/assignment is pending [OPEN DECISION] */
   factionId: FactionId | null;
   factionName: string;
@@ -283,4 +286,63 @@ export interface TeamHubProfile {
   characterId: string;
   description: string;
   playstyleTag: string;
+}
+
+export interface PlayerGameStatEntry {
+  slug: string;
+  title: string;
+  thumbnailSrc: string;
+  personalBestScore: number | null;
+  runsLogged: number;
+}
+
+export interface ProfileAchievementItem {
+  id: string;
+  title: string;
+  description: string;
+  category: "arena" | "quest" | "team";
+  unlocked: boolean;
+}
+
+export interface OwnerInventoryItem {
+  id: string;
+  title: string;
+  category: "Merch Coupon" | "Sponsor Reward" | "Event Perk";
+  statusLabel: string;
+}
+
+/** Public-only profile view-model. Intentionally omits private contact info, Redeemable Points, Credits, and Inventory. */
+export interface PublicPlayerProfileData {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarSrc: string;
+  isCurrentUser: boolean;
+  character: FantasyCharacterOption | null;
+  team: {
+    id: FactionId;
+    name: string;
+    crestSrc: string;
+    rank: number | null;
+    totalOfficialPoints: number;
+    memberCount: number;
+    memberTeamRank: number | null;
+    contributionPercent: number;
+  } | null;
+  officialPoints: number;
+  overallRank: number | null;
+  unlockedLevel: GlobalLevel;
+  levelTitle: string;
+  gameStats: PlayerGameStatEntry[];
+  achievements: ProfileAchievementItem[];
+}
+
+export interface MyProfileData {
+  publicProfile: PublicPlayerProfileData;
+  redeemablePoints: number;
+  availableCredits: number;
+  levelInfo: LevelCapInfo;
+  email: string | null;
+  phone: string | null;
+  inventoryItems: OwnerInventoryItem[];
 }
