@@ -449,6 +449,13 @@
   color: var(--text-secondary);
 }
 
+.inventoryDetail {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+
 .emptyNotice {
   padding: var(--space-3);
   border-radius: var(--radius-md);

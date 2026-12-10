@@ -13,9 +13,11 @@ import {
 import { formatNumber } from "@/lib/format";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
+import { getInitialInventoryForSnapshot } from "@/mock-data/fixtures/store.fixture";
 import {
   fetchMockSessionSnapshot,
   simulateMockAttemptLaunch,
+  simulateMockStoreRedemption,
 } from "@/mock-data/mockClient";
 import type {
   ActivityNotification,
@@ -23,14 +25,18 @@ import type {
   DevPresetId,
   GameRunMode,
   GlobalLevel,
+  OwnerInventoryItem,
   PlayerSessionSnapshot,
   RecentActivityItem,
+  StorePurchaseResult,
+  StoreRewardItem,
 } from "@/types/platform";
 
 interface MockSessionContextValue {
   presetId: DevPresetId;
   activeDevPresetKey: string;
   snapshot: PlayerSessionSnapshot;
+  inventoryItems: OwnerInventoryItem[];
   notifications: ActivityNotification[];
   recentActivity: RecentActivityItem[];
   isLoading: boolean;
@@ -50,6 +56,10 @@ interface MockSessionContextValue {
   consumeMockCreditForAttempt: (attemptKey: string) => Promise<boolean>;
   recordMockGameRun: (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => void;
   applyMockLevelUnlock: (targetLevel: GlobalLevel) => boolean;
+  redeemStoreReward: (
+    reward: StoreRewardItem,
+    method: "redeemable-points" | "real-money-placeholder"
+  ) => Promise<StorePurchaseResult>;
   retryLoad: () => void;
   openQrModal: () => void;
   closeQrModal: () => void;
@@ -68,6 +78,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<PlayerSessionSnapshot>(
     DEV_PRESETS[DEFAULT_PRESET].snapshot
   );
+  const [inventoryItems, setInventoryItems] = useState<OwnerInventoryItem[]>(() =>
+    getInitialInventoryForSnapshot(DEV_PRESETS[DEFAULT_PRESET].snapshot, DEFAULT_PRESET)
+  );
   const [notifications, setNotifications] = useState<ActivityNotification[]>(
     DEV_PRESETS[DEFAULT_PRESET].notifications
   );
@@ -81,6 +94,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const consumedAttemptsRef = useRef<Set<string>>(new Set());
+  const storePurchaseLockRef = useRef<boolean>(false);
   const snapshotRef = useRef<PlayerSessionSnapshot>(snapshot);
 
   useEffect(() => {
@@ -107,8 +121,12 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
         bypassSimulatedFail ? false : DEV_PRESETS[targetId].simulateNetworkFailure
       );
       setSnapshot(nextSnapshot);
+      setInventoryItems(getInitialInventoryForSnapshot(nextSnapshot, targetId));
     } catch (error) {
       setSnapshot(DEV_PRESETS[targetId].snapshot);
+      setInventoryItems(
+        getInitialInventoryForSnapshot(DEV_PRESETS[targetId].snapshot, targetId)
+      );
       setNetworkError(
         error instanceof Error ? error.message : "Simulated connection failure."
       );
@@ -139,6 +157,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
         setTimeout(resolve, 240);
       });
       setSnapshot(entry.snapshot);
+      setInventoryItems(
+        entry.initialInventoryOverride ??
+          getInitialInventoryForSnapshot(entry.snapshot, entry.basePresetId)
+      );
     } finally {
       setIsLoading(false);
     }
@@ -150,6 +172,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       setPresetId(nextPresetId);
       setActiveDevPresetKey(nextPresetId);
       setSnapshot(nextSnapshot);
+      setInventoryItems(getInitialInventoryForSnapshot(nextSnapshot, nextPresetId));
       setNotifications(DEV_PRESETS[nextPresetId].notifications);
       setRecentActivity(
         nextSnapshot.hasCompletedOnboarding
@@ -167,6 +190,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setPresetId("level-0-explorer");
     setActiveDevPresetKey("level-0-explorer");
     setSnapshot(nextSnapshot);
+    setInventoryItems([]);
     setNotifications([
       {
         id: "notif-onboarded",
@@ -195,6 +219,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setPresetId("logged-out");
     setActiveDevPresetKey("logged-out");
     setSnapshot(DEV_PRESETS["logged-out"].snapshot);
+    setInventoryItems([]);
     setNotifications([]);
     setRecentActivity([]);
     setIsLeaderboardEmpty(false);
@@ -323,6 +348,82 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     return true;
   }, []);
 
+  const redeemStoreReward = useCallback(
+    async (
+      reward: StoreRewardItem,
+      method: "redeemable-points" | "real-money-placeholder"
+    ): Promise<StorePurchaseResult> => {
+      if (storePurchaseLockRef.current) {
+        return {
+          status: "error",
+          message: "Another store action is already in progress.",
+        };
+      }
+
+      storePurchaseLockRef.current = true;
+      try {
+        const result = await simulateMockStoreRedemption(
+          reward,
+          snapshotRef.current,
+          method
+        );
+
+        if (result.status === "success" && result.newInventoryItem) {
+          const item = result.newInventoryItem;
+          setSnapshot((prev) => {
+            if (!prev.isAuthenticated) {
+              return prev;
+            }
+            const nextRedeemable =
+              method === "redeemable-points" && reward.redeemableCost !== null
+                ? Math.max(0, prev.balances.redeemablePoints - reward.redeemableCost)
+                : prev.balances.redeemablePoints;
+            return {
+              ...prev,
+              balances: {
+                ...prev.balances,
+                redeemablePoints: nextRedeemable,
+              },
+            };
+          });
+
+          setInventoryItems((prev) => [item, ...prev]);
+          setNotifications((prev) => [
+            {
+              id: `notif-store-${Date.now()}`,
+              title:
+                method === "redeemable-points"
+                  ? "Reward Redeemed (Mock)"
+                  : "Placeholder Cash Order Logged",
+              detail: `${reward.title} added to your Profile Inventory.`,
+              timeLabel: "Just now",
+              tone: method === "redeemable-points" ? "redeemable" : "info",
+            },
+            ...prev.slice(0, 4),
+          ]);
+          setRecentActivity((prev) => [
+            {
+              id: `act-store-${Date.now()}`,
+              category: "store",
+              title: `${reward.title} Acquired`,
+              detail:
+                method === "redeemable-points" && reward.redeemableCost !== null
+                  ? `Spent ${formatNumber(reward.redeemableCost)} Redeemable Game Points.`
+                  : "Initiated illustrative cash checkout placeholder (no payment processed).",
+              timeLabel: "Just now",
+            },
+            ...prev.slice(0, 5),
+          ]);
+        }
+
+        return result;
+      } finally {
+        storePurchaseLockRef.current = false;
+      }
+    },
+    []
+  );
+
   const retryLoad = useCallback(() => {
     const recoveryTarget: DevPresetId =
       presetId === "spotty-connectivity" ? "level-3-active" : presetId;
@@ -356,6 +457,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       activeDevPresetKey,
       snapshot,
+      inventoryItems,
       notifications,
       recentActivity,
       isLoading,
@@ -373,6 +475,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       consumeMockCreditForAttempt,
       recordMockGameRun,
       applyMockLevelUnlock,
+      redeemStoreReward,
       retryLoad,
       openQrModal,
       closeQrModal,
@@ -384,6 +487,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       activeDevPresetKey,
       snapshot,
+      inventoryItems,
       notifications,
       recentActivity,
       isLoading,
@@ -400,6 +504,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       consumeMockCreditForAttempt,
       recordMockGameRun,
       applyMockLevelUnlock,
+      redeemStoreReward,
       retryLoad,
       openQrModal,
       closeQrModal,

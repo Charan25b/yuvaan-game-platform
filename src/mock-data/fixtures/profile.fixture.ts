@@ -29,7 +29,7 @@ export const PROFILE_COPY = {
   statsAchievementDisclaimer:
     "Game statistics, personal bests, and achievements above are illustrative mock placeholders ([OPEN DECISION]).",
   inventoryDisclaimer:
-    "Inventory preview uses illustrative mock items until the Phase 3.9 Game Store is finalized ([OPEN DECISION]).",
+    "Inventory reflects illustrative mock seeds and frontend Store redemptions ([OPEN DECISION]). No real voucher or ticket QR codes are issued yet.",
 } as const;
 
 interface AchievementTemplate {
@@ -78,21 +78,6 @@ const ILLUSTRATIVE_ACHIEVEMENT_TEMPLATES: AchievementTemplate[] = [
     description: "Unlocked Level 6 campus QR uncapped status.",
     category: "quest",
     minLevel: 6,
-  },
-];
-
-const ILLUSTRATIVE_OWNER_INVENTORY: OwnerInventoryItem[] = [
-  {
-    id: "inv-merch-tee",
-    title: "Yuvaan 2027 Tee Discount Coupon (Illustrative)",
-    category: "Merch Coupon",
-    statusLabel: "Ready for Store View",
-  },
-  {
-    id: "inv-cafe-perk",
-    title: "Campus Booth Beverage Voucher (Illustrative)",
-    category: "Sponsor Reward",
-    statusLabel: "Mock Item",
   },
 ];
 
@@ -316,7 +301,8 @@ export function resolvePublicPlayerProfile(
 export function resolveMyProfileData(
   snapshot: PlayerSessionSnapshot,
   presetId: DevPresetId,
-  isLeaderboardEmpty: boolean
+  isLeaderboardEmpty: boolean,
+  sessionInventoryItems: OwnerInventoryItem[]
 ): MyProfileData | null {
   if (!snapshot.isAuthenticated || !snapshot.player) {
     return null;
@@ -333,12 +319,6 @@ export function resolveMyProfileData(
     return null;
   }
 
-  const isEmptyExtras =
-    presetId === "empty-zero-state" ||
-    presetId === "level-0-explorer" ||
-    (snapshot.levelInfo.currentLevel === 0 &&
-      snapshot.balances.officialPoints === 0);
-
   const fullAchievements = buildAchievements(
     snapshot.balances.officialPoints,
     snapshot.levelInfo.currentLevel,
@@ -347,13 +327,6 @@ export function resolveMyProfileData(
       (snapshot.levelInfo.currentLevel === 0 &&
         snapshot.balances.officialPoints === 0)
   );
-
-  const inventoryItems =
-    isEmptyExtras || snapshot.balances.redeemablePoints === 0
-      ? []
-      : snapshot.levelInfo.currentLevel >= 3
-        ? ILLUSTRATIVE_OWNER_INVENTORY
-        : [ILLUSTRATIVE_OWNER_INVENTORY[1]];
 
   return {
     publicProfile: {
@@ -365,6 +338,6 @@ export function resolveMyProfileData(
     levelInfo: snapshot.levelInfo,
     email: snapshot.player.email ?? null,
     phone: snapshot.player.phone ?? null,
-    inventoryItems,
+    inventoryItems: sessionInventoryItems,
   };
 }

@@ -15,8 +15,11 @@ import type {
   GameRunMode,
   GlobalLevel,
   MockRunOutcomeSummary,
+  OwnerInventoryItem,
   PlayerSessionSnapshot,
   QrScanResult,
+  StorePurchaseResult,
+  StoreRewardItem,
 } from "@/types/platform";
 
 function wait(ms: number): Promise<void> {
@@ -460,5 +463,97 @@ export function buildMockRunOutcome(
     needsQrScan,
     nextQrLevel: needsQrScan ? nextQrLevel : null,
     creditsRemainingAfterRun: availableCredits,
+  };
+}
+
+/**
+ * Simulates Game Store reward redemption or illustrative cash-order placement.
+ * Strictly affects Redeemable Game Points only; never touches Official Points or Credits.
+ */
+export async function simulateMockStoreRedemption(
+  reward: StoreRewardItem,
+  snapshot: PlayerSessionSnapshot,
+  method: "redeemable-points" | "real-money-placeholder"
+): Promise<StorePurchaseResult> {
+  await wait(320);
+
+  if (!snapshot.isAuthenticated || !snapshot.player) {
+    return {
+      status: "unauthenticated",
+      message:
+        "Sign in with a student account first to redeem rewards or initiate a placeholder order.",
+    };
+  }
+
+  if (reward.availability === "out-of-stock") {
+    return {
+      status: "out-of-stock",
+      message: `${reward.title} is currently out of stock (mock) and cannot be redeemed.`,
+    };
+  }
+
+  if (method === "redeemable-points") {
+    if (reward.redeemableCost === null) {
+      return {
+        status: "error",
+        message: "This item does not have a Redeemable Game Points cost.",
+      };
+    }
+
+    if (snapshot.balances.redeemablePoints < reward.redeemableCost) {
+      const shortfall = reward.redeemableCost - snapshot.balances.redeemablePoints;
+      return {
+        status: "insufficient-balance",
+        message: `Insufficient Redeemable Game Points — you need ${formatNumber(shortfall)} more Redeemable Game Points (Official Points cannot be spent).`,
+      };
+    }
+
+    const updatedRedeemablePoints =
+      snapshot.balances.redeemablePoints - reward.redeemableCost;
+    const isTicket = reward.inventoryCategory === "Event Ticket";
+    const newInventoryItem: OwnerInventoryItem = {
+      id: `inv-${reward.id}-${Date.now()}`,
+      rewardId: reward.id,
+      title: reward.title,
+      category: reward.inventoryCategory,
+      statusLabel: isTicket ? "Pass Issued (No QR)" : "Redeemed (Mock)",
+      acquisitionMethod: "redeemable-points",
+      acquiredAtLabel: "Just now (Mock)",
+      detailNote: isTicket
+        ? "Placeholder Event Ticket logged in inventory; ticket QR generation deferred."
+        : `Redeemed for ${formatNumber(reward.redeemableCost)} Redeemable Game Points (illustrative).`,
+    };
+
+    return {
+      status: "success",
+      message: `Mock redemption complete: ${reward.title} added to your Profile Inventory.`,
+      updatedRedeemablePoints,
+      newInventoryItem,
+    };
+  }
+
+  if (reward.illustrativeCashPriceInr === null) {
+    return {
+      status: "error",
+      message: "Real-money placeholder checkout is not configured for this reward.",
+    };
+  }
+
+  const placeholderItem: OwnerInventoryItem = {
+    id: `inv-cash-${reward.id}-${Date.now()}`,
+    rewardId: reward.id,
+    title: reward.title,
+    category: reward.inventoryCategory,
+    statusLabel: "Placeholder Cash Order",
+    acquisitionMethod: "real-money-placeholder",
+    acquiredAtLabel: "Just now (Placeholder)",
+    detailNote: `Simulated ₹${formatNumber(reward.illustrativeCashPriceInr)} placeholder order — no payment processed ([OPEN DECISION]).`,
+  };
+
+  return {
+    status: "success",
+    message: `Placeholder real-money order initiated for ${reward.title} (₹${formatNumber(reward.illustrativeCashPriceInr)}, no real payment processed) and logged in your Profile Inventory.`,
+    updatedRedeemablePoints: snapshot.balances.redeemablePoints,
+    newInventoryItem: placeholderItem,
   };
 }

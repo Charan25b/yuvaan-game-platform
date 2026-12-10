@@ -34,6 +34,7 @@ export function MyProfileView() {
   const {
     presetId,
     snapshot,
+    inventoryItems,
     recentActivity,
     isLoading,
     isLeaderboardEmpty,
@@ -55,7 +56,8 @@ export function MyProfileView() {
   const myProfile = resolveMyProfileData(
     snapshot,
     presetId,
-    isLeaderboardEmpty
+    isLeaderboardEmpty,
+    inventoryItems
   );
 
   if (!myProfile) {
@@ -486,13 +488,23 @@ export function MyProfileView() {
                   <div key={item.id} className={styles.inventoryRow}>
                     <div>
                       <div className={styles.inventoryTitle}>{item.title}</div>
-                      <div className={styles.inventoryCat}>{item.category}</div>
+                      <div className={styles.inventoryCat}>
+                        {item.category} · {item.acquiredAtLabel}
+                      </div>
+                      {item.detailNote ? (
+                        <div className={styles.inventoryDetail}>
+                          {item.detailNote}
+                        </div>
+                      ) : null}
                     </div>
                     <BadgePill tone="redeemable">{item.statusLabel}</BadgePill>
                   </div>
                 ))}
               </div>
             )}
+            <Link href="/store" className={styles.boxLink}>
+              Open Game Store
+            </Link>
             <p className={styles.disclaimer}>{PROFILE_COPY.inventoryDisclaimer}</p>
           </div>
         </ComicPanelCard>

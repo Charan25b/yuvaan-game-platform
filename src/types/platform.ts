@@ -33,6 +33,7 @@ export interface DevLeaderboardPresetEntry {
   label: string;
   description: string;
   simulateEmptyLeaderboard?: boolean;
+  initialInventoryOverride?: OwnerInventoryItem[];
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
   recentActivity: RecentActivityItem[];
@@ -304,11 +305,66 @@ export interface ProfileAchievementItem {
   unlocked: boolean;
 }
 
-export interface OwnerInventoryItem {
+export type StoreCategoryId =
+  | "all"
+  | "merchandise"
+  | "sponsor"
+  | "coupons"
+  | "tickets";
+
+export type StoreAvailabilityStatus =
+  | "available"
+  | "low-stock"
+  | "out-of-stock";
+
+export interface StoreRewardItem {
   id: string;
   title: string;
-  category: "Merch Coupon" | "Sponsor Reward" | "Event Perk";
+  category: Exclude<StoreCategoryId, "all">;
+  categoryLabel:
+    | "Yuvaan Merchandise"
+    | "Sponsor Rewards"
+    | "Coupons"
+    | "Event Tickets";
+  shortDescription: string;
+  details: string[];
+  imageSrc: string;
+  /** Spent exclusively from Redeemable Game Points (never Official Points) */
+  redeemableCost: number | null;
+  /** Optional illustrative cash fallback price; UI-only placeholder with no real gateway */
+  illustrativeCashPriceInr: number | null;
+  availability: StoreAvailabilityStatus;
+  availabilityNote: string;
+  isFeatured: boolean;
+  inventoryCategory: OwnerInventoryItem["category"];
+}
+
+export interface StorePurchaseResult {
+  status:
+    | "success"
+    | "insufficient-balance"
+    | "out-of-stock"
+    | "unauthenticated"
+    | "error";
+  message: string;
+  updatedRedeemablePoints?: number;
+  newInventoryItem?: OwnerInventoryItem;
+}
+
+export interface OwnerInventoryItem {
+  id: string;
+  rewardId?: string;
+  title: string;
+  category:
+    | "Yuvaan Merchandise"
+    | "Sponsor Reward"
+    | "Merch Coupon"
+    | "Event Ticket"
+    | "Event Perk";
   statusLabel: string;
+  acquisitionMethod: "redeemable-points" | "real-money-placeholder" | "mock-seed";
+  acquiredAtLabel: string;
+  detailNote?: string;
 }
 
 /** Public-only profile view-model. Intentionally omits private contact info, Redeemable Points, Credits, and Inventory. */
