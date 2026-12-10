@@ -27,7 +27,7 @@ const CORE_LINKS = [
 
 const SECONDARY_LINKS = [
   { href: "/levels", label: "Levels & QR Quest", Icon: LevelIcon },
-  { href: "/factions", label: "Faction Hub", Icon: FactionIcon },
+  { href: "/factions", label: "Team Hub", Icon: FactionIcon },
   { href: "/profile", label: "My Profile", Icon: UserIcon },
   { href: "/rules", label: "Rules & Guide", Icon: RulesIcon },
 ];

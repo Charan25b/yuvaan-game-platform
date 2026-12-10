@@ -15,12 +15,14 @@ import type {
   ActivityNotification,
   DevPresetId,
   PlayerSessionSnapshot,
+  RecentActivityItem,
 } from "@/types/platform";
 
 interface MockSessionContextValue {
   presetId: DevPresetId;
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
+  recentActivity: RecentActivityItem[];
   isLoading: boolean;
   networkError: string | null;
   isQrModalOpen: boolean;
@@ -53,6 +55,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<ActivityNotification[]>(
     DEV_PRESETS[DEFAULT_PRESET].notifications
   );
+  const [recentActivity, setRecentActivity] = useState<RecentActivityItem[]>(
+    DEV_PRESETS[DEFAULT_PRESET].recentActivity
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -66,6 +71,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const loadPreset = useCallback(async (targetId: DevPresetId, bypassSimulatedFail = false) => {
     setPresetId(targetId);
     setNotifications(DEV_PRESETS[targetId].notifications);
+    setRecentActivity(DEV_PRESETS[targetId].recentActivity);
     setIsLoading(true);
     setNetworkError(null);
 
@@ -97,6 +103,11 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       setPresetId(nextPresetId);
       setSnapshot(nextSnapshot);
       setNotifications(DEV_PRESETS[nextPresetId].notifications);
+      setRecentActivity(
+        nextSnapshot.hasCompletedOnboarding
+          ? DEV_PRESETS[nextPresetId].recentActivity
+          : []
+      );
       setNetworkError(null);
     },
     []
@@ -115,6 +126,15 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
         tone: "info",
       },
     ]);
+    setRecentActivity([
+      {
+        id: "act-onboarded",
+        category: "team",
+        title: "Player Pass Created",
+        detail: "Started at Level 0 with Open Access to all mini-games.",
+        timeLabel: "Just now",
+      },
+    ]);
     setNetworkError(null);
   }, []);
 
@@ -122,11 +142,14 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setPresetId("logged-out");
     setSnapshot(DEV_PRESETS["logged-out"].snapshot);
     setNotifications([]);
+    setRecentActivity([]);
     setNetworkError(null);
   }, []);
 
   const retryLoad = useCallback(() => {
-    void loadPreset(presetId, true);
+    const recoveryTarget: DevPresetId =
+      presetId === "spotty-connectivity" ? "level-3-active" : presetId;
+    void loadPreset(recoveryTarget, true);
   }, [loadPreset, presetId]);
 
   const openQrModal = useCallback(() => {
@@ -156,6 +179,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       snapshot,
       notifications,
+      recentActivity,
       isLoading,
       networkError,
       isQrModalOpen,
@@ -176,6 +200,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       snapshot,
       notifications,
+      recentActivity,
       isLoading,
       networkError,
       isQrModalOpen,

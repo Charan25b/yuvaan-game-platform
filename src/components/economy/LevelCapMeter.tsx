@@ -1,6 +1,7 @@
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
+import { formatNumber } from "@/lib/format";
 import type { LevelCapInfo } from "@/types/platform";
 import styles from "./LevelCapMeter.module.css";
 
@@ -56,7 +57,7 @@ export function LevelCapMeter({
           <div className={styles.header}>
             <span className={styles.description}>Official Cap Progress (Illustrative)</span>
             <span className={styles.capText}>
-              {officialPoints.toLocaleString()} / {officialScoreCap.toLocaleString()}
+              {formatNumber(officialPoints)} / {formatNumber(officialScoreCap)}
             </span>
           </div>
           <ProgressMeter
@@ -76,7 +77,7 @@ export function LevelCapMeter({
               ? "Official Cap: 0 until Level 1 QR scan"
               : isCapReached
                 ? "0 Official cap room remaining"
-                : `${(remainingCapRoom ?? 0).toLocaleString()} Official points room remaining`}
+                : `${formatNumber(remainingCapRoom ?? 0)} Official points room remaining`}
         </span>
 
         <div className={styles.actions}>

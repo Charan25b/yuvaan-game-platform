@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OfficialShieldIcon, RedeemableGemIcon } from "@/components/ui/Icons";
+import { formatNumber } from "@/lib/format";
 import type { CurrencyBalances } from "@/types/platform";
 import styles from "./DualCurrencyBadges.module.css";
 
@@ -21,10 +22,10 @@ export function DualCurrencyBadges({
             <span>Official Competition Points</span>
           </div>
           <div className={`${styles.statValue} tabular-nums`}>
-            {balances.officialPoints.toLocaleString()}
+            {formatNumber(balances.officialPoints)}
           </div>
           <p className={styles.statHint}>
-            Governs Individual &amp; Faction ranks. Capped by your unlocked Campus QR Level.
+            Governs Individual &amp; Team ranks. Capped by your unlocked Campus QR Level.
           </p>
         </div>
 
@@ -34,7 +35,7 @@ export function DualCurrencyBadges({
             <span>Redeemable Game Points</span>
           </div>
           <div className={`${styles.statValue} tabular-nums`}>
-            {balances.redeemablePoints.toLocaleString()}
+            {formatNumber(balances.redeemablePoints)}
           </div>
           <p className={styles.statHint}>
             Earned by playing mini-games at any level. Spend in the Game Store.
@@ -53,7 +54,7 @@ export function DualCurrencyBadges({
         aria-label={`Official Competition Points: ${balances.officialPoints}`}
       >
         <OfficialShieldIcon className={styles.icon} />
-        <span className={styles.value}>{balances.officialPoints.toLocaleString()}</span>
+        <span className={styles.value}>{formatNumber(balances.officialPoints)}</span>
         <span className={styles.label}>Official</span>
       </Link>
 
@@ -64,7 +65,7 @@ export function DualCurrencyBadges({
         aria-label={`Redeemable Game Points: ${balances.redeemablePoints}`}
       >
         <RedeemableGemIcon className={styles.icon} />
-        <span className={styles.value}>{balances.redeemablePoints.toLocaleString()}</span>
+        <span className={styles.value}>{formatNumber(balances.redeemablePoints)}</span>
         <span className={styles.label}>Store</span>
       </Link>
     </div>

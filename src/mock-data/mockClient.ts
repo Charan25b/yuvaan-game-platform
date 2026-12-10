@@ -56,12 +56,13 @@ export function validateMockHandleFormat(rawHandle: string): string | null {
  */
 export async function fetchMockSessionSnapshot(
   presetId: DevPresetId,
-  forceFailure = false
+  forceFailure?: boolean
 ): Promise<PlayerSessionSnapshot> {
-  await wait(forceFailure ? 650 : 280);
-
   const preset = DEV_PRESETS[presetId];
-  if (forceFailure || preset.simulateNetworkFailure) {
+  const shouldFail = forceFailure ?? preset.simulateNetworkFailure;
+  await wait(shouldFail ? 650 : 280);
+
+  if (shouldFail) {
     throw new Error("Simulated campus network timeout. Please retry.");
   }
 
@@ -159,7 +160,7 @@ export async function simulateMockRegister(
       displayName: localHandle || "New Student",
       avatarSrc: "/assets/avatar-adventurer.svg",
       factionId: null,
-      factionName: "Faction Pending",
+      factionName: "Team Pending",
       individualRank: null,
       factionContributionPoints: 0,
     },
@@ -167,6 +168,7 @@ export async function simulateMockRegister(
       officialPoints: 0,
       redeemablePoints: 0,
     },
+    availableCredits: 3,
     levelInfo: {
       currentLevel: 0,
       levelTitle: "Campus Drifter",
@@ -268,7 +270,7 @@ export async function simulateMockCompleteOnboarding(
       characterId: character.id,
       characterName: character.name,
       factionId: null,
-      factionName: "Faction Pending",
+      factionName: "Team Pending",
       individualRank: null,
       factionContributionPoints: 0,
     },
@@ -276,6 +278,7 @@ export async function simulateMockCompleteOnboarding(
       officialPoints: 0,
       redeemablePoints: 0,
     },
+    availableCredits: 3,
     levelInfo: {
       currentLevel: 0,
       levelTitle: "Campus Drifter",

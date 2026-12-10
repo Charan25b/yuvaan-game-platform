@@ -2,6 +2,7 @@ import type {
   ActivityNotification,
   DevPresetId,
   PlayerSessionSnapshot,
+  RecentActivityItem,
 } from "@/types/platform";
 
 export interface DevPresetEntry {
@@ -11,6 +12,7 @@ export interface DevPresetEntry {
   simulateNetworkFailure: boolean;
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
+  recentActivity: RecentActivityItem[];
 }
 
 const DEFAULT_NOTIFICATIONS: ActivityNotification[] = [
@@ -31,15 +33,40 @@ const DEFAULT_NOTIFICATIONS: ActivityNotification[] = [
   {
     id: "notif-3",
     title: "Final Live Competition",
-    detail: "Qualifier status and live schedule integration are queued for Phase 3+.",
+    detail: "Details and schedule will be shared closer to the event.",
     timeLabel: "1h ago",
     tone: "info",
+  },
+];
+
+const ACTIVE_RECENT_ACTIVITY: RecentActivityItem[] = [
+  {
+    id: "act-1",
+    category: "game",
+    title: "Citadel Stack Run Completed",
+    detail: "New personal best recorded; Official & Redeemable balances updated.",
+    timeLabel: "12m ago",
+  },
+  {
+    id: "act-2",
+    category: "qr",
+    title: "Level 3 Campus QR Unlocked",
+    detail: "Illustrative Official Competition cap raised to 1,500.",
+    timeLabel: "1h ago",
+  },
+  {
+    id: "act-3",
+    category: "team",
+    title: "Team Contribution Logged",
+    detail: "Official points contributed toward Team Ember Forge.",
+    timeLabel: "2h ago",
   },
 ];
 
 /**
  * Illustrative mock state presets for frontend development.
  * Numbers are intentionally non-proportional so no Official-to-Redeemable conversion rate is implied.
+ * Character selection determines illustrative team assignment in active presets.
  */
 export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
   "logged-out": {
@@ -55,6 +82,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 0,
         redeemablePoints: 0,
       },
+      availableCredits: 0,
       levelInfo: {
         currentLevel: 0,
         levelTitle: "Campus Drifter",
@@ -65,6 +93,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       },
     },
     notifications: [],
+    recentActivity: [],
   },
   "level-0-explorer": {
     id: "level-0-explorer",
@@ -78,9 +107,11 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         id: "stu-000",
         handle: "novice_iiitg",
         displayName: "Aarav (Mock)",
-        avatarSrc: "/assets/avatar-adventurer.svg",
+        avatarSrc: "/assets/avatar-scholar.svg",
+        characterId: "lyra",
+        characterName: "Lyra, Rune Weaver",
         factionId: "astral-weave",
-        factionName: "Astral Weave",
+        factionName: "Team Astral Weave",
         individualRank: null,
         factionContributionPoints: 0,
       },
@@ -88,6 +119,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 0,
         redeemablePoints: 135,
       },
+      availableCredits: 5,
       levelInfo: {
         currentLevel: 0,
         levelTitle: "Campus Drifter",
@@ -106,6 +138,22 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         tone: "warning",
       },
     ],
+    recentActivity: [
+      {
+        id: "act-lvl0-1",
+        category: "game",
+        title: "Rune Pulse Practice Run",
+        detail: "Earned Redeemable Game Points (0 Official Points at Level 0).",
+        timeLabel: "18m ago",
+      },
+      {
+        id: "act-lvl0-2",
+        category: "team",
+        title: "Assigned to Team Astral Weave",
+        detail: "Character Lyra, Rune Weaver linked to Team Astral Weave.",
+        timeLabel: "1h ago",
+      },
+    ],
   },
   "level-3-active": {
     id: "level-3-active",
@@ -120,8 +168,10 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         handle: "cipher_knight",
         displayName: "Riya Sharma (Mock)",
         avatarSrc: "/assets/avatar-adventurer.svg",
+        characterId: "kaelen",
+        characterName: "Kaelen, Gate Runner",
         factionId: "ember-forge",
-        factionName: "Ember Forge",
+        factionName: "Team Ember Forge",
         individualRank: 18,
         factionContributionPoints: 1120,
       },
@@ -129,6 +179,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 1120,
         redeemablePoints: 345,
       },
+      availableCredits: 4,
       levelInfo: {
         currentLevel: 3,
         levelTitle: "Spire Challenger",
@@ -139,6 +190,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       },
     },
     notifications: DEFAULT_NOTIFICATIONS,
+    recentActivity: ACTIVE_RECENT_ACTIVITY,
   },
   "level-3-capped": {
     id: "level-3-capped",
@@ -152,9 +204,11 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         id: "stu-104",
         handle: "spark_runner",
         displayName: "Kabir Verma (Mock)",
-        avatarSrc: "/assets/avatar-adventurer.svg",
+        avatarSrc: "/assets/avatar-sentinel.svg",
+        characterId: "vorn",
+        characterName: "Vorn, Citadel Guard",
         factionId: "verdant-pact",
-        factionName: "Verdant Pact",
+        factionName: "Team Verdant Pact",
         individualRank: 9,
         factionContributionPoints: 1500,
       },
@@ -162,6 +216,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 1500,
         redeemablePoints: 490,
       },
+      availableCredits: 3,
       levelInfo: {
         currentLevel: 3,
         levelTitle: "Spire Challenger",
@@ -181,6 +236,22 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       },
       ...DEFAULT_NOTIFICATIONS.slice(1),
     ],
+    recentActivity: [
+      {
+        id: "act-cap-1",
+        category: "qr",
+        title: "Level 3 Cap Reached",
+        detail: "Reached 1,500 / 1,500 illustrative Official Points limit.",
+        timeLabel: "4m ago",
+      },
+      {
+        id: "act-cap-2",
+        category: "store",
+        title: "Store Voucher Claimed",
+        detail: "Redeemed an illustrative merch coupon with Redeemable Game Points.",
+        timeLabel: "45m ago",
+      },
+    ],
   },
   "level-6-uncapped": {
     id: "level-6-uncapped",
@@ -194,9 +265,11 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         id: "stu-601",
         handle: "apex_warden",
         displayName: "Meera Nair (Mock)",
-        avatarSrc: "/assets/avatar-adventurer.svg",
+        avatarSrc: "/assets/avatar-ranger.svg",
+        characterId: "lyra",
+        characterName: "Lyra, Rune Weaver",
         factionId: "astral-weave",
-        factionName: "Astral Weave",
+        factionName: "Team Astral Weave",
         individualRank: 2,
         factionContributionPoints: 4280,
       },
@@ -204,6 +277,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 4280,
         redeemablePoints: 915,
       },
+      availableCredits: 8,
       levelInfo: {
         currentLevel: 6,
         levelTitle: "Yuvaan Ascendant",
@@ -222,11 +296,27 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         tone: "official",
       },
     ],
+    recentActivity: [
+      {
+        id: "act-lvl6-1",
+        category: "qr",
+        title: "Level 6 Campus QR Unlocked",
+        detail: "Official Competition Points are now uncapped across all mini-games.",
+        timeLabel: "19m ago",
+      },
+      {
+        id: "act-lvl6-2",
+        category: "game",
+        title: "Skyline Glide High Score",
+        detail: "Climbed to Individual Rank #2 in mock standings.",
+        timeLabel: "32m ago",
+      },
+    ],
   },
   "empty-zero-state": {
     id: "empty-zero-state",
     label: "Empty / Zero-State",
-    description: "Signed-in student with zero balances, zero activity, and empty notifications.",
+    description: "Signed-in student with zero balances, pending team, and empty activity.",
     simulateNetworkFailure: false,
     snapshot: {
       isAuthenticated: true,
@@ -236,8 +326,8 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         handle: "fresh_cadet",
         displayName: "New Student (Mock)",
         avatarSrc: "/assets/avatar-adventurer.svg",
-        factionId: "ember-forge",
-        factionName: "Ember Forge",
+        factionId: null,
+        factionName: "Team Pending",
         individualRank: null,
         factionContributionPoints: 0,
       },
@@ -245,6 +335,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 0,
         redeemablePoints: 0,
       },
+      availableCredits: 3,
       levelInfo: {
         currentLevel: 0,
         levelTitle: "Campus Drifter",
@@ -255,6 +346,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       },
     },
     notifications: [],
+    recentActivity: [],
   },
   "spotty-connectivity": {
     id: "spotty-connectivity",
@@ -269,8 +361,10 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         handle: "cipher_knight",
         displayName: "Riya Sharma (Mock)",
         avatarSrc: "/assets/avatar-adventurer.svg",
+        characterId: "kaelen",
+        characterName: "Kaelen, Gate Runner",
         factionId: "ember-forge",
-        factionName: "Ember Forge",
+        factionName: "Team Ember Forge",
         individualRank: 18,
         factionContributionPoints: 1120,
       },
@@ -278,6 +372,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         officialPoints: 1120,
         redeemablePoints: 345,
       },
+      availableCredits: 4,
       levelInfo: {
         currentLevel: 3,
         levelTitle: "Spire Challenger",
@@ -288,5 +383,6 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       },
     },
     notifications: DEFAULT_NOTIFICATIONS,
+    recentActivity: ACTIVE_RECENT_ACTIVITY,
   },
 };

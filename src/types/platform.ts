@@ -41,7 +41,7 @@ export interface FactionSummary {
 }
 
 export interface CurrencyBalances {
-  /** Official Competition Points — governs individual & faction rankings; capped by global level */
+  /** Official Competition Points — governs individual & team rankings; capped by global level */
   officialPoints: number;
   /** Redeemable Game Points — store currency earned across runs; strictly separate from official points */
   redeemablePoints: number;
@@ -64,7 +64,7 @@ export interface PlayerIdentity {
   avatarSrc: string;
   characterId?: string;
   characterName?: string;
-  /** Null when faction selection/assignment is pending [OPEN DECISION] */
+  /** Null when team selection/assignment is pending [OPEN DECISION] */
   factionId: FactionId | null;
   factionName: string;
   individualRank: number | null;
@@ -76,6 +76,8 @@ export interface PlayerSessionSnapshot {
   hasCompletedOnboarding: boolean;
   player: PlayerIdentity | null;
   balances: CurrencyBalances;
+  /** Playable game attempts — strictly separate from Official & Redeemable Points */
+  availableCredits: number;
   levelInfo: LevelCapInfo;
 }
 
@@ -87,6 +89,27 @@ export interface ActivityNotification {
   tone: "official" | "redeemable" | "info" | "warning";
 }
 
+export interface RecentActivityItem {
+  id: string;
+  category: "game" | "qr" | "team" | "store";
+  title: string;
+  detail: string;
+  timeLabel: string;
+}
+
+export interface LiveCompetitionBannerData {
+  badgeLabel: string;
+  title: string;
+  summary: string;
+}
+
+export interface PlatformStatsSummary {
+  registeredPlayers: number;
+  gamesPlayed: number;
+  combinedPlayerScore: number;
+  disclaimer: string;
+}
+
 export interface MiniGameCatalogItem {
   slug: string;
   title: string;
@@ -94,6 +117,8 @@ export interface MiniGameCatalogItem {
   tags: string[];
   estimatedPlaytime: string;
   personalBestScore: number | null;
+  controlsSummary: string;
+  instructions: string[];
   /** Open Access Rule: always true regardless of unlocked level */
   isPlayableAtAnyLevel: true;
 }

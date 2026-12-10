@@ -1,5 +1,5 @@
-import { HomeFoundationView } from "@/components/layout/HomeFoundationView";
+import { HomeDashboardView } from "@/components/home/HomeDashboardView";
 
 export default function GameHomePage() {
-  return <HomeFoundationView />;
+  return <HomeDashboardView />;
 }
