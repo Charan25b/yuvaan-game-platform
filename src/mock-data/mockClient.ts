@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import {
@@ -5,7 +6,12 @@ import {
   MOCK_CHARACTER_OPTIONS,
   MOCK_TAKEN_HANDLES,
 } from "@/mock-data/fixtures/onboarding.fixture";
-import type { DevPresetId, PlayerSessionSnapshot } from "@/types/platform";
+import type {
+  DevPresetId,
+  GameRunMode,
+  MockRunOutcomeSummary,
+  PlayerSessionSnapshot,
+} from "@/types/platform";
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -287,5 +293,107 @@ export async function simulateMockCompleteOnboarding(
       isCapReached: false,
       isOfficialScoringUnlocked: false,
     },
+  };
+}
+
+export async function simulateMockAttemptLaunch(
+  mode: GameRunMode,
+  snapshot: PlayerSessionSnapshot
+): Promise<{ grantedMode: GameRunMode }> {
+  await wait(160);
+
+  if (mode === "credited" && (!snapshot.isAuthenticated || snapshot.availableCredits <= 0)) {
+    throw new Error("A credited attempt requires sign-in and at least 1 Game Credit.");
+  }
+
+  return { grantedMode: mode };
+}
+
+/**
+ * Produces strictly separated illustrative outcome statuses without inventing
+ * conversion formulas, multipliers, or cap overflow rules ([OPEN DECISION]).
+ */
+export function buildMockRunOutcome(
+  snapshot: PlayerSessionSnapshot,
+  rawRunScore: number,
+  runMode: GameRunMode
+): MockRunOutcomeSummary {
+  const { isAuthenticated, levelInfo, availableCredits } = snapshot;
+  const formattedScore = formatNumber(rawRunScore);
+  const nextQrLevel =
+    levelInfo.currentLevel === 0 ? 1 : Math.min(6, levelInfo.currentLevel + 1);
+
+  if (!isAuthenticated) {
+    return {
+      runMode: "decorative",
+      rawRunScore,
+      officialStatusLabel: "0 pts (Sign In Required)",
+      officialDetail:
+        "Logged-out runs cannot earn Official Competition Points. Log in and scan a campus QR first.",
+      redeemableStatusLabel: "0 pts (Sign In Required)",
+      redeemableDetail:
+        "Logged-out runs cannot earn Redeemable Game Points.",
+      decorativeStatusLabel: `${formattedScore} Preview Score`,
+      decorativeDetail:
+        "Guest Decorative preview only — sign in to save personal progress.",
+      needsQrScan: false,
+      nextQrLevel: null,
+      creditsRemainingAfterRun: 0,
+    };
+  }
+
+  if (runMode === "decorative") {
+    return {
+      runMode: "decorative",
+      rawRunScore,
+      officialStatusLabel: "0 pts (Decorative Mode)",
+      officialDetail:
+        "Decorative runs earn 0 Official Competition Points and consume 0 Game Credits.",
+      redeemableStatusLabel: "0 pts (Decorative Mode)",
+      redeemableDetail:
+        "Decorative runs earn 0 Redeemable Game Points.",
+      decorativeStatusLabel: `${formattedScore} Showcase Score`,
+      decorativeDetail:
+        "Recorded as a Decorative / Showcase Score run only (balances unchanged).",
+      needsQrScan: levelInfo.currentLevel === 0 || levelInfo.isCapReached,
+      nextQrLevel:
+        levelInfo.currentLevel === 0 || levelInfo.isCapReached ? nextQrLevel : null,
+      creditsRemainingAfterRun: availableCredits,
+    };
+  }
+
+  let officialStatusLabel = `Eligible (Mock Credited — LVL ${levelInfo.currentLevel})`;
+  let officialDetail = `Credited attempt finished with ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room open (LVL ${levelInfo.currentLevel}). Exact point calculation remains [OPEN DECISION].`;
+  let needsQrScan = false;
+
+  if (levelInfo.currentLevel === 0) {
+    officialStatusLabel = "0 pts (Level 0)";
+    officialDetail =
+      "Level 0 runs earn 0 Official Competition Points. Return to Arena and scan a Level 1 QR before playing.";
+    needsQrScan = true;
+  } else if (levelInfo.isCapReached) {
+    officialStatusLabel = "0 pts (Cap Reached)";
+    officialDetail = `LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Return to Arena to scan Level ${nextQrLevel} QR.`;
+    needsQrScan = true;
+  } else if (levelInfo.officialScoreCap === null) {
+    officialStatusLabel = "Eligible (Mock Credited — Uncapped)";
+    officialDetail =
+      "Credited attempt finished at Level 6 (uncapped Official Competition eligibility). Exact scoring formula remains [OPEN DECISION].";
+  }
+
+  return {
+    runMode: "credited",
+    rawRunScore,
+    officialStatusLabel,
+    officialDetail,
+    redeemableStatusLabel: "Eligible (Credited Run)",
+    redeemableDetail:
+      "Credited attempt finished (QR unlocking not required). Final Redeemable Game Points earning rate remains [OPEN DECISION].",
+    decorativeStatusLabel: `${formattedScore} Raw Run Score`,
+    decorativeDetail:
+      "Raw in-run showcase score from this temporary mock test session.",
+    needsQrScan,
+    nextQrLevel: needsQrScan ? nextQrLevel : null,
+    creditsRemainingAfterRun: availableCredits,
   };
 }

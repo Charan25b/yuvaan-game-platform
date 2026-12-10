@@ -6,14 +6,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { formatNumber } from "@/lib/format";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
-import { fetchMockSessionSnapshot } from "@/mock-data/mockClient";
+import {
+  fetchMockSessionSnapshot,
+  simulateMockAttemptLaunch,
+} from "@/mock-data/mockClient";
 import type {
   ActivityNotification,
   DevPresetId,
+  GameRunMode,
   PlayerSessionSnapshot,
   RecentActivityItem,
 } from "@/types/platform";
@@ -35,6 +41,8 @@ interface MockSessionContextValue {
   ) => void;
   completeMockOnboarding: (nextSnapshot: PlayerSessionSnapshot) => void;
   logoutMockSession: () => void;
+  consumeMockCreditForAttempt: (attemptKey: string) => Promise<boolean>;
+  recordMockGameRun: (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => void;
   retryLoad: () => void;
   openQrModal: () => void;
   closeQrModal: () => void;
@@ -63,12 +71,19 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const consumedAttemptsRef = useRef<Set<string>>(new Set());
+  const snapshotRef = useRef<PlayerSessionSnapshot>(snapshot);
+
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
 
   useEffect(() => {
     document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
   }, [reducedMotion]);
 
   const loadPreset = useCallback(async (targetId: DevPresetId, bypassSimulatedFail = false) => {
+    consumedAttemptsRef.current.clear();
     setPresetId(targetId);
     setNotifications(DEV_PRESETS[targetId].notifications);
     setRecentActivity(DEV_PRESETS[targetId].recentActivity);
@@ -100,6 +115,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
 
   const applyAuthSession = useCallback(
     (nextSnapshot: PlayerSessionSnapshot, nextPresetId: DevPresetId = "level-3-active") => {
+      consumedAttemptsRef.current.clear();
       setPresetId(nextPresetId);
       setSnapshot(nextSnapshot);
       setNotifications(DEV_PRESETS[nextPresetId].notifications);
@@ -114,6 +130,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 
   const completeMockOnboarding = useCallback((nextSnapshot: PlayerSessionSnapshot) => {
+    consumedAttemptsRef.current.clear();
     setPresetId("level-0-explorer");
     setSnapshot(nextSnapshot);
     setNotifications([
@@ -139,12 +156,64 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logoutMockSession = useCallback(() => {
+    consumedAttemptsRef.current.clear();
     setPresetId("logged-out");
     setSnapshot(DEV_PRESETS["logged-out"].snapshot);
     setNotifications([]);
     setRecentActivity([]);
     setNetworkError(null);
   }, []);
+
+  const consumeMockCreditForAttempt = useCallback(async (attemptKey: string): Promise<boolean> => {
+    if (consumedAttemptsRef.current.has(attemptKey)) {
+      return false;
+    }
+
+    const currentSnapshot = snapshotRef.current;
+    if (!currentSnapshot.isAuthenticated || currentSnapshot.availableCredits <= 0) {
+      return false;
+    }
+
+    consumedAttemptsRef.current.add(attemptKey);
+
+    try {
+      await simulateMockAttemptLaunch("credited", currentSnapshot);
+      setSnapshot((prev) => {
+        if (!prev.isAuthenticated || prev.availableCredits <= 0) {
+          return prev;
+        }
+        return {
+          ...prev,
+          availableCredits: prev.availableCredits - 1,
+        };
+      });
+      return true;
+    } catch {
+      consumedAttemptsRef.current.delete(attemptKey);
+      return false;
+    }
+  }, []);
+
+  const recordMockGameRun = useCallback(
+    (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => {
+      if (!snapshotRef.current.isAuthenticated) {
+        return;
+      }
+
+      const modeLabel = runMode === "credited" ? "Credited Run (Mock)" : "Decorative Run";
+      setRecentActivity((prev) => [
+        {
+          id: `act-run-${Date.now()}`,
+          category: "game",
+          title: `${gameTitle} — ${modeLabel}`,
+          detail: `Raw score ${formatNumber(rawRunScore)} via temporary test adapter`,
+          timeLabel: "Just now",
+        },
+        ...prev.slice(0, 5),
+      ]);
+    },
+    []
+  );
 
   const retryLoad = useCallback(() => {
     const recoveryTarget: DevPresetId =
@@ -189,6 +258,8 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       applyAuthSession,
       completeMockOnboarding,
       logoutMockSession,
+      consumeMockCreditForAttempt,
+      recordMockGameRun,
       retryLoad,
       openQrModal,
       closeQrModal,
@@ -210,6 +281,8 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       applyAuthSession,
       completeMockOnboarding,
       logoutMockSession,
+      consumeMockCreditForAttempt,
+      recordMockGameRun,
       retryLoad,
       openQrModal,
       closeQrModal,

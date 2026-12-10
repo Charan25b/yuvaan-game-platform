@@ -1,0 +1,190 @@
+.panel {
+  width: 100%;
+  max-width: 680px;
+  margin: auto;
+  background-color: var(--bg-surface);
+  border: var(--border-ink-width) solid var(--border-ink);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-comic-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .panel {
+    padding: var(--space-5);
+  }
+}
+
+.topHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.titleBlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: 1.45rem;
+}
+
+.rawScoreCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+}
+
+.rawLabel {
+  font-size: 0.72rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.rawValue {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.outcomesGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.outcomeCard {
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.officialCard {
+  border-color: var(--currency-official-border);
+}
+
+.redeemableCard {
+  border-color: var(--currency-redeemable-border);
+}
+
+.decorativeCard {
+  border-color: var(--border-strong);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cardIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.officialCard .cardIcon {
+  color: var(--currency-official);
+}
+
+.redeemableCard .cardIcon {
+  color: var(--currency-redeemable);
+}
+
+.decorativeCard .cardIcon {
+  color: var(--text-muted);
+}
+
+.cardTitle {
+  font-size: 0.94rem;
+}
+
+.officialCard .cardTitle {
+  color: var(--currency-official-text);
+}
+
+.redeemableCard .cardTitle {
+  color: var(--currency-redeemable-text);
+}
+
+.decorativeCard .cardTitle {
+  color: var(--text-primary);
+}
+
+.cardStatus {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cardDetail {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.qrNotice {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background-color: var(--status-warning-bg);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.decorativeLockNote {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.actions > * {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 479px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions > * {
+    width: 100%;
+  }
+}

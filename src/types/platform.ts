@@ -139,3 +139,57 @@ export interface GameModuleProps {
   onScoreUpdate: (liveScore: number) => void;
   onGameOver: (rawRunScore: number) => void;
 }
+
+export type GameRunMode = "credited" | "decorative";
+
+export type GameAdapterKind = "dynamic-module" | "iframe";
+
+export interface GameProgressSnapshot {
+  label?: string;
+  valueText: string;
+  ratio?: number;
+}
+
+export interface GameAdapterCapabilities {
+  kind: GameAdapterKind;
+  supportsPause: boolean;
+  supportsMute: boolean;
+  supportsProgress: boolean;
+  preferredStageMode: "fullscreen" | "aspect-fit";
+}
+
+export interface GameStageProps {
+  gameSlug: string;
+  runId: number;
+  runMode: GameRunMode;
+  isPaused: boolean;
+  isMuted: boolean;
+  onReady: () => void;
+  onScoreUpdate: (liveScore: number) => void;
+  onProgressUpdate?: (progress: GameProgressSnapshot) => void;
+  onGameOver: (rawRunScore: number) => void;
+  onError: (message: string) => void;
+}
+
+export interface GameAdapterSpec {
+  slug: string;
+  adapterLabel: string;
+  isTemporaryMockAdapter: boolean;
+  capabilities: GameAdapterCapabilities;
+  /** Reserved for future iframe-isolated bundles (not wired in Phase 3.4A) */
+  iframeSrc?: string;
+}
+
+export interface MockRunOutcomeSummary {
+  runMode: GameRunMode;
+  rawRunScore: number;
+  officialStatusLabel: string;
+  officialDetail: string;
+  redeemableStatusLabel: string;
+  redeemableDetail: string;
+  decorativeStatusLabel: string;
+  decorativeDetail: string;
+  needsQrScan: boolean;
+  nextQrLevel: number | null;
+  creditsRemainingAfterRun: number;
+}
