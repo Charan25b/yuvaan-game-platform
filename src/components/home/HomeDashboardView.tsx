@@ -14,9 +14,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { ArenaIcon, BellIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
+import { listGamesForSession } from "@/games/registry";
 import { formatNumber } from "@/lib/format";
 import { ILLUSTRATIVE_FACTIONS } from "@/mock-data/fixtures/factions.fixture";
-import { ILLUSTRATIVE_GAMES } from "@/mock-data/fixtures/games.fixture";
 import {
   HOME_LIVE_COMPETITION_BANNER,
   HOME_PLATFORM_STATS,
@@ -27,6 +27,7 @@ import styles from "./HomeDashboardView.module.css";
 
 export function HomeDashboardView() {
   const {
+    presetId,
     snapshot,
     notifications,
     recentActivity,
@@ -37,6 +38,7 @@ export function HomeDashboardView() {
   } = useMockSession();
 
   const [selectedGame, setSelectedGame] = useState<MiniGameCatalogItem | null>(null);
+  const games = listGamesForSession(snapshot.isAuthenticated, presetId);
 
   if (isLoading) {
     return (
@@ -201,7 +203,7 @@ export function HomeDashboardView() {
             </div>
 
             <div className={styles.gameList}>
-              {ILLUSTRATIVE_GAMES.map((game) => (
+              {games.map((game) => (
                 <div key={game.slug} className={styles.gameRow}>
                   <div className={styles.gameInfo}>
                     <span className={styles.gameTitle}>{game.title}</span>

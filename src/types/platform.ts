@@ -11,6 +11,7 @@ export type DevPresetId =
   | "logged-out"
   | "level-0-explorer"
   | "level-3-active"
+  | "zero-credits-decorative"
   | "level-3-capped"
   | "level-6-uncapped"
   | "empty-zero-state"
@@ -110,14 +111,22 @@ export interface PlatformStatsSummary {
   disclaimer: string;
 }
 
+export type IllustrativeDifficulty = "Easy" | "Medium" | "Challenging";
+
 export interface MiniGameCatalogItem {
   slug: string;
   title: string;
   tagline: string;
+  objective: string;
+  /** Illustrative mock metadata only — final game difficulty tuning remains [OPEN DECISION] */
+  difficulty: IllustrativeDifficulty;
+  thumbnailSrc: string;
   tags: string[];
+  /** Illustrative estimate only */
   estimatedPlaytime: string;
   personalBestScore: number | null;
-  controlsSummary: string;
+  desktopControls: string;
+  mobileControls: string;
   instructions: string[];
   /** Open Access Rule: always true regardless of unlocked level */
   isPlayableAtAnyLevel: true;

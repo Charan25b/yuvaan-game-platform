@@ -192,6 +192,53 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     notifications: DEFAULT_NOTIFICATIONS,
     recentActivity: ACTIVE_RECENT_ACTIVITY,
   },
+  "zero-credits-decorative": {
+    id: "zero-credits-decorative",
+    label: "Level 3 Zero Credits",
+    description:
+      "Authenticated Level 3 player with 0 Game Credits (Decorative Mode only).",
+    simulateNetworkFailure: false,
+    snapshot: {
+      isAuthenticated: true,
+      hasCompletedOnboarding: true,
+      player: {
+        id: "stu-103",
+        handle: "cipher_knight",
+        displayName: "Riya Sharma (Mock)",
+        avatarSrc: "/assets/avatar-adventurer.svg",
+        characterId: "kaelen",
+        characterName: "Kaelen, Gate Runner",
+        factionId: "ember-forge",
+        factionName: "Team Ember Forge",
+        individualRank: 18,
+        factionContributionPoints: 1120,
+      },
+      balances: {
+        officialPoints: 1120,
+        redeemablePoints: 345,
+      },
+      availableCredits: 0,
+      levelInfo: {
+        currentLevel: 3,
+        levelTitle: "Spire Challenger",
+        officialScoreCap: 1500,
+        remainingCapRoom: 380,
+        isCapReached: false,
+        isOfficialScoringUnlocked: true,
+      },
+    },
+    notifications: [
+      {
+        id: "notif-zero-credits",
+        title: "0 Game Credits Remaining",
+        detail: "Mini-games remain playable in Decorative Mode (0 Official & 0 Redeemable points).",
+        timeLabel: "Just now",
+        tone: "warning",
+      },
+      ...DEFAULT_NOTIFICATIONS,
+    ],
+    recentActivity: ACTIVE_RECENT_ACTIVITY,
+  },
   "level-3-capped": {
     id: "level-3-capped",
     label: "Level 3 Cap Reached",

@@ -4,7 +4,12 @@ import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { CloseIcon } from "@/components/ui/Icons";
+import {
+  ArenaIcon,
+  CloseIcon,
+  OfficialShieldIcon,
+  RedeemableGemIcon,
+} from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import type { MiniGameCatalogItem, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./PreGameDrawer.module.css";
@@ -13,6 +18,7 @@ interface PreGameDrawerProps {
   game: MiniGameCatalogItem | null;
   snapshot: PlayerSessionSnapshot;
   reducedMotion: boolean;
+  dismissLabel?: string;
   onClose: () => void;
   onScanQr: () => void;
 }
@@ -21,6 +27,7 @@ export function PreGameDrawer({
   game,
   snapshot,
   reducedMotion,
+  dismissLabel = "Close",
   onClose,
   onScanQr,
 }: PreGameDrawerProps) {
@@ -65,27 +72,38 @@ export function PreGameDrawer({
   const isLevelZero = levelInfo.currentLevel === 0;
   const isUncapped = levelInfo.officialScoreCap === null;
   const isCapReached = levelInfo.isCapReached;
-  const canLaunch = isAuthenticated && availableCredits > 0;
+  const hasCredits = isAuthenticated && availableCredits > 0;
+  const nextQrLevel = isLevelZero ? 1 : Math.min(6, levelInfo.currentLevel + 1);
+  const effectiveBest = isAuthenticated ? game.personalBestScore : null;
 
-  let eligibilityClass = styles.eligibilityOfficial;
-  let eligibilityTitle = `LVL ${levelInfo.currentLevel} Official Scoring Active`;
-  let eligibilityDetail = `${formatNumber(levelInfo.remainingCapRoom ?? 0)} Official Competition Points of cap room remaining. Runs also earn Redeemable Game Points.`;
+  let officialStatus = `Eligible — ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room left (LVL ${levelInfo.currentLevel})`;
+  let redeemableStatus =
+    "Eligible — earned from credited attempts without requiring QR unlocking.";
+  let decorativeStatus =
+    "Active during play — records your in-game run score alongside earned points.";
 
-  if (isLevelZero) {
-    eligibilityClass = styles.eligibilityWarning;
-    eligibilityTitle = "Level 0 — Zero Official Points This Run";
-    eligibilityDetail =
-      "All mini-games are open to play right now. Level 0 runs earn 0 Official Competition Points until you scan a Level 1 campus QR, while still earning Redeemable Game Points.";
+  if (!isAuthenticated) {
+    officialStatus =
+      "Log in required — official competition scoring requires an authenticated, credited run and QR level eligibility.";
+    redeemableStatus =
+      "Log in required — redeemable rewards require a signed-in, credited attempt.";
+    decorativeStatus =
+      "Log in to save personal progress and unlock credited or decorative runs.";
+  } else if (!hasCredits) {
+    officialStatus =
+      "0 pts this run — Official Competition Points require a credit-backed attempt and QR eligibility.";
+    redeemableStatus =
+      "0 pts this run — Redeemable Game Points require a credit-backed attempt.";
+    decorativeStatus =
+      "Active — uncredited runs produce Decorative / Showcase Score only.";
+  } else if (isLevelZero) {
+    officialStatus =
+      "0 pts this run — Level 0 requires scanning Level 1 QR before play to unlock Official Competition Points.";
   } else if (isCapReached) {
-    eligibilityClass = styles.eligibilityWarning;
-    eligibilityTitle = `Official Cap Reached (${formatNumber(levelInfo.officialScoreCap ?? 0)})`;
-    eligibilityDetail =
-      "You have reached your current Official Competition Points cap. Scan your next level QR to raise the cap—you can still play for Redeemable Game Points.";
+    officialStatus = `0 pts room left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR to raise cap.`;
   } else if (isUncapped) {
-    eligibilityClass = styles.eligibilitySuccess;
-    eligibilityTitle = "Level 6 — Uncapped Official Scoring";
-    eligibilityDetail =
-      "Every run counts toward Official Competition Points with no upper cap, alongside Redeemable Game Points.";
+    officialStatus =
+      "Eligible — Level 6 unlocked (Official Competition Points are uncapped).";
   }
 
   return (
@@ -107,6 +125,9 @@ export function PreGameDrawer({
               {game.title}
             </h2>
             <p className={styles.tagline}>{game.tagline}</p>
+            <p className={styles.objective}>
+              <strong>Objective:</strong> {game.objective}
+            </p>
           </div>
           <button
             type="button"
@@ -120,56 +141,105 @@ export function PreGameDrawer({
 
         <div className={styles.metaRow}>
           <BadgePill tone="success">Open Access</BadgePill>
-          <BadgePill>{game.estimatedPlaytime}</BadgePill>
-          {game.tags.map((tag) => (
-            <BadgePill key={tag}>{tag}</BadgePill>
-          ))}
+          <BadgePill>{game.difficulty} (Illustrative)</BadgePill>
+          <BadgePill>Est. {game.estimatedPlaytime} (Illustrative)</BadgePill>
           <BadgePill tone="info">
-            Best:{" "}
-            {game.personalBestScore !== null
-              ? formatNumber(game.personalBestScore)
-              : "—"}
+            Personal Best: {effectiveBest !== null ? formatNumber(effectiveBest) : "—"}
           </BadgePill>
         </div>
 
         <div className={styles.sectionBox}>
-          <h3 className={styles.sectionTitle}>Controls &amp; How to Play</h3>
-          <p className={styles.controlsText}>{game.controlsSummary}</p>
+          <h3 className={styles.sectionTitle}>Instructions &amp; Controls</h3>
           <ul className={styles.instructions}>
             {game.instructions.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
+
+          <div className={styles.controlsSplit}>
+            <div className={styles.controlCard}>
+              <span className={styles.controlHeading}>Desktop Controls</span>
+              <span className={styles.controlBody}>{game.desktopControls}</span>
+            </div>
+            <div className={styles.controlCard}>
+              <span className={styles.controlHeading}>Mobile Touch Controls</span>
+              <span className={styles.controlBody}>{game.mobileControls}</span>
+            </div>
+          </div>
         </div>
 
-        <div className={`${styles.eligibilityBox} ${eligibilityClass}`}>
-          <strong className={styles.sectionTitle}>{eligibilityTitle}</strong>
-          <p className={styles.controlsText}>{eligibilityDetail}</p>
-        </div>
-
-        <div className={styles.creditsRow}>
-          <span>Available Game Credits (Playable Attempts)</span>
-          <span className={`${styles.creditsValue} tabular-nums`}>
-            {availableCredits}
+        <div
+          className={`${styles.creditStatus} ${
+            isAuthenticated && !hasCredits ? styles.creditStatusWarn : ""
+          }`.trim()}
+        >
+          <div className={styles.creditLabel}>
+            <span className={styles.creditTitle}>
+              {!isAuthenticated
+                ? "Sign In Required for Credited Play"
+                : hasCredits
+                  ? "Credited Attempt (Consumes 1 Credit)"
+                  : "0 Credits — Decorative Mode Only"}
+            </span>
+            <span className={styles.creditSub}>
+              {!isAuthenticated
+                ? "Log in to save progress and participate in credited gameplay."
+                : hasCredits
+                  ? "Starting this run uses 1 of your available playable attempts."
+                  : "All games stay playable without credits, yielding Decorative Score only."}
+            </span>
+          </div>
+          <span className={styles.creditsValue}>
+            {availableCredits} {availableCredits === 1 ? "Credit" : "Credits"}
           </span>
         </div>
 
+        <div className={styles.outcomesStack} aria-label="Score type eligibility">
+          <div className={`${styles.outcomeRow} ${styles.outcomeOfficial}`}>
+            <OfficialShieldIcon className={styles.outcomeIcon} />
+            <div className={styles.outcomeText}>
+              <span className={styles.outcomeTitle}>Official Competition Points</span>
+              <span className={styles.outcomeDetail}>{officialStatus}</span>
+            </div>
+          </div>
+
+          <div className={`${styles.outcomeRow} ${styles.outcomeRedeemable}`}>
+            <RedeemableGemIcon className={styles.outcomeIcon} />
+            <div className={styles.outcomeText}>
+              <span className={styles.outcomeTitle}>Redeemable Game Points</span>
+              <span className={styles.outcomeDetail}>{redeemableStatus}</span>
+            </div>
+          </div>
+
+          <div className={`${styles.outcomeRow} ${styles.outcomeDecorative}`}>
+            <ArenaIcon className={styles.outcomeIcon} />
+            <div className={styles.outcomeText}>
+              <span className={styles.outcomeTitle}>Decorative / Showcase Score</span>
+              <span className={styles.outcomeDetail}>{decorativeStatus}</span>
+            </div>
+          </div>
+        </div>
+
         <div className={styles.actions}>
-          {canLaunch ? (
-            <ButtonLink href={`/play/${game.slug}`} variant="primary" size="md">
-              Start Game
-            </ButtonLink>
-          ) : !isAuthenticated ? (
+          {!isAuthenticated ? (
             <ButtonLink href="/auth" variant="primary" size="md">
               Log In to Play
             </ButtonLink>
+          ) : hasCredits ? (
+            <ButtonLink href={`/play/${game.slug}`} variant="primary" size="md">
+              Start Game (1 Credit)
+            </ButtonLink>
           ) : (
-            <Button variant="primary" size="md" disabled>
-              No Credits Available
-            </Button>
+            <ButtonLink
+              href={`/play/${game.slug}?mode=decorative`}
+              variant="primary"
+              size="md"
+            >
+              Play Decorative Mode
+            </ButtonLink>
           )}
 
-          {isLevelZero || isCapReached ? (
+          {isAuthenticated && (isLevelZero || isCapReached) ? (
             <Button
               variant="coral"
               size="md"
@@ -178,12 +248,12 @@ export function PreGameDrawer({
                 onScanQr();
               }}
             >
-              Scan Level QR
+              Scan Level {nextQrLevel} QR
             </Button>
           ) : null}
 
           <Button variant="secondary" size="md" onClick={onClose}>
-            Cancel
+            {dismissLabel}
           </Button>
         </div>
       </div>
