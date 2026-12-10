@@ -193,3 +193,22 @@ export interface MockRunOutcomeSummary {
   nextQrLevel: number | null;
   creditsRemainingAfterRun: number;
 }
+
+export type QrScanOutcomeStatus =
+  | "valid-unlock"
+  | "cap-not-reached"
+  | "already-unlocked"
+  | "invalid"
+  | "scanning-error";
+
+export interface QrScanResult {
+  status: QrScanOutcomeStatus;
+  message: string;
+  scannedLevel?: GlobalLevel;
+  previousLevel?: GlobalLevel;
+  unlockedLevel?: GlobalLevel;
+  unlockedTitle?: string;
+  previousCap?: number | null;
+  newCap?: number | null;
+  newRemainingCapRoom?: number | null;
+}

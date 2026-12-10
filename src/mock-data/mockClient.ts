@@ -2,6 +2,10 @@ import { formatNumber } from "@/lib/format";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import {
+  getIllustrativeLevelTier,
+  LEVELS_QUEST_COPY,
+} from "@/mock-data/fixtures/levels.fixture";
+import {
   MOCK_AVATAR_OPTIONS,
   MOCK_CHARACTER_OPTIONS,
   MOCK_TAKEN_HANDLES,
@@ -9,8 +13,10 @@ import {
 import type {
   DevPresetId,
   GameRunMode,
+  GlobalLevel,
   MockRunOutcomeSummary,
   PlayerSessionSnapshot,
+  QrScanResult,
 } from "@/types/platform";
 
 function wait(ms: number): Promise<void> {
@@ -77,30 +83,89 @@ export async function fetchMockSessionSnapshot(
 
 export async function simulateMockQrProbe(
   qrPayload: string,
+  snapshot: PlayerSessionSnapshot,
   forceFailure = false
-): Promise<{ status: "valid" | "already-unlocked" | "invalid"; message: string }> {
-  await wait(550);
-
-  if (forceFailure) {
-    throw new Error("Unable to reach verification service (simulated offline mode).");
-  }
+): Promise<QrScanResult> {
+  await wait(380);
 
   const normalized = qrPayload.trim().toUpperCase();
-  if (normalized === "YUVAAN-LVL-4") {
+  if (forceFailure || normalized === "SCAN-ERR") {
     return {
-      status: "valid",
-      message: "Simulated valid QR detected! (Full Level unlock flows arrive in Phase 5.)",
+      status: "scanning-error",
+      message:
+        "Unable to read or verify campus QR (simulated scan error). Check alignment and try again.",
     };
   }
-  if (normalized === "YUVAAN-LVL-1") {
+
+  if (!snapshot.isAuthenticated) {
+    return {
+      status: "invalid",
+      message: "Sign in to your student pass before unlocking campus QR levels.",
+    };
+  }
+
+  const prefix = LEVELS_QUEST_COPY.qrCodePrefix;
+  const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = normalized.match(new RegExp(`^${escapedPrefix}([1-6])$`));
+  if (!match) {
+    return {
+      status: "invalid",
+      message:
+        "Unrecognized QR code. Scan an official Yuvaan 2027 campus level QR.",
+    };
+  }
+
+  const scannedLevel = Number(match[1]) as GlobalLevel;
+  const { currentLevel, officialScoreCap, remainingCapRoom, isCapReached } =
+    snapshot.levelInfo;
+
+  if (scannedLevel <= currentLevel) {
     return {
       status: "already-unlocked",
-      message: "Simulated already-unlocked level QR.",
+      scannedLevel,
+      message: `Level ${scannedLevel} (${getIllustrativeLevelTier(scannedLevel).title}) is already permanently unlocked on your profile.`,
     };
   }
+
+  const expectedNext = Math.min(6, currentLevel + 1) as GlobalLevel;
+  if (scannedLevel > expectedNext) {
+    return {
+      status: "cap-not-reached",
+      scannedLevel,
+      message: `Unlock Level ${expectedNext} (${getIllustrativeLevelTier(expectedNext).title}) first before scanning Level ${scannedLevel} QR.`,
+    };
+  }
+
+  if (currentLevel > 0 && !isCapReached) {
+    const capText = formatNumber(officialScoreCap ?? 0);
+    const roomText = formatNumber(remainingCapRoom ?? 0);
+    return {
+      status: "cap-not-reached",
+      scannedLevel,
+      message: `Reach your LVL ${currentLevel} Official Competition Points cap (${capText} pts — ${roomText} room left) before unlocking Level ${scannedLevel}.`,
+    };
+  }
+
+  const prevTier = getIllustrativeLevelTier(currentLevel);
+  const nextTier = getIllustrativeLevelTier(scannedLevel);
+  const newRemainingCapRoom =
+    nextTier.illustrativeCap === null
+      ? null
+      : Math.max(0, nextTier.illustrativeCap - snapshot.balances.officialPoints);
+
   return {
-    status: "invalid",
-    message: "Simulated unrecognized QR code.",
+    status: "valid-unlock",
+    scannedLevel,
+    previousLevel: currentLevel,
+    unlockedLevel: scannedLevel,
+    unlockedTitle: nextTier.title,
+    previousCap: prevTier.illustrativeCap,
+    newCap: nextTier.illustrativeCap,
+    newRemainingCapRoom,
+    message:
+      nextTier.illustrativeCap === null
+        ? `Level ${scannedLevel} (${nextTier.title}) unlocked! Official Competition Points are now uncapped.`
+        : `Level ${scannedLevel} (${nextTier.title}) unlocked! Official cap raised to an illustrative ${formatNumber(nextTier.illustrativeCap)} points.`,
   };
 }
 

@@ -52,3 +52,24 @@ export const ILLUSTRATIVE_LEVEL_TIERS: IllustrativeLevelTier[] = [
     summary: "Maximum campus QR progression — Official Competition Points are uncapped.",
   },
 ];
+
+export const LEVELS_QUEST_COPY = {
+  eyebrow: "Global Progression",
+  pageTitle: "Levels & Campus QR Quest",
+  pageSubtitle:
+    "Your global player level belongs to your profile and applies across every mini-game. Unlock physical campus QR codes to enable and raise Official Competition Points eligibility.",
+  openAccessReminder:
+    "Open Access: Every mini-game and Redeemable Game Points stay active at all levels, including Level 0.",
+  capGateRule:
+    "Level 0 can unlock Level 1 immediately. Levels 1–5 must reach their Official Competition Points cap before unlocking the next level. Level 6 is uncapped.",
+  illustrativeDisclaimer:
+    "Note: Total QR tiers (currently 6 QR levels above Level 0), numeric cap limits, and QR campus placement remain illustrative placeholders ([OPEN DECISION]).",
+  qrCodePrefix: "YUVAAN-LVL-",
+} as const;
+
+export function getIllustrativeLevelTier(level: GlobalLevel): IllustrativeLevelTier {
+  return (
+    ILLUSTRATIVE_LEVEL_TIERS.find((tier) => tier.level === level) ??
+    ILLUSTRATIVE_LEVEL_TIERS[0]
+  );
+}

@@ -1,0 +1,98 @@
+"use client";
+
+import { Button } from "@/components/ui/Button";
+import { LEVELS_QUEST_COPY } from "@/mock-data/fixtures/levels.fixture";
+import type { GlobalLevel, PlayerSessionSnapshot } from "@/types/platform";
+import styles from "./QrSimControls.module.css";
+
+interface QrSimControlsProps {
+  snapshot: PlayerSessionSnapshot;
+  isScanning: boolean;
+  onSimulateProbe: (payload: string, forceError?: boolean) => void;
+  onSimulateCameraDenied: () => void;
+}
+
+/**
+ * Strictly development-only QR simulation controls.
+ * Loaded dynamically only when NODE_ENV === "development" so production student bundles exclude it.
+ */
+export function QrSimControls({
+  snapshot,
+  isScanning,
+  onSimulateProbe,
+  onSimulateCameraDenied,
+}: QrSimControlsProps) {
+  const { currentLevel, isCapReached } = snapshot.levelInfo;
+  const prefix = LEVELS_QUEST_COPY.qrCodePrefix;
+  const nextLevel = Math.min(6, currentLevel + 1) as GlobalLevel;
+
+  const validActionLabel =
+    currentLevel === 6
+      ? "Simulate Level 6 QR (Already Max)"
+      : currentLevel === 0 || isCapReached
+        ? `Simulate Valid Level ${nextLevel} QR Unlock`
+        : `Simulate Level ${nextLevel} QR (Tests Cap Guard)`;
+
+  const alreadyUnlockedPayload = `${prefix}${Math.max(1, currentLevel)}`;
+
+  return (
+    <div className={styles.box} aria-label="Development QR outcome simulator">
+      <div className={styles.header}>
+        <span className={styles.devBadge}>DEV ONLY · MOCK QR OUTCOMES</span>
+        <span className={styles.hint}>Excluded from production builds</span>
+      </div>
+
+      <div className={styles.grid}>
+        <Button
+          variant="primary"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe(`${prefix}${nextLevel}`)}
+        >
+          {isScanning ? "Simulating Scan..." : validActionLabel}
+        </Button>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe(alreadyUnlockedPayload)}
+        >
+          Simulate Already-Unlocked QR
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe("UNRECOGNIZED-QR")}
+        >
+          Simulate Invalid QR
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={onSimulateCameraDenied}
+        >
+          Simulate Camera Permission Denied
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe("SCAN-ERR", true)}
+        >
+          Simulate Scanning Error
+        </Button>
+      </div>
+    </div>
+  );
+}

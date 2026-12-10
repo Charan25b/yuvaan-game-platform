@@ -9,12 +9,14 @@ interface LevelCapMeterProps {
   levelInfo: LevelCapInfo;
   officialPoints: number;
   onScanQrClick?: () => void;
+  hideLevelsLink?: boolean;
 }
 
 export function LevelCapMeter({
   levelInfo,
   officialPoints,
   onScanQrClick,
+  hideLevelsLink = false,
 }: LevelCapMeterProps) {
   const { currentLevel, levelTitle, officialScoreCap, remainingCapRoom, isCapReached } =
     levelInfo;
@@ -86,9 +88,11 @@ export function LevelCapMeter({
               Scan QR
             </Button>
           ) : null}
-          <ButtonLink href="/levels" size="sm" variant="secondary">
-            View Levels
-          </ButtonLink>
+          {!hideLevelsLink ? (
+            <ButtonLink href="/levels" size="sm" variant="secondary">
+              View Levels
+            </ButtonLink>
+          ) : null}
         </div>
       </div>
     </div>

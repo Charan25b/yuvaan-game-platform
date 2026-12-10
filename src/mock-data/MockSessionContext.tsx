@@ -12,6 +12,7 @@ import {
 } from "react";
 import { formatNumber } from "@/lib/format";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
+import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
 import {
   fetchMockSessionSnapshot,
   simulateMockAttemptLaunch,
@@ -20,6 +21,7 @@ import type {
   ActivityNotification,
   DevPresetId,
   GameRunMode,
+  GlobalLevel,
   PlayerSessionSnapshot,
   RecentActivityItem,
 } from "@/types/platform";
@@ -43,6 +45,7 @@ interface MockSessionContextValue {
   logoutMockSession: () => void;
   consumeMockCreditForAttempt: (attemptKey: string) => Promise<boolean>;
   recordMockGameRun: (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => void;
+  applyMockLevelUnlock: (targetLevel: GlobalLevel) => boolean;
   retryLoad: () => void;
   openQrModal: () => void;
   closeQrModal: () => void;
@@ -215,6 +218,77 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const applyMockLevelUnlock = useCallback((targetLevel: GlobalLevel): boolean => {
+    const current = snapshotRef.current;
+    const { currentLevel, isCapReached } = current.levelInfo;
+    if (!current.isAuthenticated) {
+      return false;
+    }
+    if (targetLevel !== currentLevel + 1) {
+      return false;
+    }
+    if (currentLevel > 0 && !isCapReached) {
+      return false;
+    }
+
+    const nextTier = getIllustrativeLevelTier(targetLevel);
+    const nextCap = nextTier.illustrativeCap;
+    const nextRemaining =
+      nextCap === null ? null : Math.max(0, nextCap - current.balances.officialPoints);
+
+    setSnapshot((prev) => {
+      if (!prev.isAuthenticated || targetLevel !== prev.levelInfo.currentLevel + 1) {
+        return prev;
+      }
+      if (prev.levelInfo.currentLevel > 0 && !prev.levelInfo.isCapReached) {
+        return prev;
+      }
+      const cap = nextTier.illustrativeCap;
+      const room = cap === null ? null : Math.max(0, cap - prev.balances.officialPoints);
+      return {
+        ...prev,
+        levelInfo: {
+          currentLevel: targetLevel,
+          levelTitle: nextTier.title,
+          officialScoreCap: cap,
+          remainingCapRoom: room,
+          isCapReached: cap !== null && prev.balances.officialPoints >= cap,
+          isOfficialScoringUnlocked: true,
+        },
+      };
+    });
+
+    setNotifications((prev) => [
+      {
+        id: `notif-lvl-unlock-${targetLevel}-${Date.now()}`,
+        title: `Level ${targetLevel} Unlocked`,
+        detail:
+          nextCap === null
+            ? `${nextTier.title} unlocked — Official Competition Points are now uncapped.`
+            : `${nextTier.title} unlocked — illustrative Official cap updated to ${formatNumber(nextCap)} (${formatNumber(nextRemaining ?? 0)} room).`,
+        timeLabel: "Just now",
+        tone: "official",
+      },
+      ...prev.slice(0, 4),
+    ]);
+
+    setRecentActivity((prev) => [
+      {
+        id: `act-lvl-unlock-${targetLevel}-${Date.now()}`,
+        category: "qr",
+        title: `Level ${targetLevel} Campus QR Unlocked`,
+        detail:
+          nextCap === null
+            ? `${nextTier.title} tier activated (Uncapped Official Competition Points).`
+            : `${nextTier.title} tier activated (Illustrative cap: ${formatNumber(nextCap)}).`,
+        timeLabel: "Just now",
+      },
+      ...prev.slice(0, 5),
+    ]);
+
+    return true;
+  }, []);
+
   const retryLoad = useCallback(() => {
     const recoveryTarget: DevPresetId =
       presetId === "spotty-connectivity" ? "level-3-active" : presetId;
@@ -260,6 +334,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       logoutMockSession,
       consumeMockCreditForAttempt,
       recordMockGameRun,
+      applyMockLevelUnlock,
       retryLoad,
       openQrModal,
       closeQrModal,
@@ -283,6 +358,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       logoutMockSession,
       consumeMockCreditForAttempt,
       recordMockGameRun,
+      applyMockLevelUnlock,
       retryLoad,
       openQrModal,
       closeQrModal,

@@ -11,15 +11,24 @@
 
 .dialog {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
   background-color: var(--bg-surface);
   border: var(--border-ink-width) solid var(--border-ink);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-comic-lg);
-  padding: var(--space-5);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .dialog {
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
 }
 
 .header {
@@ -48,10 +57,10 @@
 
 .viewfinder {
   position: relative;
-  height: 180px;
+  min-height: 170px;
   border-radius: var(--radius-lg);
   border: 2px dashed var(--accent-coral);
-  background: radial-gradient(circle at center, rgba(124, 92, 255, 0.2), var(--bg-canvas));
+  background-color: var(--bg-canvas);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -61,22 +70,131 @@
   text-align: center;
 }
 
-.hint {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+.viewfinderDenied {
+  border-color: var(--status-warning);
+  background-color: var(--status-warning-bg);
 }
 
-.simActions {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
+.readinessText {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hint {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.guestBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
 }
 
 .resultBox {
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
+  border: var(--border-ink-width) solid var(--border-strong);
   background-color: var(--bg-surface-elevated);
   padding: var(--space-3);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-primary);
+}
+
+.feedbackText {
+  margin-top: 0.45rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.retryRow {
+  margin-top: var(--space-2);
+}
+
+.celebrationCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-ink-width) solid var(--status-success);
+  background-color: var(--bg-canvas);
+}
+
+.celebrationBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.celebrationHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.celebrationLevel {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--currency-official);
+  color: var(--text-inverse);
+}
+
+.celebrationTitle {
+  font-size: 1.2rem;
+}
+
+.capUpdateBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--currency-official-border);
+  background-color: var(--currency-official-bg);
+}
+
+.capUpdateLabel {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--currency-official-text);
+}
+
+.capUpdateValue {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.capRoomMeta {
+  font-size: 0.8rem;
+  color: var(--currency-official-text);
+}
+
+.openAccessMeta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actionRow > * {
+  max-width: 100%;
+  white-space: normal;
 }

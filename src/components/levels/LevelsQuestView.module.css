@@ -1,0 +1,239 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--currency-official);
+}
+
+.title {
+  font-size: 1.75rem;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 2rem;
+  }
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  max-width: 64ch;
+}
+
+.summaryInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.gateCallout {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.gateCalloutReady {
+  border-color: rgba(245, 158, 11, 0.55);
+  background-color: var(--status-warning-bg);
+  color: var(--text-primary);
+}
+
+.guestSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.guestHeading {
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.guestText {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 56ch;
+}
+
+.guestActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ruleStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-comic-sm);
+}
+
+.ruleText {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ladderSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  font-size: 1.2rem;
+}
+
+.sectionMeta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ladderList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.tierCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-comic-sm);
+}
+
+.tierUnlocked {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.tierCurrent {
+  border-color: var(--currency-official);
+  background-color: var(--bg-surface-elevated);
+  box-shadow: var(--shadow-comic-md);
+}
+
+.tierLocked {
+  border-color: var(--border-subtle);
+  opacity: 0.92;
+}
+
+.tierTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.tierIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.levelBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.levelBadgeUnlocked {
+  background-color: var(--status-success-bg);
+  color: #bbf7d0;
+}
+
+.levelBadgeCurrent {
+  background-color: var(--currency-official);
+  color: var(--text-inverse);
+}
+
+.tierTitle {
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.tierKind {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.tierBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tierSummary {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.currentRoomNote {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--currency-official-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tierActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.disclaimer {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
