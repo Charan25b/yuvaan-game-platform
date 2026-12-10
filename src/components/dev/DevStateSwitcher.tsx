@@ -3,12 +3,37 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { DEV_LEADERBOARD_PRESETS } from "@/mock-data/fixtures/devLeaderboardPresets.fixture";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import { useMockSession } from "@/mock-data/MockSessionContext";
-import type { DevPresetId } from "@/types/platform";
+import type { DevLeaderboardPresetEntry, DevPresetId } from "@/types/platform";
 import styles from "./DevStateSwitcher.module.css";
 
-const PRESET_LIST = Object.values(DEV_PRESETS);
+interface UnifiedDevPresetItem {
+  key: string;
+  label: string;
+  description: string;
+  kind: "core" | "leaderboard";
+  coreId?: DevPresetId;
+  leaderboardEntry?: DevLeaderboardPresetEntry;
+}
+
+const PRESET_LIST: UnifiedDevPresetItem[] = [
+  ...Object.values(DEV_PRESETS).map((preset) => ({
+    key: preset.id,
+    label: preset.label,
+    description: preset.description,
+    kind: "core" as const,
+    coreId: preset.id,
+  })),
+  ...DEV_LEADERBOARD_PRESETS.map((entry) => ({
+    key: entry.key,
+    label: entry.label,
+    description: entry.description,
+    kind: "leaderboard" as const,
+    leaderboardEntry: entry,
+  })),
+];
 
 /**
  * Development-only preset switcher. Mounted exclusively in NODE_ENV === "development".
@@ -17,8 +42,14 @@ const PRESET_LIST = Object.values(DEV_PRESETS);
 export function DevStateSwitcher() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const { presetId, selectPreset, reducedMotion, toggleReducedMotion, isLoading } =
-    useMockSession();
+  const {
+    activeDevPresetKey,
+    selectPreset,
+    applyDevLeaderboardPreset,
+    reducedMotion,
+    toggleReducedMotion,
+    isLoading,
+  } = useMockSession();
 
   useEffect(() => {
     if (!isOpen) {
@@ -40,15 +71,17 @@ export function DevStateSwitcher() {
     pathname.startsWith("/onboarding") ||
     pathname.startsWith("/play");
 
+  const activePresetLabel =
+    PRESET_LIST.find((item) => item.key === activeDevPresetKey)?.label ??
+    activeDevPresetKey;
+
   return (
     <aside
       className={hasNoPlatformChrome ? styles.barShellNoChrome : styles.barShell}
       aria-label="Development state switcher"
     >
       <div className={styles.bar}>
-        <span className={styles.barStatus}>
-          DEV: {DEV_PRESETS[presetId].label}
-        </span>
+        <span className={styles.barStatus}>DEV: {activePresetLabel}</span>
 
         <div className={styles.barActions}>
           <Button size="sm" variant="secondary" onClick={toggleReducedMotion}>
@@ -82,15 +115,19 @@ export function DevStateSwitcher() {
 
             <div className={styles.presetList}>
               {PRESET_LIST.map((preset) => {
-                const active = preset.id === presetId;
+                const active = preset.key === activeDevPresetKey;
                 return (
                   <button
-                    key={preset.id}
+                    key={preset.key}
                     type="button"
                     disabled={isLoading}
                     className={`${styles.presetBtn} ${active ? styles.presetBtnActive : ""}`}
                     onClick={() => {
-                      selectPreset(preset.id as DevPresetId);
+                      if (preset.kind === "core" && preset.coreId) {
+                        selectPreset(preset.coreId);
+                      } else if (preset.leaderboardEntry) {
+                        void applyDevLeaderboardPreset(preset.leaderboardEntry);
+                      }
                       setIsOpen(false);
                     }}
                   >

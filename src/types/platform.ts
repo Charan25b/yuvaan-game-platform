@@ -17,6 +17,27 @@ export type DevPresetId =
   | "empty-zero-state"
   | "spotty-connectivity";
 
+export interface DevPresetEntry {
+  id: DevPresetId;
+  label: string;
+  description: string;
+  simulateNetworkFailure: boolean;
+  snapshot: PlayerSessionSnapshot;
+  notifications: ActivityNotification[];
+  recentActivity: RecentActivityItem[];
+}
+
+export interface DevLeaderboardPresetEntry {
+  key: string;
+  basePresetId: DevPresetId;
+  label: string;
+  description: string;
+  simulateEmptyLeaderboard?: boolean;
+  snapshot: PlayerSessionSnapshot;
+  notifications: ActivityNotification[];
+  recentActivity: RecentActivityItem[];
+}
+
 export interface AvatarOption {
   id: string;
   label: string;
@@ -211,4 +232,47 @@ export interface QrScanResult {
   previousCap?: number | null;
   newCap?: number | null;
   newRemainingCapRoom?: number | null;
+}
+
+/** Public-safe competition entry used on Leaderboards (never exposes private balances or account settings). */
+export interface LeaderboardRosterMember {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarSrc: string;
+  characterName?: string;
+  factionId: FactionId | null;
+  officialPoints: number;
+  isCurrentUser?: boolean;
+}
+
+export interface RankedPlayerEntry extends LeaderboardRosterMember {
+  rank: number;
+  teamName: string;
+  teamCrestSrc: string | null;
+}
+
+export interface TeamMemberContribution extends LeaderboardRosterMember {
+  teamRank: number;
+  contributionPercent: number;
+}
+
+export interface TeamLeaderboardEntry {
+  id: FactionId;
+  name: string;
+  motto: string;
+  accentToken: string;
+  crestSrc: string;
+  rank: number;
+  /** Derived directly by summing member Official Competition Points */
+  totalOfficialPoints: number;
+  memberCount: number;
+  isCurrentUserTeam: boolean;
+  topContributors: TeamMemberContribution[];
+  allMembers: TeamMemberContribution[];
+}
+
+export interface MyTeamContributionSummary {
+  team: TeamLeaderboardEntry;
+  currentUserContribution: TeamMemberContribution | null;
 }

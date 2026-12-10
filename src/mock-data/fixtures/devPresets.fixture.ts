@@ -1,19 +1,11 @@
 import type {
   ActivityNotification,
+  DevPresetEntry,
   DevPresetId,
-  PlayerSessionSnapshot,
   RecentActivityItem,
 } from "@/types/platform";
 
-export interface DevPresetEntry {
-  id: DevPresetId;
-  label: string;
-  description: string;
-  simulateNetworkFailure: boolean;
-  snapshot: PlayerSessionSnapshot;
-  notifications: ActivityNotification[];
-  recentActivity: RecentActivityItem[];
-}
+export type { DevPresetEntry };
 
 const DEFAULT_NOTIFICATIONS: ActivityNotification[] = [
   {
