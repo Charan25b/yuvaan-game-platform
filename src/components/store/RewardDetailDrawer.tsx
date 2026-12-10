@@ -227,6 +227,11 @@ export function RewardDetailDrawer({
                 <ButtonLink href="/profile" variant="redeemable" size="sm">
                   View in Profile Inventory
                 </ButtonLink>
+                {reward.inventoryCategory === "Event Ticket" ? (
+                  <ButtonLink href="/tickets" variant="secondary" size="sm">
+                    Open My Tickets
+                  </ButtonLink>
+                ) : null}
               </div>
             ) : lastResult.status === "insufficient-balance" ? (
               <div className={styles.actionRow}>

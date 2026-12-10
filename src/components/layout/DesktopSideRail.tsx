@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import {
   ArenaIcon,
+  CalendarIcon,
   FactionIcon,
   HomeIcon,
   LevelIcon,
@@ -13,6 +14,7 @@ import {
   RanksIcon,
   RulesIcon,
   StoreIcon,
+  TicketIcon,
   UserIcon,
 } from "@/components/ui/Icons";
 import { useMockSession } from "@/mock-data/MockSessionContext";
@@ -23,9 +25,11 @@ const CORE_LINKS = [
   { href: "/arena", label: "Game Arena", Icon: ArenaIcon },
   { href: "/leaderboards", label: "Leaderboards", Icon: RanksIcon },
   { href: "/store", label: "Game Store", Icon: StoreIcon },
+  { href: "/events", label: "Events", Icon: CalendarIcon },
 ];
 
 const SECONDARY_LINKS = [
+  { href: "/tickets", label: "My Tickets", Icon: TicketIcon },
   { href: "/levels", label: "Levels & QR Quest", Icon: LevelIcon },
   { href: "/factions", label: "Team Hub", Icon: FactionIcon },
   { href: "/profile", label: "My Profile", Icon: UserIcon },

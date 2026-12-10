@@ -4,7 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { BellIcon, LevelIcon, QrScanIcon, RulesIcon } from "@/components/ui/Icons";
+import {
+  BellIcon,
+  CalendarIcon,
+  LevelIcon,
+  QrScanIcon,
+  RulesIcon,
+} from "@/components/ui/Icons";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./TopHud.module.css";
 
@@ -57,6 +63,15 @@ export function TopHud() {
           <BellIcon className={styles.iconSvg} />
           {notifications.length > 0 ? <span className={styles.dot} /> : null}
         </button>
+
+        <Link
+          href="/events"
+          className={`${styles.iconBtn} ${styles.mobileOnly}`}
+          aria-label="Browse Yuvaan Events"
+          title="Events"
+        >
+          <CalendarIcon className={styles.iconSvg} />
+        </Link>
 
         <Link
           href="/rules"

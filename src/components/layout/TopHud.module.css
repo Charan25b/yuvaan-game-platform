@@ -110,9 +110,19 @@
   display: none;
 }
 
+.mobileOnly {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+}
+
 @media (min-width: 768px) {
   .desktopOnly {
     display: inline-flex;
+  }
+
+  .mobileOnly {
+    display: none;
   }
 }
 

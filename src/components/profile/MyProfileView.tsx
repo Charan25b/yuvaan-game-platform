@@ -496,15 +496,31 @@ export function MyProfileView() {
                           {item.detailNote}
                         </div>
                       ) : null}
+                      {item.category === "Event Ticket" ? (
+                        <Link
+                          href={`/tickets/${encodeURIComponent(item.id)}`}
+                          className={styles.boxLink}
+                        >
+                          Open Venue Ticket →
+                        </Link>
+                      ) : null}
                     </div>
                     <BadgePill tone="redeemable">{item.statusLabel}</BadgePill>
                   </div>
                 ))}
               </div>
             )}
-            <Link href="/store" className={styles.boxLink}>
-              Open Game Store
-            </Link>
+            <div className={styles.actionsRow}>
+              <Link href="/tickets" className={styles.boxLink}>
+                Open My Tickets
+              </Link>
+              <Link href="/store" className={styles.boxLink}>
+                Open Game Store
+              </Link>
+              <Link href="/events" className={styles.boxLink}>
+                Browse Events
+              </Link>
+            </div>
             <p className={styles.disclaimer}>{PROFILE_COPY.inventoryDisclaimer}</p>
           </div>
         </ComicPanelCard>

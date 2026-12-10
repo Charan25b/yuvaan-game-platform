@@ -41,6 +41,7 @@ interface MockSessionContextValue {
   recentActivity: RecentActivityItem[];
   isLoading: boolean;
   isLeaderboardEmpty: boolean;
+  isEventsEmpty: boolean;
   networkError: string | null;
   isQrModalOpen: boolean;
   isNotificationsOpen: boolean;
@@ -89,6 +90,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isLeaderboardEmpty, setIsLeaderboardEmpty] = useState(false);
+  const [isEventsEmpty, setIsEventsEmpty] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -112,6 +114,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setNotifications(DEV_PRESETS[targetId].notifications);
     setRecentActivity(DEV_PRESETS[targetId].recentActivity);
     setIsLeaderboardEmpty(false);
+    setIsEventsEmpty(false);
     setIsLoading(true);
     setNetworkError(null);
 
@@ -149,6 +152,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setNotifications(entry.notifications);
     setRecentActivity(entry.recentActivity);
     setIsLeaderboardEmpty(Boolean(entry.simulateEmptyLeaderboard));
+    setIsEventsEmpty(Boolean(entry.simulateEmptyEvents));
     setIsLoading(true);
     setNetworkError(null);
 
@@ -180,6 +184,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
           : []
       );
       setIsLeaderboardEmpty(false);
+      setIsEventsEmpty(false);
       setNetworkError(null);
     },
     []
@@ -211,6 +216,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       },
     ]);
     setIsLeaderboardEmpty(false);
+    setIsEventsEmpty(false);
     setNetworkError(null);
   }, []);
 
@@ -223,6 +229,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setNotifications([]);
     setRecentActivity([]);
     setIsLeaderboardEmpty(false);
+    setIsEventsEmpty(false);
     setNetworkError(null);
   }, []);
 
@@ -463,6 +470,8 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       isLoading,
       isLeaderboardEmpty:
         process.env.NODE_ENV === "development" ? isLeaderboardEmpty : false,
+      isEventsEmpty:
+        process.env.NODE_ENV === "development" ? isEventsEmpty : false,
       networkError,
       isQrModalOpen,
       isNotificationsOpen,
@@ -492,6 +501,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       recentActivity,
       isLoading,
       isLeaderboardEmpty,
+      isEventsEmpty,
       networkError,
       isQrModalOpen,
       isNotificationsOpen,

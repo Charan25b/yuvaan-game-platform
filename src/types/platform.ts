@@ -33,6 +33,7 @@ export interface DevLeaderboardPresetEntry {
   label: string;
   description: string;
   simulateEmptyLeaderboard?: boolean;
+  simulateEmptyEvents?: boolean;
   initialInventoryOverride?: OwnerInventoryItem[];
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
@@ -351,6 +352,8 @@ export interface StorePurchaseResult {
   newInventoryItem?: OwnerInventoryItem;
 }
 
+export type TicketEntryStatus = "issued" | "entry-pending" | "checked-in";
+
 export interface OwnerInventoryItem {
   id: string;
   rewardId?: string;
@@ -365,6 +368,54 @@ export interface OwnerInventoryItem {
   acquisitionMethod: "redeemable-points" | "real-money-placeholder" | "mock-seed";
   acquiredAtLabel: string;
   detailNote?: string;
+  ticketEntryStatus?: TicketEntryStatus;
+}
+
+export type EventStatus = "upcoming" | "live" | "completed";
+
+export type EventCategory =
+  | "Showcase"
+  | "Tournament"
+  | "Concert / Pro-Show"
+  | "Workshop";
+
+export interface EventScheduleSlot {
+  id: string;
+  timeLabel: string;
+  title: string;
+  note: string;
+}
+
+export interface YuvaanEventItem {
+  id: string;
+  title: string;
+  category: EventCategory;
+  status: EventStatus;
+  dateLabel: string;
+  timeLabel: string;
+  venue: string;
+  shortDescription: string;
+  overview: string;
+  imageSrc: string;
+  isFeatured: boolean;
+  ticketRequirementLabel: string;
+  /** Reward IDs in STORE_REWARD_CATALOGUE granting venue passes for this event */
+  linkedRewardIds: string[];
+  schedule: EventScheduleSlot[];
+  highlights: string[];
+  instructions: string[];
+}
+
+export interface StudentTicketViewModel {
+  inventoryId: string;
+  ticketRef: string;
+  ticketTitle: string;
+  ticketTypeLabel: string;
+  acquiredAtLabel: string;
+  entryStatus: TicketEntryStatus;
+  entryStatusLabel: "Issued" | "Entry Pending" | "Checked In";
+  detailNote?: string;
+  event: YuvaanEventItem | null;
 }
 
 /** Public-only profile view-model. Intentionally omits private contact info, Redeemable Points, Credits, and Inventory. */
