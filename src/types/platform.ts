@@ -276,3 +276,11 @@ export interface MyTeamContributionSummary {
   team: TeamLeaderboardEntry;
   currentUserContribution: TeamMemberContribution | null;
 }
+
+export interface TeamHubProfile {
+  factionId: FactionId;
+  /** Illustrative provisional character pairing only; permanent assignment rules remain [OPEN DECISION] */
+  characterId: string;
+  description: string;
+  playstyleTag: string;
+}

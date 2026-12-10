@@ -1,4 +1,10 @@
-import type { FactionSummary } from "@/types/platform";
+import { MOCK_CHARACTER_OPTIONS } from "@/mock-data/fixtures/onboarding.fixture";
+import type {
+  FactionId,
+  FactionSummary,
+  FantasyCharacterOption,
+  TeamHubProfile,
+} from "@/types/platform";
 
 /** Illustrative mock factions only — final faction count, names, and scoring formula are [OPEN DECISION]. */
 export const ILLUSTRATIVE_FACTIONS: FactionSummary[] = [
@@ -30,3 +36,50 @@ export const ILLUSTRATIVE_FACTIONS: FactionSummary[] = [
     rank: 3,
   },
 ];
+
+export const ILLUSTRATIVE_TEAM_HUB_PROFILES: Record<FactionId, TeamHubProfile> = {
+  "ember-forge": {
+    factionId: "ember-forge",
+    characterId: "kaelen",
+    description:
+      "Fast-tempo campus contenders driven by relentless arcade runs and quick reaction streaks across every mini-game.",
+    playstyleTag: "High-Tempo Contenders (Illustrative)",
+  },
+  "astral-weave": {
+    factionId: "astral-weave",
+    characterId: "lyra",
+    description:
+      "Calculated campus explorers balancing early QR unlocks with disciplined precision across global score caps.",
+    playstyleTag: "Strategic Quest Seekers (Illustrative)",
+  },
+  "verdant-pact": {
+    factionId: "verdant-pact",
+    characterId: "vorn",
+    description:
+      "Steady all-rounders building collective standing step by step through consistent credited runs.",
+    playstyleTag: "Steadfast Builders (Illustrative)",
+  },
+};
+
+export const TEAM_HUB_COPY = {
+  eyebrow: "Campus Factions & Teams",
+  title: "Team Hub",
+  subtitle:
+    "Explore Yuvaan teams, provisional character pairings, combined Official Competition Points, and team-member contributions.",
+  characterPairingNote:
+    "Illustrative & provisional pairing only: selecting a character during onboarding does not permanently lock or assign your final team ([OPEN DECISION]).",
+  scoringDisclaimer:
+    "Team totals sum listed members' Official Competition Points directly (zero multipliers or weighting applied). Final team rules, scoring formulas, and assignment mechanics remain [OPEN DECISION].",
+  privacyDisclaimer:
+    "Complete member rosters require sign-in; private balances, Game Credits, and account details never appear here.",
+} as const;
+
+export function getTeamHubCharacter(
+  factionId: FactionId
+): { profile: TeamHubProfile; character: FantasyCharacterOption } {
+  const profile = ILLUSTRATIVE_TEAM_HUB_PROFILES[factionId];
+  const character =
+    MOCK_CHARACTER_OPTIONS.find((item) => item.id === profile.characterId) ??
+    MOCK_CHARACTER_OPTIONS[0];
+  return { profile, character };
+}

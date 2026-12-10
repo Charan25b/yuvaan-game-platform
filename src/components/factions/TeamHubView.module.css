@@ -1,0 +1,561 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--currency-official);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: 1.75rem;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 2rem;
+  }
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  max-width: 64ch;
+}
+
+.statusBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.bannerTitle {
+  font-size: 1.2rem;
+  margin-top: 0.35rem;
+}
+
+.bannerBody {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin-top: 0.25rem;
+  max-width: 58ch;
+  line-height: 1.45;
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.myMembershipWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.myMembershipTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.teamIdentityRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.inlinePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.crestSm,
+.crestLg,
+.characterImg {
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+  flex-shrink: 0;
+}
+
+.crestSm {
+  padding: 0.2rem;
+}
+
+.crestLg {
+  padding: 0.3rem;
+}
+
+.myMetricsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .myMetricsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.statBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+}
+
+.statLabel {
+  font-size: 0.74rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--currency-official-text);
+}
+
+.selectorSection,
+.performanceSection,
+.rosterSection,
+.detailStack,
+.emptySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionHeading {
+  font-size: 1.2rem;
+}
+
+.subTitle {
+  font-size: 1.12rem;
+}
+
+.sectionMeta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.selectorGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .selectorGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.selectorCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-comic-sm);
+  text-align: left;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.selectorCard:hover {
+  background-color: var(--bg-surface-elevated);
+}
+
+.selectorCardActive {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-surface-elevated);
+  box-shadow: var(--shadow-comic-md);
+}
+
+.selectorTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.selectorBody {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.selectorText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.selectorName {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.selectorPts,
+.selectorMeta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--currency-official-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .overviewGrid {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: start;
+  }
+}
+
+.overviewMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.detailTitle {
+  font-size: 1.35rem;
+  margin-top: 0.25rem;
+}
+
+.detailMotto {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.detailDescription {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.overviewStats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .overviewStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.characterBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+}
+
+.characterHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.characterArchetype {
+  font-size: 0.74rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-primary-hover);
+}
+
+.characterName {
+  font-size: 1.02rem;
+}
+
+.characterDesc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.pairingNote {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-2);
+}
+
+.inlineLink {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-primary-hover);
+}
+
+.contributorsList,
+.rosterList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.contributorItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+}
+
+.contributorTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.otherShareRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.memberShareValue {
+  font-family: var(--font-mono);
+  color: var(--currency-official-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.memberRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-comic-sm);
+}
+
+.memberRowYou {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-surface-elevated);
+}
+
+.memberLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 210px;
+}
+
+.rankBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.rankGold {
+  background-color: var(--currency-official);
+  color: var(--text-inverse);
+}
+
+.avatar {
+  border-radius: var(--radius-md);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--bg-canvas);
+  flex-shrink: 0;
+}
+
+.nameGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.profileLink {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 194, 224, 0.4);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.profileLink:hover {
+  color: var(--currency-official-text);
+  text-decoration-color: var(--currency-official);
+}
+
+.handleTag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.memberChar {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.pointsBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  margin-left: auto;
+}
+
+.memberShare {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.memberPts {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--currency-official-text);
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.emptyTitle {
+  font-size: 1.12rem;
+}
+
+.emptyBody {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  max-width: 48ch;
+}
+
+.emptyTeamsPreview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .emptyTeamsPreview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.footerNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
