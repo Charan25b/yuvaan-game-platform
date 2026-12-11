@@ -15,9 +15,9 @@
   max-height: 90dvh;
   overflow-y: auto;
   background-color: var(--bg-surface);
-  border: var(--border-ink-width) solid var(--border-ink);
+  border: 1px solid var(--border-surface);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-comic-lg);
+  box-shadow: var(--shadow-soft-lg);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -49,20 +49,19 @@
 .closeBtn {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-control);
-  background-color: var(--surface-raised);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-page);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  transition: background-color var(--duration-fast) ease;
 }
 
 .closeBtn:hover {
   background-color: var(--selected-bg);
-  border-color: var(--action-primary);
   color: var(--action-text);
 }
 
@@ -70,7 +69,7 @@
   position: relative;
   min-height: 170px;
   border-radius: var(--radius-lg);
-  border: 2px dashed var(--accent-coral);
+  border: 1.5px dashed var(--action-primary);
   background-color: var(--bg-canvas);
   display: flex;
   flex-direction: column;

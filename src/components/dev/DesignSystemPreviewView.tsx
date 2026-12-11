@@ -286,10 +286,10 @@ export function DesignSystemPreviewView() {
       <section className={styles.section} aria-labelledby="ds-buttons">
         <div className={styles.sectionHead}>
           <h2 id="ds-buttons" className={styles.sectionTitle}>
-            3. Buttons, Keycaps &amp; States
+            3. Buttons &amp; Interactive States
           </h2>
           <span className={styles.sectionNote}>
-            min-height 44px touch targets · 2px ink outline · hard offset shadow
+            min-height 44px touch targets · hairline borders · tactile elevation
           </span>
         </div>
         <ComicPanelCard>

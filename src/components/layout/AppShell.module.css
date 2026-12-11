@@ -18,13 +18,13 @@
   padding: var(--space-4) var(--space-4) calc(var(--dock-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (min-width: 768px) {
   .main {
-    padding: var(--space-6) var(--space-6) var(--space-10);
-    gap: var(--space-5);
+    padding: var(--space-6) var(--space-8) var(--space-12);
+    gap: var(--space-6);
   }
 }
 
@@ -34,22 +34,21 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: 0.65rem var(--space-4);
   border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-ink);
-  box-shadow: var(--shadow-comic-sm);
+  border: 1px solid var(--border-surface);
 }
 
 .errorBanner {
   background-color: var(--status-danger-bg);
-  border-color: var(--status-danger);
+  border-color: rgba(179, 38, 30, 0.25);
   color: var(--status-danger-text);
 }
 
 .guestBanner {
-  background-color: var(--status-info-bg);
-  border-color: var(--status-info);
-  color: var(--status-info-text);
+  background-color: var(--surface-sunken);
+  border-color: transparent;
+  color: var(--text-secondary);
 }
 
 .bannerContent {
@@ -58,4 +57,9 @@
   gap: var(--space-2);
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
+}
+
+.bannerContent strong {
+  color: var(--text-primary);
+  font-weight: 600;
 }

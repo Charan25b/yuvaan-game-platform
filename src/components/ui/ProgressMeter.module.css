@@ -1,31 +1,29 @@
 .track {
   width: 100%;
-  height: 15px;
+  height: 10px;
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-xs);
-  background-color: var(--surface-sunken);
-  border: var(--border-ink-width) solid var(--border-strong);
+  gap: 3px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
 }
 
-.complete {
-  border-color: var(--border-strong);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+.complete .segment {
+  background-color: var(--score-official-tint);
 }
 
 .segment {
   position: relative;
   height: 100%;
-  background-color: var(--surface-raised);
+  border-radius: 3px;
+  background-color: var(--surface-sunken);
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  background-image: radial-gradient(var(--halftone-meter-dot) 1.1px, transparent 1.1px);
-  background-size: 4px 4px;
+  border-radius: 3px;
   transition: width var(--duration-base) var(--ease-snappy);
 }
 

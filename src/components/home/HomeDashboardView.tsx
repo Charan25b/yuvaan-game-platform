@@ -11,7 +11,6 @@ import { PlatformStatsStrip } from "@/components/home/PlatformStatsStrip";
 import { RecentActivityList } from "@/components/home/RecentActivityList";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import {
   Icon,
   OfficialPointsMark,
@@ -59,19 +58,16 @@ export function HomeDashboardView() {
   if (isLoading) {
     return (
       <div className={styles.stack}>
-        <div className={styles.heroGrid}>
-          <ComicPanelCard variant="accent">
-            <div className={styles.skeletonStack}>
-              <SkeletonBlock width="62%" height="36px" />
-              <SkeletonBlock width="100%" height="96px" />
-            </div>
-          </ComicPanelCard>
-          <div className={styles.scorePair}>
-            <SkeletonBlock width="100%" height="128px" />
-            <SkeletonBlock width="100%" height="128px" />
-          </div>
+        <div className={styles.skeletonHero}>
+          <SkeletonBlock width="48%" height="40px" />
+          <SkeletonBlock width="65%" height="20px" />
         </div>
-        <SkeletonBlock width="100%" height="92px" />
+        <div className={styles.scorePanorama}>
+          <SkeletonBlock width="100%" height="128px" />
+          <SkeletonBlock width="100%" height="128px" />
+          <SkeletonBlock width="100%" height="128px" />
+        </div>
+        <SkeletonBlock width="100%" height="96px" />
         <div className={styles.mainGrid}>
           <SkeletonBlock width="100%" height="260px" />
           <SkeletonBlock width="100%" height="260px" />
@@ -100,171 +96,182 @@ export function HomeDashboardView() {
 
   return (
     <div className={styles.stack}>
-      {/* ZONE 1: Editorial Player Pass + Color-Blocked Dual Economy */}
-      <section className={styles.heroGrid} aria-label="Player overview and balances">
-        <ComicPanelCard
-          variant="accent"
-          cornerTab={player ? "Player Pass" : "Yuvaan 2027"}
-          className={styles.passCard}
-        >
-          <div className={styles.passInner}>
-            <div className={styles.heroHead}>
-              <div className={styles.identityRow}>
-                <div className={styles.avatarFrame}>
-                  <Image
-                    src={player?.avatarSrc ?? "/assets/avatar-adventurer.svg"}
-                    alt={player?.displayName ?? "Guest Player"}
-                    width={60}
-                    height={60}
-                    className={styles.avatar}
-                  />
-                </div>
+      {/* BAND 1: Open Editorial Player Introduction & 3-Concept Economy Panorama */}
+      <section className={styles.heroSection} aria-label="Player overview and balances">
+        <header className={styles.masthead}>
+          <div className={styles.identityBlock}>
+            <Image
+              src={player?.avatarSrc ?? "/assets/avatar-adventurer.svg"}
+              alt={player?.displayName ?? "Guest Player"}
+              width={64}
+              height={64}
+              className={styles.avatar}
+            />
 
-                <div className={styles.identityText}>
-                  <h1 className={styles.playerTitle}>
-                    {player ? player.displayName : "Yuvaan 2027 Campus Quest"}
-                  </h1>
+            <div className={styles.identityCopy}>
+              {player ? (
+                <div className={`${styles.eyebrowLine} ${getTeamAccentClass(assignedTeam?.id)}`}>
+                  {assignedTeam ? (
+                    <span className={styles.teamInline}>
+                      <Image
+                        src={assignedTeam.crestSrc}
+                        alt=""
+                        width={16}
+                        height={16}
+                        className={styles.teamCrest}
+                      />
+                      <strong className={styles.teamInlineName}>
+                        {formatTeamDisplayName(assignedTeam.name)}
+                      </strong>
+                    </span>
+                  ) : (
+                    <span className={styles.pendingLabel}>Team Pending</span>
+                  )}
 
-                  <span className={styles.handleLine}>
-                    {player
-                      ? `@${player.handle}`
-                      : "Sign in to save Official Points and Game Credits."}
-                  </span>
-
-                  {player ? (
-                    <div className={styles.meta}>
-                      {player.characterName ? (
-                        <BadgePill tone="info">{player.characterName}</BadgePill>
-                      ) : null}
-
-                      {assignedTeam ? (
-                        <BadgePill className={getTeamAccentClass(assignedTeam.id)}>
-                          <Image
-                            src={assignedTeam.crestSrc}
-                            alt=""
-                            width={14}
-                            height={14}
-                            className={styles.teamCrest}
-                          />
-                          <span>{formatTeamDisplayName(assignedTeam.name)}</span>
-                        </BadgePill>
-                      ) : (
-                        <BadgePill tone="warning">Team Pending</BadgePill>
-                      )}
-                    </div>
+                  {player.characterName ? (
+                    <>
+                      <span className={styles.dotSep} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={styles.characterInline}>{player.characterName}</span>
+                    </>
                   ) : null}
                 </div>
-              </div>
+              ) : (
+                <div className={styles.eyebrowLine}>
+                  <span className={styles.guestEyebrow}>Yuvaan 2027 · Open Access</span>
+                </div>
+              )}
 
-              <div className={styles.headerActions}>
-                {player ? (
-                  <ButtonLink href="/profile" size="sm" variant="secondary">
-                    Profile
-                  </ButtonLink>
-                ) : (
-                  <ButtonLink href="/auth" size="sm" variant="primary">
-                    Log In
-                  </ButtonLink>
-                )}
+              <h1 className={styles.playerTitle}>
+                {player ? player.displayName : "Yuvaan 2027 Campus Quest"}
+              </h1>
 
+              {player ? (
+                <div className={styles.vitalsLine}>
+                  <span className={styles.handleMono}>@{player.handle}</span>
+                  <span className={styles.dotSep} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={styles.rankMetric}>
+                    Rank{" "}
+                    <strong className="tnum">
+                      {player.individualRank !== null ? `#${player.individualRank}` : "Unranked"}
+                    </strong>
+                  </span>
+                  <span className={styles.dotSep} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={styles.rankMetric}>
+                    Team{" "}
+                    <strong className="tnum">
+                      {assignedTeam ? `#${assignedTeam.rank}` : "Pending"}
+                    </strong>
+                  </span>
+                </div>
+              ) : (
+                <p className={styles.guestSub}>
+                  Sign in to save Official Points and Game Credits. Mini-games stay playable at Level 0 without signing in.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.mastheadActions}>
+            {player ? (
+              <>
+                <ButtonLink href="/profile" size="sm" variant="secondary">
+                  Profile
+                </ButtonLink>
                 <button
                   type="button"
-                  className={styles.bellBtn}
+                  className={styles.alertsTrigger}
                   onClick={toggleNotifications}
                   aria-label="Open activity notifications"
                 >
                   <Icon name="bell" size={16} />
                   <span className="tnum">{notifications.length}</span>
                 </button>
-              </div>
-            </div>
-
-            {player ? (
-              <div className={styles.vitalsBar}>
-                <div className={styles.vitalCell}>
-                  <span className={styles.vitalLabel}>Overall Rank</span>
-                  <strong className={`${styles.vitalValue} tabular-nums`}>
-                    {player.individualRank !== null ? `#${player.individualRank}` : "Unranked"}
-                  </strong>
-                </div>
-
-                <div className={styles.vitalCell}>
-                  <span className={styles.vitalLabel}>Team Rank</span>
-                  <strong className={`${styles.vitalValue} tabular-nums`}>
-                    {assignedTeam
-                      ? `#${assignedTeam.rank} · ${assignedTeam.name}`
-                      : "Pending"}
-                  </strong>
-                </div>
-
-                <div className={`${styles.vitalCell} ${styles.creditsCell}`}>
-                  <div className={styles.creditsTop}>
-                    <span className={styles.vitalLabel}>Game Credits · Attempts</span>
-                    <strong className={`${styles.creditsNumber} tnum`}>
-                      {snapshot.availableCredits}
-                    </strong>
-                  </div>
-                  <CreditPips
-                    count={snapshot.availableCredits}
-                    maxPips={MAX_DISPLAY_PIPS}
-                    size="sm"
-                    caption={snapshot.availableCredits > 0 ? "Credited runs" : "Decorative mode"}
-                  />
-                </div>
-              </div>
+              </>
             ) : (
-              <div className={styles.guestFooterStrip}>
-                <span>
-                  Mini-games are playable at Level 0 without signing in.
-                </span>
-                <Link href="/rules" className={styles.inlineActionLink}>
+              <>
+                <ButtonLink href="/auth" size="sm" variant="primary">
+                  Log In
+                </ButtonLink>
+                <Link href="/rules" className={styles.textNavLink}>
                   How It Works →
                 </Link>
-              </div>
+              </>
             )}
           </div>
-        </ComicPanelCard>
+        </header>
 
-        <div className={styles.scorePair}>
-          <Link href="/leaderboards" className={`${styles.scorePanel} ${styles.scoreOfficial}`}>
-            <div className={styles.scoreTop}>
-              <span className={styles.scoreTag}>
+        <div className={styles.scorePanorama}>
+          <Link href="/leaderboards" className={`${styles.scorePlate} ${styles.scoreOfficial}`}>
+            <div className={styles.scorePlateHead}>
+              <span className={styles.scorePlateLabel}>
                 <OfficialPointsMark className={styles.scoreIcon} />
-                <span>Official Points</span>
+                <span>Official Competition Points</span>
               </span>
               <Icon name="arrow-right" size={15} className={styles.scoreArrow} />
             </div>
-            <strong className={`${styles.scoreFigure} tnum`}>
+            <strong className={`${styles.scoreNumber} tnum`}>
               {formatNumber(snapshot.balances.officialPoints)}
             </strong>
-            <span className={styles.scoreHint}>
+            <span className={styles.scoreCaption}>
               Individual &amp; Team ranks · QR level capped
             </span>
           </Link>
 
-          <Link href="/store" className={`${styles.scorePanel} ${styles.scoreRedeemable}`}>
-            <div className={styles.scoreTop}>
-              <span className={styles.scoreTag}>
+          <Link href="/store" className={`${styles.scorePlate} ${styles.scoreRedeemable}`}>
+            <div className={styles.scorePlateHead}>
+              <span className={styles.scorePlateLabel}>
                 <RedeemableCoinMark className={styles.scoreIcon} />
-                <span>Store Points</span>
+                <span>Redeemable Game Points</span>
               </span>
               <Icon name="arrow-right" size={15} className={styles.scoreArrow} />
             </div>
-            <strong className={`${styles.scoreFigure} tnum`}>
+            <strong className={`${styles.scoreNumber} tnum`}>
               {formatNumber(snapshot.balances.redeemablePoints)}
             </strong>
-            <span className={styles.scoreHint}>
-              Redeem rewards in Game Store · Open all levels
+            <span className={styles.scoreCaption}>
+              Spend in Game Store · Open all levels
             </span>
           </Link>
+
+          <div className={`${styles.scorePlate} ${styles.creditsPlate}`}>
+            <div className={styles.scorePlateHead}>
+              <span className={styles.creditsPlateLabel}>Game Credits · Attempts</span>
+              <span className={styles.creditsBadge}>
+                {snapshot.isAuthenticated
+                  ? snapshot.availableCredits > 0
+                    ? "Credited runs"
+                    : "Free play only"
+                  : "Sign in to earn"}
+              </span>
+            </div>
+            <div className={styles.creditsValueRow}>
+              <strong className={`${styles.creditsFigure} tnum`}>
+                {snapshot.isAuthenticated ? snapshot.availableCredits : "0"}
+              </strong>
+              <CreditPips
+                count={snapshot.isAuthenticated ? snapshot.availableCredits : 0}
+                maxPips={MAX_DISPLAY_PIPS}
+                size="md"
+              />
+            </div>
+            <span className={styles.scoreCaption}>
+              1 Credit = 1 credited run across any mini-game
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* ZONE 2: Horizontal Campus Quest Status Strip */}
-      <section className={styles.questStrip} aria-label="Current quest level and cap status">
+      {/* BAND 2: Coherent Quest Level & Cap Progress Strip */}
+      <section className={styles.questBand} aria-label="Current quest level and cap status">
         {snapshot.isAuthenticated ? (
           <>
-            <div className={styles.questMain}>
+            <div className={styles.questLeft}>
               <LevelSeal
                 level={currentLevel}
                 state={currentLevel === 0 || isCapReached ? "qr-ready" : "current"}
@@ -289,8 +296,12 @@ export function HomeDashboardView() {
                 ) : (
                   <div className={styles.questMeterWrap}>
                     <div className={styles.questNumbers}>
-                      <span className={styles.questDesc}>Official Cap (Illustrative)</span>
-                      <strong className={`${styles.questFraction} tabular-nums`}>
+                      <span className={styles.questMeta}>
+                        {isCapReached
+                          ? "0 Official pts room remaining — scan next Campus QR"
+                          : `${formatNumber(remainingCapRoom ?? 0)} Official pts room remaining`}
+                      </span>
+                      <strong className={`${styles.questFraction} tnum`}>
                         {formatNumber(snapshot.balances.officialPoints)} /{" "}
                         {formatNumber(officialScoreCap)}
                       </strong>
@@ -301,11 +312,6 @@ export function HomeDashboardView() {
                       tone="official"
                       label="Official Competition Points cap progress"
                     />
-                    <span className={styles.questRoom}>
-                      {isCapReached
-                        ? "0 room left — scan next Campus QR tier"
-                        : `${formatNumber(remainingCapRoom ?? 0)} Official pts room remaining`}
-                    </span>
                   </div>
                 )}
               </div>
@@ -345,44 +351,47 @@ export function HomeDashboardView() {
         )}
       </section>
 
-      {/* ZONE 3: Asymmetric Arena Launchpad + Team / Events / Activity Column */}
+      {/* BAND 3: Open Game Discovery List + Editorial Team, Event & Activity Dispatch */}
       <div className={styles.mainGrid}>
         <section className={styles.arenaSection} aria-label="Game Arena quick launch">
-          <div className={styles.sectionBar}>
-            <div className={styles.sectionTitleGroup}>
-              <h2 className={styles.sectionHeading}>Game Arena</h2>
-              <BadgePill tone="success">Open Access</BadgePill>
+          <div className={styles.sectionRuleBar}>
+            <div className={styles.sectionHeadingGroup}>
+              <h2 className={styles.sectionHeading}>Play Mini-Games</h2>
+              <span className={styles.sectionSubnote}>Open at all levels</span>
             </div>
-            <Link href="/arena" className={styles.inlineActionLink}>
-              View Catalogue →
+            <Link href="/arena" className={styles.textNavLink}>
+              All Games →
             </Link>
           </div>
 
-          <div className={styles.gameDeck}>
+          <div className={styles.gameRows}>
             {games.map((game) => (
-              <article key={game.slug} className={styles.gameTile}>
-                <div className={styles.gameArtBox}>
+              <article key={game.slug} className={styles.gameRow}>
+                <div className={styles.gameArtStage}>
                   <Image
                     src={game.thumbnailSrc}
                     alt={`${game.title} artwork`}
-                    width={56}
-                    height={56}
+                    width={112}
+                    height={64}
                     className={styles.gameArtImg}
                   />
                 </div>
 
-                <div className={styles.gameCopy}>
-                  <div className={styles.gameTopLine}>
-                    <h3 className={styles.gameTitle}>{game.title}</h3>
-                    <span className={styles.gameTag}>{game.difficulty}</span>
-                  </div>
+                <div className={styles.gameBody}>
+                  <h3 className={styles.gameTitle}>{game.title}</h3>
                   <p className={styles.gameTagline}>{game.tagline}</p>
                   <div className={styles.gameMetrics}>
-                    <span>{game.estimatedPlaytime}</span>
-                    <span aria-hidden="true">·</span>
+                    <span>{game.difficulty}</span>
+                    <span className={styles.dotSep} aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="tnum">{game.estimatedPlaytime}</span>
+                    <span className={styles.dotSep} aria-hidden="true">
+                      ·
+                    </span>
                     <span>
-                      Best:{" "}
-                      <strong className="tabular-nums">
+                      Best{" "}
+                      <strong className="tnum">
                         {game.personalBestScore !== null
                           ? formatNumber(game.personalBestScore)
                           : "—"}
@@ -409,7 +418,7 @@ export function HomeDashboardView() {
         <aside className={styles.sideColumn} aria-label="Team, events, and recent activity">
           {player ? (
             <section
-              className={`${styles.teamCard} ${getTeamAccentClass(assignedTeam?.id)}`.trim()}
+              className={`${styles.teamStrip} ${getTeamAccentClass(assignedTeam?.id)}`.trim()}
               aria-label="Team standing"
             >
               <div className={styles.teamHead}>
@@ -420,11 +429,11 @@ export function HomeDashboardView() {
                       alt={`${formatTeamDisplayName(assignedTeam.name)} crest`}
                       width={34}
                       height={34}
-                      className={styles.teamCrestBox}
+                      className={styles.teamCrestImg}
                     />
                   ) : null}
                   <div>
-                    <span className={styles.microLabel}>Team Standing</span>
+                    <span className={styles.sideKicker}>Team Standing</span>
                     <h2 className={styles.teamTitle}>
                       {assignedTeam
                         ? `#${assignedTeam.rank} · ${formatTeamDisplayName(assignedTeam.name)}`
@@ -432,7 +441,7 @@ export function HomeDashboardView() {
                     </h2>
                   </div>
                 </div>
-                <Link href="/factions" className={styles.inlineActionLink}>
+                <Link href="/factions" className={styles.textNavLink}>
                   Team Hub →
                 </Link>
               </div>
@@ -444,18 +453,18 @@ export function HomeDashboardView() {
             </section>
           ) : null}
 
-          <div className={styles.eventsDispatch}>
+          <div className={styles.eventsBlock}>
             <LiveCompetitionBanner banner={liveBanner} />
 
             {featuredEvent ? (
               <Link
                 href={`/events/${featuredEvent.id}`}
-                className={styles.eventSpot}
+                className={styles.eventRow}
               >
-                <div className={styles.eventSpotHead}>
+                <div className={styles.eventHead}>
                   <span className={styles.eventKicker}>
                     <Icon name="calendar" size={14} />
-                    <span>Featured Fest Event</span>
+                    <span>Featured Event</span>
                   </span>
                   <span className={styles.eventArrow}>Details →</span>
                 </div>
@@ -465,8 +474,8 @@ export function HomeDashboardView() {
                 </span>
               </Link>
             ) : (
-              <Link href="/events" className={styles.eventSpot}>
-                <div className={styles.eventSpotHead}>
+              <Link href="/events" className={styles.eventRow}>
+                <div className={styles.eventHead}>
                   <span className={styles.eventKicker}>
                     <Icon name="calendar" size={14} />
                     <span>Events &amp; Passes</span>
@@ -477,18 +486,18 @@ export function HomeDashboardView() {
             )}
           </div>
 
-          <section className={styles.activityBox} aria-label="Recent activity">
-            <div className={styles.activityHeader}>
+          <section className={styles.activitySection} aria-label="Recent activity">
+            <div className={styles.sectionRuleBar}>
               <h2 className={styles.activityHeading}>Recent Activity</h2>
               <div className={styles.quickNavRow}>
                 <button
                   type="button"
                   onClick={toggleNotifications}
-                  className={styles.inlineButtonLink}
+                  className={styles.textButtonLink}
                 >
                   Alerts ({notifications.length})
                 </button>
-                <Link href="/store" className={styles.inlineActionLink}>
+                <Link href="/store" className={styles.textNavLink}>
                   Store →
                 </Link>
               </div>
@@ -498,7 +507,7 @@ export function HomeDashboardView() {
         </aside>
       </div>
 
-      {/* ZONE 4: Editorial Platform Ledger */}
+      {/* BAND 4: Flat Typographic Platform Ledger */}
       <PlatformStatsStrip stats={platformStats} />
 
       <PreGameDrawer

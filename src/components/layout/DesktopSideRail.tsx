@@ -60,6 +60,7 @@ export function DesktopSideRail() {
             <Link
               key={href}
               href={href}
+              aria-current={isActive(href) ? "page" : undefined}
               className={`${styles.navItem} ${isActive(href) ? styles.navItemActive : ""}`}
             >
               <Icon className={styles.navIcon} />
@@ -74,6 +75,7 @@ export function DesktopSideRail() {
             <Link
               key={href}
               href={href}
+              aria-current={isActive(href) ? "page" : undefined}
               className={`${styles.navItem} ${isActive(href) ? styles.navItemActive : ""}`}
             >
               <Icon className={styles.navIcon} />

@@ -21,13 +21,18 @@ export function MobileBottomDock() {
 
   return (
     <nav className={styles.dock} aria-label="Mobile bottom navigation">
-      <Link href="/" className={`${styles.tab} ${isActive("/") ? styles.tabActive : ""}`}>
+      <Link
+        href="/"
+        aria-current={isActive("/") ? "page" : undefined}
+        className={`${styles.tab} ${isActive("/") ? styles.tabActive : ""}`}
+      >
         <HomeIcon className={styles.icon} />
         <span>Home</span>
       </Link>
 
       <Link
         href="/arena"
+        aria-current={isActive("/arena") ? "page" : undefined}
         className={`${styles.tab} ${isActive("/arena") ? styles.tabActive : ""}`}
       >
         <ArenaIcon className={styles.icon} />
@@ -48,6 +53,7 @@ export function MobileBottomDock() {
 
       <Link
         href="/leaderboards"
+        aria-current={isActive("/leaderboards") ? "page" : undefined}
         className={`${styles.tab} ${isActive("/leaderboards") ? styles.tabActive : ""}`}
       >
         <RanksIcon className={styles.icon} />
@@ -56,6 +62,7 @@ export function MobileBottomDock() {
 
       <Link
         href="/store"
+        aria-current={isActive("/store") ? "page" : undefined}
         className={`${styles.tab} ${isActive("/store") ? styles.tabActive : ""}`}
       >
         <StoreIcon className={styles.icon} />

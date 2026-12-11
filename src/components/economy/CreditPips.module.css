@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .pips {
@@ -12,19 +12,19 @@
 }
 
 .pip {
-  border-radius: 2px;
-  border: 1.5px solid var(--credits-border);
+  border-radius: 3px;
+  border: 1px solid var(--border-control);
   background-color: var(--credits-pip-empty);
 }
 
 .sm .pip {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 
 .md .pip {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .pipFilled {

@@ -20,7 +20,7 @@ const STATE_CLASS_MAP: Record<LevelSealState, string> = {
 };
 
 /**
- * Chamfered-corner Yuvaan Level Seal using inline vector framing so borders never clip.
+ * Chamfered-corner Yuvaan Level Seal using clean architectural vector framing.
  */
 export function LevelSeal({
   level,
@@ -41,26 +41,15 @@ export function LevelSeal({
       >
         {state === "current" ? (
           <path
-            d="M2.5 2.5 H38.5 L53.5 17.5 V53.5 H2.5 Z"
+            d="M3 3 H38.5 L53 17.5 V53 H3 Z"
             className={styles.violetRing}
           />
         ) : null}
         <path
-          d="M5 5 H37 L51 19 V51 H5 Z"
+          d="M6 6 H37 L50 19 V50 H6 Z"
           className={styles.sealBody}
         />
       </svg>
-
-      {state === "current" && size !== "sm" ? (
-        <span className={styles.currentTab} aria-hidden="true">
-          NOW
-        </span>
-      ) : null}
-      {state === "qr-ready" && size !== "sm" ? (
-        <span className={styles.readyTab} aria-hidden="true">
-          QR
-        </span>
-      ) : null}
 
       <span className={styles.content}>
         {showPrefix ? <span className={styles.prefix}>LVL</span> : null}

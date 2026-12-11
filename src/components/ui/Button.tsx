@@ -36,18 +36,14 @@ function buildButtonClasses({
   size = "md",
   fullWidth = false,
   isLoading = false,
-  hasKeycap = false,
   className = "",
-}: Pick<BaseButtonVisualProps, "variant" | "size" | "fullWidth" | "isLoading" | "className"> & {
-  hasKeycap: boolean;
-}) {
+}: Pick<BaseButtonVisualProps, "variant" | "size" | "fullWidth" | "isLoading" | "className">) {
   return [
     styles.button,
     styles[variant],
     styles[size],
     fullWidth ? styles.fullWidth : "",
     isLoading ? styles.loading : "",
-    hasKeycap ? styles.withKeycap : "",
     className,
   ]
     .filter(Boolean)
@@ -76,8 +72,6 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const hasKeycap = Boolean(trailingIcon) && !isLoading;
-
   return (
     <button
       type={type}
@@ -88,15 +82,14 @@ export function Button({
         size,
         fullWidth,
         isLoading,
-        hasKeycap,
         className,
       })}
       {...rest}
     >
       {isLoading ? <LoadingPips /> : null}
       <span className={styles.label}>{children}</span>
-      {hasKeycap ? (
-        <span className={styles.keycap} aria-hidden="true">
+      {trailingIcon && !isLoading ? (
+        <span className={styles.trailingIcon} aria-hidden="true">
           {trailingIcon}
         </span>
       ) : null}
@@ -116,8 +109,6 @@ export function ButtonLink({
   children,
   ...linkProps
 }: ButtonLinkProps) {
-  const hasKeycap = Boolean(trailingIcon) && !isLoading;
-
   return (
     <Link
       aria-label={ariaLabel}
@@ -127,15 +118,14 @@ export function ButtonLink({
         size,
         fullWidth,
         isLoading,
-        hasKeycap,
         className,
       })}
       {...linkProps}
     >
       {isLoading ? <LoadingPips /> : null}
       <span className={styles.label}>{children}</span>
-      {hasKeycap ? (
-        <span className={styles.keycap} aria-hidden="true">
+      {trailingIcon && !isLoading ? (
+        <span className={styles.trailingIcon} aria-hidden="true">
           {trailingIcon}
         </span>
       ) : null}

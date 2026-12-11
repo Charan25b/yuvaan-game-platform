@@ -2,18 +2,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  border: var(--border-ink-width) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
   transition:
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy),
     transform var(--duration-press) var(--ease-snappy),
-    box-shadow var(--duration-press) var(--ease-snappy),
+    box-shadow var(--duration-fast) var(--ease-snappy),
     opacity var(--duration-fast) ease;
 }
 
@@ -24,40 +27,17 @@
   gap: var(--space-2);
 }
 
-.withKeycap {
-  justify-content: space-between;
-  padding-right: 0.55rem;
-}
-
-.keycap {
+.trailingIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 0.25rem;
-  margin-left: 0.2rem;
-  border-radius: 3px;
-  border: 1.5px solid rgba(255, 255, 255, 0.36);
-  background-color: rgba(255, 255, 255, 0.16);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.92;
+  transition: transform var(--duration-fast) var(--ease-snappy);
 }
 
-.secondary .keycap,
-.ghost .keycap,
-.official .keycap,
-.redeemable .keycap {
-  border-color: var(--border-control);
-  background-color: var(--surface-sunken);
-  color: var(--text-primary);
-}
-
-.destructive .keycap {
-  border-color: var(--state-error);
-  background-color: var(--state-error-tint);
-  color: var(--state-error);
+.button:hover:not(:disabled) .trailingIcon {
+  transform: translateX(1.5px);
 }
 
 /* Loading square pips */
@@ -68,9 +48,9 @@
 }
 
 .loadingPip {
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
   background-color: currentColor;
   animation: loadingPipStep 0.8s ease-in-out infinite;
 }
@@ -83,38 +63,38 @@
   animation-delay: 0.3s;
 }
 
-/* Touch press & disabled */
+/* Tactile press & disabled */
 .button:active:not(:disabled) {
-  transform: translate(1px, 1px);
+  transform: scale(0.982);
 }
 
 .button:disabled,
 .loading {
-  opacity: 0.52;
+  opacity: 0.48;
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
 }
 
 .sm {
-  min-height: 40px;
-  padding: 0.42rem 0.85rem;
+  min-height: 38px;
+  padding: 0.44rem 0.9rem;
   font-size: var(--text-sm);
 }
 
 .md {
   min-height: 44px;
-  padding: 0.55rem 1.1rem;
+  padding: 0.58rem 1.15rem;
   font-size: 0.94rem;
 }
 
 .lg {
   min-height: 48px;
-  padding: 0.68rem 1.35rem;
+  padding: 0.72rem 1.4rem;
   font-size: var(--text-base);
 }
 
-@media (max-width: 479px) {
+@media (max-width: 767px) {
   .sm,
   .md,
   .lg {
@@ -123,18 +103,16 @@
   }
 }
 
-/* Primary Action: Signal Violet + crisp offset shadow */
+/* Primary Action: Signal Violet */
 .primary {
   background-color: var(--btn-primary-bg);
   color: var(--btn-primary-text);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-offset-sm);
+  box-shadow: 0 1px 2px rgba(91, 60, 230, 0.24), 0 4px 10px rgba(91, 60, 230, 0.12);
 }
 
 .primary:hover:not(:disabled) {
   background-color: var(--btn-primary-bg-hover);
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-offset-md);
+  box-shadow: 0 2px 6px rgba(91, 60, 230, 0.3), 0 6px 14px rgba(91, 60, 230, 0.16);
 }
 
 .primary:active:not(:disabled) {
@@ -142,38 +120,35 @@
   box-shadow: none;
 }
 
-/* Secondary Action: Crisp white card surface + Ink border, no excess shadow */
+/* Secondary Action: Crisp white surface + subtle hairline edge */
 .secondary {
   background-color: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);
-  border-color: var(--border-strong);
-  box-shadow: none;
+  border-color: var(--border-control);
+  box-shadow: var(--shadow-soft-xs);
 }
 
 .secondary:hover:not(:disabled) {
   background-color: var(--btn-secondary-bg-hover);
+  border-color: var(--primitive-ink-mute);
 }
 
 .secondary:active:not(:disabled) {
   background-color: var(--surface-hover);
 }
 
-/* Quiet Action: Understated link styling with Violet underline */
+/* Tertiary / Quiet Action */
 .quiet {
   border-color: transparent;
   background-color: transparent;
   color: var(--action-text);
   box-shadow: none;
-  padding-left: 0.35rem;
-  padding-right: 0.35rem;
-  text-decoration: underline;
-  text-decoration-color: var(--action-primary);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
 }
 
 .quiet:hover:not(:disabled) {
-  color: var(--text-primary);
+  color: var(--action-pressed);
   background-color: var(--selected-bg);
 }
 
@@ -181,73 +156,66 @@
 .destructive {
   background-color: var(--surface-raised);
   color: var(--btn-destructive-text);
-  border-color: var(--state-error);
-  box-shadow: none;
+  border-color: rgba(179, 38, 30, 0.34);
 }
 
 .destructive:hover:not(:disabled) {
   background-color: var(--btn-destructive-bg-hover);
+  border-color: var(--state-error);
 }
 
-/* Coral QR Action (Preserved strictly for Campus QR readiness & scanning) */
+/* Hardware QR CTA (`coral` slot preserved cleanly for compatibility — renders Deep Ink hardware CTA) */
 .coral {
-  background-color: var(--state-qr-ready);
-  color: var(--btn-primary-text);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-offset-sm);
+  background-color: var(--action-hardware);
+  color: var(--text-on-ink);
+  box-shadow: var(--shadow-soft-xs);
 }
 
 .coral:hover:not(:disabled) {
-  background-color: var(--state-qr-ready-hover);
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-offset-md);
+  background-color: var(--action-hardware-hover);
+  box-shadow: var(--shadow-soft-sm);
 }
 
 .coral:active:not(:disabled) {
   box-shadow: none;
 }
 
-/* Legacy / Ghost compatibility */
+/* Ghost Action */
 .ghost {
   background-color: transparent;
-  border: var(--border-thin-width) solid var(--border-control);
-  box-shadow: none;
-  color: var(--text-primary);
+  border-color: var(--border-divider);
+  color: var(--text-secondary);
 }
 
 .ghost:hover:not(:disabled) {
   background-color: var(--surface-sunken);
-  border-color: var(--border-strong);
+  border-color: var(--border-control);
+  color: var(--text-primary);
 }
 
-/* Score-tied buttons */
+/* Score-tied buttons (Gold = Official Competition, Cyan = Store Points only) */
 .official {
   background-color: var(--score-official-fill);
   color: var(--score-official-on-fill);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-offset-sm);
+  border-color: rgba(117, 86, 0, 0.25);
+  box-shadow: var(--shadow-soft-xs);
 }
 
 .official:hover:not(:disabled) {
   background-color: var(--score-official-fill-hover);
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-offset-md);
 }
 
 .redeemable {
   background-color: var(--score-redeemable-fill);
   color: var(--score-redeemable-on-fill);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-offset-sm);
+  border-color: rgba(19, 93, 107, 0.25);
+  box-shadow: var(--shadow-soft-xs);
 }
 
 .redeemable:hover:not(:disabled) {
   background-color: var(--score-redeemable-fill-hover);
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-offset-md);
 }
 
 .fullWidth {
   width: 100%;
-  white-space: normal;
 }

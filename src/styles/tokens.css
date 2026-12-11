@@ -1,61 +1,64 @@
 /*
- * Yuvaan 2027 Game Platform — Refined Visual Design Tokens (Phase 3.16C)
- * Playful Minimalism x Modern Editorial Gaming UI
+ * Yuvaan 2027 Game Platform — Tactile Editorial Gaming Design Tokens
+ * Editorial Open / Media Gallery / Precision Ledger visual system
  *
- * Canonical responsive breakpoints:
- *   Mobile base: < 768px (validated strictly at 360px, 375px, 390px, 430px)
- *   Tablet / Desktop Shell: >= 768px
- *   Wide Desktop: >= 1024px / 1280px
+ * Responsive validation widths:
+ *   Mobile base: < 768px (strictly verified at 360px, 375px, 390px, 430px)
+ *   Tablet / Rail Shell: >= 768px
+ *   Desktop: >= 1024px / 1280px / 1440px
  */
 :root {
   /* =========================================================
      LAYER 1: PRIMITIVE TOKENS
      ========================================================= */
 
-  /* Neutral Scale (Paper, Card White, Stone, Ink) */
-  --primitive-paper: #F8F7F2;
+  /* Warm Paper, White, Sand & Ink */
+  --primitive-paper: #F7F6F1;
   --primitive-white: #FFFFFF;
-  --primitive-stone: #E8E6DF;
-  --primitive-stone-hover: #DFDDD5;
-  --primitive-line: #D6D3C9;
-  --primitive-ink-mute: #8A877F;
-  --primitive-ink-soft: #5B5953;
-  --primitive-ink: #242424;
-  --primitive-ink-deep: #141414;
+  --primitive-alabaster: #FAF9F5;
+  --primitive-stone: #EDEBE3;
+  --primitive-stone-hover: #E4E1D6;
+  --primitive-line: #DFDDD4;
+  --primitive-line-strong: #C7C4B8;
+  --primitive-ink-mute: #6D6A61;
+  --primitive-ink-soft: #57554E;
+  --primitive-ink: #1B1B19;
+  --primitive-ink-deep: #11110F;
 
   /* Score Scales — Gold (Official Competition) & Cyan (Redeemable Store) */
-  --primitive-gold-tint: #F6EBC1;
-  --primitive-gold: #E9CB63;
-  --primitive-gold-hover: #DFBF4E;
-  --primitive-gold-deep: #7A5D00;
+  --primitive-gold-tint: #FBF3D9;
+  --primitive-gold: #E6B830;
+  --primitive-gold-hover: #D6A71E;
+  --primitive-gold-deep: #755600;
 
-  --primitive-cyan-tint: #D8EEF2;
-  --primitive-cyan: #83C8D5;
-  --primitive-cyan-hover: #71BDCC;
-  --primitive-cyan-deep: #176A7C;
+  --primitive-cyan-tint: #E2F3F7;
+  --primitive-cyan: #3DAFC4;
+  --primitive-cyan-hover: #2E9BB0;
+  --primitive-cyan-deep: #135D6B;
+
+  /* Decorative / Neutral Scale */
+  --primitive-neutral: #9B988D;
 
   /* Action Scale — Signal Violet (Primary Actions, Selection, Active Nav, Focus) */
-  --primitive-violet-tint: #E7E1FA;
-  --primitive-violet: #5B3FD6;
-  --primitive-violet-hover: #4F35C2;
-  --primitive-violet-deep: #4429B0;
+  --primitive-violet-tint: #EFECFC;
+  --primitive-violet: #5B3CE6;
+  --primitive-violet-hover: #4C2FD3;
+  --primitive-violet-deep: #3F24B8;
 
-  /* System State Scales (Success & Error; no competing warning yellow) */
-  --primitive-success-tint: #E1F0E7;
-  --primitive-success: #276B45;
-  --primitive-success-hover: #1E5637;
+  /* System State Scales (Success & Error) */
+  --primitive-success-tint: #E3F2E9;
+  --primitive-success: #1F6E43;
+  --primitive-success-hover: #185835;
 
-  --primitive-error-tint: #F9E1DE;
+  --primitive-error-tint: #FBE6E4;
   --primitive-error: #B3261E;
-  --primitive-error-deep: #8C1D16;
+  --primitive-error-deep: #8F1B15;
 
-  /* QR Readiness Coral Scale (Preserved strictly for Campus QR readiness & scan CTA) */
-  --primitive-coral-tint: #FCECE9;
-  --primitive-coral: #C23829;
-  --primitive-coral-hover: #9E291D;
-  --primitive-coral-deep: #8C1D13;
+  /* Hardware Dark Accent for Campus QR Action (distinct from Error Red) */
+  --primitive-hardware: #1B1B19;
+  --primitive-hardware-hover: #31302C;
 
-  /* Team & Game Identity Scales */
+  /* Team & Game Identity Scales (Selective editorial accents) */
   --primitive-tangerine: #E8743B;
   --primitive-tangerine-tint: #FCECE2;
   --primitive-tangerine-deep: #8F3409;
@@ -69,7 +72,7 @@
   --primitive-olive-deep: #40550B;
 
   /* Medal Tones */
-  --primitive-silver-tint: #E2E4E9;
+  --primitive-silver-tint: #E5E7EB;
   --primitive-bronze-tint: #F5E6D3;
   --primitive-bronze-deep: #5E2E0C;
   --primitive-bronze-border: #8C4A1C;
@@ -87,14 +90,14 @@
   --text-2xl: 1.5rem;
   --text-3xl: 2rem;
 
-  --leading-tight: 1.15;
-  --leading-snug: 1.32;
-  --leading-normal: 1.5;
+  --leading-tight: 1.14;
+  --leading-snug: 1.35;
+  --leading-normal: 1.52;
 
-  --tracking-tight: -0.02em;
+  --tracking-tight: -0.025em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.04em;
-  --tracking-wider: 0.07em;
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.05em;
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -107,30 +110,32 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
 
-  /* Border Widths & Tactile Radii */
+  /* Border Widths & Refined Radii */
   --border-thin-width: 1px;
-  --border-ink-width: 2px;
+  --border-hairline-width: 1px;
+  --border-ink-width: 1px;
   --radius-none: 0px;
-  --radius-xs: 3px;
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-pill: 9999px;
 
-  /* Restrained Ink Offset Shadows (No glows or blurry elevation) */
-  --shadow-offset-sm: 2px 2px 0 var(--primitive-ink);
-  --shadow-offset-md: 3px 3px 0 var(--primitive-ink);
-  --shadow-offset-lg: 5px 5px 0 var(--primitive-ink);
+  /* Soft Architectural Elevation (replaces hard offset comic drop shadows) */
+  --shadow-soft-xs: 0 1px 2px rgba(27, 27, 25, 0.05);
+  --shadow-soft-sm: 0 1px 3px rgba(27, 27, 25, 0.06), 0 4px 12px rgba(27, 27, 25, 0.04);
+  --shadow-soft-md: 0 4px 12px rgba(27, 27, 25, 0.07), 0 12px 28px rgba(27, 27, 25, 0.06);
+  --shadow-soft-lg: 0 12px 32px rgba(27, 27, 25, 0.14), 0 4px 12px rgba(27, 27, 25, 0.06);
 
-  /* Motion Timing (snappy 80-160ms UI response) */
-  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --duration-press: 85ms;
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
+  /* Motion Timing */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 90ms;
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
 
   /* =========================================================
-     LAYER 2: SEMANTIC ROLE TOKENS (CANONICAL)
+     LAYER 2: SEMANTIC ROLE TOKENS
      ========================================================= */
 
   /* Typography */
@@ -138,29 +143,31 @@
   --font-sans: var(--font-family-sans-base);
   --font-mono: var(--font-family-mono-base);
 
-  /* Canonical Surface Tokens */
+  /* Surfaces */
   --surface-page: var(--primitive-paper);
+  --surface-rail: var(--primitive-alabaster);
   --surface-raised: var(--primitive-white);
   --surface-sunken: var(--primitive-stone);
   --surface-hover: var(--primitive-stone-hover);
-  --surface-scrim: rgba(36, 36, 36, 0.58);
+  --surface-scrim: rgba(27, 27, 25, 0.48);
   --surface-stage-dark: var(--primitive-ink-deep);
-  --surface-stage-overlay: rgba(20, 20, 20, 0.82);
+  --surface-stage-overlay: rgba(17, 17, 15, 0.84);
 
-  /* Canonical Ink & Borders */
+  /* Text & Hairlines */
   --text-primary: var(--primitive-ink);
   --text-secondary: var(--primitive-ink-soft);
-  --text-muted: var(--primitive-ink-soft);
+  --text-muted: var(--primitive-ink-mute);
   --text-placeholder: var(--primitive-ink-mute);
   --text-disabled: var(--primitive-ink-mute);
   --text-inverse: var(--primitive-white);
   --text-on-ink: var(--primitive-white);
 
   --border-strong: var(--primitive-ink);
-  --border-control: var(--primitive-ink-mute);
+  --border-control: var(--primitive-line-strong);
   --border-divider: var(--primitive-line);
+  --border-surface: rgba(27, 27, 25, 0.09);
 
-  /* Canonical Action & Selection Tokens (Signal Violet) */
+  /* Actions & Selections (Signal Violet) */
   --action-primary: var(--primitive-violet);
   --action-hover: var(--primitive-violet-hover);
   --action-pressed: var(--primitive-violet-deep);
@@ -168,6 +175,10 @@
   --selected-bg: var(--primitive-violet-tint);
   --focus-ring: var(--primitive-violet);
   --focus-ring-width: 2px;
+
+  /* Hardware CTA (Campus QR Scan) */
+  --action-hardware: var(--primitive-hardware);
+  --action-hardware-hover: var(--primitive-hardware-hover);
 
   /* Button Semantics */
   --btn-primary-bg: var(--action-primary);
@@ -180,7 +191,7 @@
   --btn-destructive-text: var(--state-error);
   --btn-destructive-bg-hover: var(--state-error-tint);
 
-  /* STRICT 4-CONCEPT SCORE & CREDIT SEMANTICS */
+  /* 4-CONCEPT SCORE & CREDIT SEMANTICS */
   /* 1. Official Competition Points — Gold + Gold Deep */
   --score-official-fill: var(--primitive-gold);
   --score-official-fill-hover: var(--primitive-gold-hover);
@@ -195,21 +206,21 @@
   --score-redeemable-tint: var(--primitive-cyan-tint);
   --score-redeemable-on-fill: var(--primitive-ink);
 
-  /* 3. Decorative / Showcase Score — Neutral Stone (Subordinate) */
+  /* 3. Decorative / Showcase Score — Neutral Stone */
   --score-decorative-bg: var(--surface-sunken);
-  --score-decorative-border: var(--border-control);
+  --score-decorative-border: var(--primitive-neutral);
   --score-decorative-text: var(--text-secondary);
 
-  /* 4. Game Credits — Neutral Ink Pips (Attempts, not Points) */
+  /* 4. Game Credits — Ink Pips (Attempts, not Points) */
   --credits-bg: var(--surface-sunken);
   --credits-border: var(--primitive-ink);
   --credits-text: var(--primitive-ink);
   --credits-pip-active: var(--primitive-ink);
   --credits-pip-empty: var(--primitive-white);
 
-  /* Halftone Meter Texture (used intentionally in progress meters) */
-  --halftone-meter-dot: rgba(36, 36, 36, 0.24);
-  --halftone-ink: rgba(36, 36, 36, 0.08);
+  /* Selective Meter Fill Pattern (subtle editorial dot grain) */
+  --halftone-meter-dot: rgba(27, 27, 25, 0.14);
+  --halftone-ink: rgba(27, 27, 25, 0.05);
 
   /* System State Tokens */
   --state-success: var(--primitive-success);
@@ -220,18 +231,18 @@
   --state-error-tint: var(--primitive-error-tint);
   --state-error-text: var(--primitive-error-deep);
 
-  /* Warnings: Neutral Ink-bordered Stone (no competing yellow) */
+  /* Neutral Warning Surface */
   --state-warning-bg: var(--surface-sunken);
-  --state-warning-border: var(--primitive-ink);
+  --state-warning-border: var(--primitive-line-strong);
   --state-warning-text: var(--primitive-ink);
 
-  /* QR Readiness State: Preserved Coral / Vermilion */
-  --state-qr-ready: var(--primitive-coral);
-  --state-qr-ready-hover: var(--primitive-coral-hover);
-  --state-qr-ready-tint: var(--primitive-coral-tint);
-  --state-qr-ready-text: var(--primitive-coral-deep);
+  /* QR Readiness Status (Gold-linked Official unlock cue; button uses Hardware Ink) */
+  --state-qr-ready: var(--action-hardware);
+  --state-qr-ready-hover: var(--action-hardware-hover);
+  --state-qr-ready-tint: var(--primitive-gold-tint);
+  --state-qr-ready-text: var(--primitive-gold-deep);
 
-  /* Team & Game Identity Palette (Sparsely used; never for generic buttons or scores) */
+  /* Team & Game Identity Palette (Editorial accents only) */
   --identity-1: var(--primitive-tangerine);
   --identity-1-tint: var(--primitive-tangerine-tint);
   --identity-1-text: var(--primitive-tangerine-deep);
@@ -256,7 +267,7 @@
   --surface-voucher-text: var(--primitive-ink);
 
   /* =========================================================
-     COMPATIBILITY ALIASES (single source of truth; no dual theme)
+     COMPATIBILITY ALIASES (clean evolution for unredesigned screens)
      ========================================================= */
   --bg-canvas: var(--surface-page);
   --bg-canvas-accent: var(--surface-sunken);
@@ -266,29 +277,32 @@
   --bg-overlay: var(--surface-scrim);
 
   --border-subtle: var(--border-divider);
-  --border-ink: var(--border-strong);
-  --shadow-comic-sm: var(--shadow-offset-sm);
-  --shadow-comic-md: var(--shadow-offset-md);
-  --shadow-comic-lg: var(--shadow-offset-lg);
+  --border-ink: var(--border-control);
+  --shadow-offset-sm: var(--shadow-soft-xs);
+  --shadow-offset-md: var(--shadow-soft-sm);
+  --shadow-offset-lg: var(--shadow-soft-md);
+  --shadow-comic-sm: var(--shadow-soft-xs);
+  --shadow-comic-md: var(--shadow-soft-sm);
+  --shadow-comic-lg: var(--shadow-soft-md);
 
   --focus-ring-color: var(--focus-ring);
 
   --accent-primary: var(--action-primary);
   --accent-primary-hover: var(--action-hover);
-  --accent-coral: var(--state-qr-ready);
-  --accent-coral-hover: var(--state-qr-ready-hover);
+  --accent-coral: var(--action-hardware);
+  --accent-coral-hover: var(--action-hardware-hover);
   --accent-coral-bg: var(--state-qr-ready-tint);
   --accent-coral-text: var(--state-qr-ready-text);
 
   --currency-official: var(--score-official-fill);
   --currency-official-bg: var(--score-official-tint);
-  --currency-official-border: var(--score-official-text);
+  --currency-official-border: rgba(117, 86, 0, 0.22);
   --currency-official-text: var(--score-official-text);
   --currency-official-on-fill: var(--score-official-on-fill);
 
   --currency-redeemable: var(--score-redeemable-fill);
   --currency-redeemable-bg: var(--score-redeemable-tint);
-  --currency-redeemable-border: var(--score-redeemable-text);
+  --currency-redeemable-border: rgba(19, 93, 107, 0.22);
   --currency-redeemable-text: var(--score-redeemable-text);
   --currency-redeemable-on-fill: var(--score-redeemable-on-fill);
 
@@ -316,10 +330,10 @@
   --status-info-text: var(--action-text);
 
   /* Layout Chrome Dimensions */
-  --rail-width: 244px;
-  --hud-height: 64px;
-  --dock-height: 70px;
-  --content-max-width: 1200px;
+  --rail-width: 236px;
+  --hud-height: 60px;
+  --dock-height: 68px;
+  --content-max-width: 1180px;
 
   /* Z-Index Scale */
   --z-base: 1;
@@ -332,7 +346,7 @@
 
 @media (min-width: 1024px) {
   :root {
-    --rail-width: 248px;
-    --hud-height: 68px;
+    --rail-width: 244px;
+    --hud-height: 64px;
   }
 }

@@ -13,9 +13,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background-color: var(--surface-raised);
-    border-right: var(--border-ink-width) solid var(--border-strong);
-    padding: var(--space-4);
+    background-color: var(--surface-rail);
+    border-right: 1px solid var(--border-divider);
+    padding: var(--space-5) var(--space-3) var(--space-4);
     overflow-y: auto;
   }
 }
@@ -23,65 +23,60 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2);
-  margin-bottom: var(--space-4);
-  border-bottom: var(--border-thin-width) solid var(--border-divider);
-  padding-bottom: var(--space-3);
+  gap: 0.65rem;
+  padding: 0.35rem var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-divider);
 }
 
 .brandTitle {
   font-family: var(--font-display);
   font-size: 1.08rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--text-primary);
 }
 
 .brandSub {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  margin-top: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
 }
 
 .sectionLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
-  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
   padding: 0 var(--space-3);
-  margin: var(--space-4) 0 var(--space-2);
+  margin: var(--space-4) 0 var(--space-1);
 }
 
 .navList {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 
 .navItem {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  padding: 0.5rem var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1.5px solid transparent;
+  gap: 0.65rem;
+  min-height: 40px;
+  padding: 0.45rem var(--space-3);
+  border-radius: var(--radius-md);
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.92rem;
+  font-weight: 500;
+  font-size: 0.91rem;
   color: var(--text-secondary);
   transition:
     background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease;
+    color var(--duration-fast) ease;
 }
 
 .navItem:hover {
@@ -91,10 +86,19 @@
 
 .navItemActive {
   background-color: var(--selected-bg);
-  border-color: var(--action-primary);
   color: var(--action-text);
-  font-weight: 700;
-  box-shadow: inset 4px 0 0 var(--action-primary);
+  font-weight: 600;
+}
+
+.navItemActive::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background-color: var(--action-primary);
 }
 
 .navItemActive:hover {
@@ -103,30 +107,32 @@
 }
 
 .navIcon {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
+}
+
+.navItemActive .navIcon {
+  color: var(--action-primary);
 }
 
 .footerCard {
   margin-top: var(--space-5);
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  border: var(--border-ink-width) solid var(--border-strong);
-  background-color: var(--surface-sunken);
+  padding: var(--space-4) var(--space-1) var(--space-1);
+  border-top: 1px solid var(--border-divider);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
 .footerCard button {
-  font-size: 0.85rem;
-  padding: 0.45rem 0.65rem;
+  font-size: 0.86rem;
 }
 
 .footerLabel {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-muted);
   line-height: var(--leading-snug);
+  padding: 0 var(--space-1);
 }

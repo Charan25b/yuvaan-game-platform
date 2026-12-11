@@ -8,18 +8,18 @@
 }
 
 .sm {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
 }
 
 .md {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
 }
 
 .lg {
-  width: 66px;
-  height: 66px;
+  width: 60px;
+  height: 60px;
 }
 
 .frameSvg {
@@ -33,34 +33,36 @@
 .violetRing {
   fill: none;
   stroke: var(--action-primary);
-  stroke-width: 2.5;
+  stroke-width: 1.75;
   stroke-linejoin: round;
+  opacity: 0.65;
 }
 
 .sealBody {
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
 .locked .sealBody {
   fill: var(--surface-sunken);
   stroke: var(--border-control);
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 3.5 2.5;
 }
 
 .unlocked .sealBody {
-  fill: var(--border-strong);
-  stroke: var(--border-strong);
+  fill: var(--primitive-ink);
+  stroke: var(--primitive-ink);
 }
 
 .current .sealBody {
   fill: var(--score-official-tint);
-  stroke: var(--border-strong);
+  stroke: var(--score-official-fill);
 }
 
 .qrReady .sealBody {
-  fill: var(--state-qr-ready-tint);
-  stroke: var(--state-qr-ready);
+  fill: var(--score-official-tint);
+  stroke: var(--score-official-text);
+  stroke-dasharray: 4 2.5;
 }
 
 .content {
@@ -75,28 +77,29 @@
 
 .prefix {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: var(--tracking-wider);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   margin-bottom: 1px;
+  color: var(--text-muted);
 }
 
 .sm .num {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .md .num {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .lg .num {
   font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 800;
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .locked .content {
@@ -108,36 +111,9 @@
 }
 
 .current .content {
-  color: var(--text-primary);
+  color: var(--score-official-text);
 }
 
 .qrReady .content {
-  color: var(--state-qr-ready-text);
-}
-
-.currentTab,
-.readyTab {
-  position: absolute;
-  top: -7px;
-  left: 3px;
-  z-index: 2;
-  padding: 0 4px;
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.35;
-}
-
-.currentTab {
-  background-color: var(--action-primary);
-  color: var(--btn-primary-text);
-  border: 1px solid var(--border-strong);
-}
-
-.readyTab {
-  background-color: var(--state-qr-ready);
-  color: var(--btn-primary-text);
-  border: 1px solid var(--border-strong);
+  color: var(--score-official-text);
 }
