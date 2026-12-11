@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -80,6 +81,12 @@ export function DevStateSwitcher() {
         <span className={styles.barStatus}>DEV: {activePresetLabel}</span>
 
         <div className={styles.barActions}>
+          <Link
+            href="/dev/design-system"
+            className={styles.devPreviewLink}
+          >
+            UI Specimen
+          </Link>
           <Button size="sm" variant="secondary" onClick={toggleReducedMotion}>
             Motion: {reducedMotion ? "Reduced" : "Full"}
           </Button>
