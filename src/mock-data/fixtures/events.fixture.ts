@@ -40,16 +40,16 @@ export const EVENT_STATUS_FILTERS: {
 export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
   {
     id: "evt-finale-showcase",
-    title: "Comic-Con Finale Showcase & Arena Finals",
+    title: "Event 1",
     category: "Showcase",
     status: "upcoming",
     dateLabel: "Fest Day 3 (Illustrative Date)",
     timeLabel: "18:00 – 20:30 IST",
     venue: "Main Auditorium Hall (Illustrative Campus Venue)",
     shortDescription:
-      "Closing night celebration showcasing top team standings, character cosplays, and final stage challenges.",
+      "Closing night celebration showcasing top team standings, character showcases, and final stage challenges.",
     overview:
-      "The centerpiece Yuvaan 2027 finale brings participating teams and student contenders together inside the main auditorium for live exhibition rounds, character spotlights, and ceremony moments. Details remain illustrative until the fest schedule is finalized.",
+      "The centerpiece Yuvaan 2027 closing event brings participating teams and student contenders together inside the main auditorium for live exhibition rounds, character spotlights, and ceremony moments. Details remain illustrative until the fest schedule is finalized.",
     imageSrc: "/assets/event-showcase.svg",
     isFeatured: true,
     ticketRequirementLabel: "Store Event Pass Required (Illustrative)",
@@ -75,8 +75,8 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
       },
     ],
     highlights: [
-      "Highlighted Yuvaan 2027 Comic-Con finale atmosphere and live stage commentary.",
-      "Dedicated student seating block reserved for Comic-Con Finale Showcase Pass holders.",
+      "Highlighted Yuvaan 2027 main auditorium stage atmosphere and live commentary.",
+      "Dedicated student seating block reserved for Ticket 1 holders.",
       "Team banner showcase honoring season Official Competition Points standings.",
     ],
     instructions: [
@@ -87,7 +87,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
   },
   {
     id: "evt-night-arena",
-    title: "Night Arena Pro-Show & Cosplay Parade",
+    title: "Event 2",
     category: "Concert / Pro-Show",
     status: "upcoming",
     dateLabel: "Fest Day 3 (Illustrative Date)",
@@ -96,7 +96,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
     shortDescription:
       "Open-air music pro-show, illuminated costume parade, and closing community awards.",
     overview:
-      "Following the auditorium showcase, festival action shifts outdoors to the Central Quadrangle Stage for the closing evening pro-show and cosplay parade. Priority front-zone entry uses passes redeemed via the Game Store.",
+      "Following the auditorium schedule, festival action shifts outdoors to the Central Quadrangle Stage for the closing evening pro-show and costume parade. Priority front-zone entry uses Ticket 2 redeemed via the Game Store.",
     imageSrc: "/assets/store-ticket.svg",
     isFeatured: false,
     ticketRequirementLabel: "Priority Entry Pass Available in Store",
@@ -106,7 +106,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
         id: "slot-pro-1",
         timeLabel: "20:45 IST",
         title: "Priority Pass Entry Lane Opens",
-        note: "Night Arena Pro-Show Priority Entry holders queue at West Gate.",
+        note: "Ticket 2 holders queue at West Gate.",
       },
       {
         id: "slot-pro-2",
@@ -122,8 +122,8 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
       },
     ],
     highlights: [
-      "Open-air stage production and illuminated Comic-Con visual backdrop.",
-      "Priority viewing zone supported via Store Night Arena Pro-Show passes.",
+      "Open-air stage production and illuminated visual backdrop.",
+      "Priority viewing zone supported via Store Ticket 2 passes.",
     ],
     instructions: [
       "Redeem passes in Game Store before stage doors close.",
@@ -132,7 +132,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
   },
   {
     id: "evt-arcade-qualifiers",
-    title: "Campus Arcade Sprint Live Window",
+    title: "Event 3",
     category: "Tournament",
     status: "live",
     dateLabel: "Fest Day 2 (Illustrative Date)",
@@ -171,7 +171,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
   },
   {
     id: "evt-design-jam",
-    title: "Character Lore & Indie Game Design Jam",
+    title: "Event 4",
     category: "Workshop",
     status: "completed",
     dateLabel: "Fest Day 1 (Illustrative Date)",
@@ -248,13 +248,13 @@ export function findEventForInventoryTicket(
   }
 
   const normalizedTitle = item.title.toLowerCase();
-  if (normalizedTitle.includes("night arena")) {
+  if (normalizedTitle.includes("ticket 2")) {
     return (
       ILLUSTRATIVE_EVENTS.find((event) => event.id === "evt-night-arena") ??
       null
     );
   }
-  if (normalizedTitle.includes("showcase") || normalizedTitle.includes("finale")) {
+  if (normalizedTitle.includes("ticket 1") || normalizedTitle.includes("ticket 3")) {
     return (
       ILLUSTRATIVE_EVENTS.find((event) => event.id === "evt-finale-showcase") ??
       null

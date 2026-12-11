@@ -45,21 +45,21 @@ interface AchievementTemplate {
 const ILLUSTRATIVE_ACHIEVEMENT_TEMPLATES: AchievementTemplate[] = [
   {
     id: "ach-first-run",
-    title: "Arena Challenger",
+    title: "Badge 1",
     description: "Logged initial mini-game competition points (illustrative).",
     category: "arena",
     minOfficialPoints: 1,
   },
   {
     id: "ach-gate-seeker",
-    title: "Campus Trailblazer",
+    title: "Badge 2",
     description: "Unlocked your first campus QR level above Level 0.",
     category: "quest",
     minLevel: 1,
   },
   {
     id: "ach-team-ally",
-    title: "Team Contributor",
+    title: "Badge 3",
     description: "Logged Official Competition Points toward a campus team.",
     category: "team",
     minOfficialPoints: 100,
@@ -67,14 +67,14 @@ const ILLUSTRATIVE_ACHIEVEMENT_TEMPLATES: AchievementTemplate[] = [
   },
   {
     id: "ach-spire-tier",
-    title: "Mid-Quest Strider",
+    title: "Badge 4",
     description: "Reached Level 3+ campus QR progression.",
     category: "quest",
     minLevel: 3,
   },
   {
     id: "ach-apex-uncapped",
-    title: "Ascendant Uncapped",
+    title: "Badge 5",
     description: "Unlocked Level 6 campus QR uncapped status.",
     category: "quest",
     minLevel: 6,

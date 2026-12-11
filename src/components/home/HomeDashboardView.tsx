@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatTeamDisplayName } from "@/lib/format";
 import { listEvents } from "@/services/eventsService";
 import { getArenaGamesForPlayer } from "@/services/gamesService";
 import { getAssignedTeamForPlayer } from "@/services/leaderboardService";
@@ -148,7 +148,7 @@ export function HomeDashboardView() {
                             height={14}
                             className={styles.teamCrest}
                           />
-                          <span>Team {assignedTeam.name}</span>
+                          <span>{formatTeamDisplayName(assignedTeam.name)}</span>
                         </BadgePill>
                       ) : (
                         <BadgePill tone="warning">Team Pending</BadgePill>
@@ -419,7 +419,7 @@ export function HomeDashboardView() {
                   {assignedTeam ? (
                     <Image
                       src={assignedTeam.crestSrc}
-                      alt={`Team ${assignedTeam.name} crest`}
+                      alt={`${formatTeamDisplayName(assignedTeam.name)} crest`}
                       width={34}
                       height={34}
                       className={styles.teamCrestBox}
@@ -429,7 +429,7 @@ export function HomeDashboardView() {
                     <span className={styles.microLabel}>Team Standing</span>
                     <h2 className={styles.teamTitle}>
                       {assignedTeam
-                        ? `#${assignedTeam.rank} · Team ${assignedTeam.name}`
+                        ? `#${assignedTeam.rank} · ${formatTeamDisplayName(assignedTeam.name)}`
                         : "Team Assignment Pending"}
                     </h2>
                   </div>

@@ -1,5 +1,5 @@
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
-import { formatNumber } from "@/lib/format";
+import { formatLevelContextTag, formatNumber } from "@/lib/format";
 import { classifyQrPayload, validateQrInput } from "@/lib/qrClassifier";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
 import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
@@ -134,7 +134,7 @@ export async function simulateMockQrProbe(
     return {
       status: "already-unlocked",
       scannedLevel,
-      message: `Level ${scannedLevel} (${getIllustrativeLevelTier(scannedLevel).title}) is already permanently unlocked on your profile.`,
+      message: `${formatLevelContextTag(scannedLevel, getIllustrativeLevelTier(scannedLevel).title)} is already permanently unlocked on your profile.`,
     };
   }
 
@@ -143,7 +143,7 @@ export async function simulateMockQrProbe(
     return {
       status: "cap-not-reached",
       scannedLevel,
-      message: `Unlock Level ${expectedNext} (${getIllustrativeLevelTier(expectedNext).title}) first before scanning Level ${scannedLevel} QR.`,
+      message: `Unlock ${formatLevelContextTag(expectedNext, getIllustrativeLevelTier(expectedNext).title)} first before scanning Level ${scannedLevel} QR.`,
     };
   }
 
@@ -164,6 +164,8 @@ export async function simulateMockQrProbe(
       ? null
       : Math.max(0, nextTier.illustrativeCap - snapshot.balances.officialPoints);
 
+  const nextLabel = formatLevelContextTag(scannedLevel, nextTier.title);
+
   return {
     status: "valid-unlock",
     scannedLevel,
@@ -175,8 +177,8 @@ export async function simulateMockQrProbe(
     newRemainingCapRoom,
     message:
       nextTier.illustrativeCap === null
-        ? `Level ${scannedLevel} (${nextTier.title}) unlocked! Official Competition Points are now uncapped.`
-        : `Level ${scannedLevel} (${nextTier.title}) unlocked! Official cap raised to an illustrative ${formatNumber(nextTier.illustrativeCap)} points.`,
+        ? `${nextLabel} unlocked! Official Competition Points are now uncapped.`
+        : `${nextLabel} unlocked! Official cap raised to an illustrative ${formatNumber(nextTier.illustrativeCap)} points.`,
   };
 }
 
@@ -227,7 +229,7 @@ export async function simulateMockLogin(
     availableCredits: 3,
     levelInfo: {
       currentLevel: 0,
-      levelTitle: "Campus Drifter",
+      levelTitle: getIllustrativeLevelTier(0).title,
       officialScoreCap: 0,
       remainingCapRoom: 0,
       isCapReached: false,
@@ -272,7 +274,7 @@ export async function simulateMockRegister(
     player: {
       id: "stu-mock-new",
       handle: localHandle || "new_player",
-      displayName: localHandle || "New Student",
+      displayName: localHandle || "New Player",
       avatarSrc: "/assets/avatar-adventurer.svg",
       email: email.trim().toLowerCase(),
       factionId: null,
@@ -287,7 +289,7 @@ export async function simulateMockRegister(
     availableCredits: 3,
     levelInfo: {
       currentLevel: 0,
-      levelTitle: "Campus Drifter",
+      levelTitle: getIllustrativeLevelTier(0).title,
       officialScoreCap: 0,
       remainingCapRoom: 0,
       isCapReached: false,
@@ -399,7 +401,7 @@ export async function simulateMockCompleteOnboarding(
     availableCredits: 3,
     levelInfo: {
       currentLevel: 0,
-      levelTitle: "Campus Drifter",
+      levelTitle: getIllustrativeLevelTier(0).title,
       officialScoreCap: 0,
       remainingCapRoom: 0,
       isCapReached: false,

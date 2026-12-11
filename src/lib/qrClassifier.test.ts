@@ -26,7 +26,7 @@ const SAMPLE_AUTH_SNAPSHOT: PlayerSessionSnapshot = {
   availableCredits: 3,
   levelInfo: {
     currentLevel: 0,
-    levelTitle: "Campus Drifter",
+    levelTitle: "Level 0",
     officialScoreCap: 0,
     remainingCapRoom: 0,
     isCapReached: false,

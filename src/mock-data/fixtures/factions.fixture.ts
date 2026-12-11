@@ -10,8 +10,8 @@ import type {
 export const ILLUSTRATIVE_FACTIONS: FactionSummary[] = [
   {
     id: "ember-forge",
-    name: "Ember Forge",
-    motto: "Ignite the arena, outlast every round.",
+    name: "Team 1",
+    motto: "Fast-tempo contenders focused on consistency across every arena round.",
     accentToken: "var(--faction-ember)",
     crestSrc: "/assets/crest-ember.svg",
     totalOfficialPoints: 18420,
@@ -19,8 +19,8 @@ export const ILLUSTRATIVE_FACTIONS: FactionSummary[] = [
   },
   {
     id: "astral-weave",
-    name: "Astral Weave",
-    motto: "Precision in every move across campus.",
+    name: "Team 2",
+    motto: "Precision in every move across campus quests and challenges.",
     accentToken: "var(--faction-astral)",
     crestSrc: "/assets/crest-astral.svg",
     totalOfficialPoints: 17195,
@@ -28,8 +28,8 @@ export const ILLUSTRATIVE_FACTIONS: FactionSummary[] = [
   },
   {
     id: "verdant-pact",
-    name: "Verdant Pact",
-    motto: "Steady strides win the chronicle.",
+    name: "Team 3",
+    motto: "Steady strides across mini-games and campus quest progression.",
     accentToken: "var(--faction-verdant)",
     crestSrc: "/assets/crest-verdant.svg",
     totalOfficialPoints: 15840,

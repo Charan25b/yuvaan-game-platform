@@ -15,7 +15,11 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { CloseIcon, Icon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { getCameraFacingLabel } from "@/lib/cameraQrController";
-import { formatNumber } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+} from "@/lib/format";
 import { validateQrInput } from "@/lib/qrClassifier";
 import {
   useCameraQrScanner,
@@ -476,11 +480,11 @@ function QrScannerDialog() {
     readinessNote =
       "Maximum Level 6 reached — Official Competition Points are uncapped.";
   } else if (levelInfo.currentLevel === 0) {
-    readinessNote = `Ready to unlock LVL 1 (${nextTier.title}) via campus QR.`;
+    readinessNote = `Ready to unlock ${formatLevelContextTag(1, nextTier.title)} via campus QR.`;
   } else if (levelInfo.isCapReached) {
-    readinessNote = `Current cap reached! Ready to scan LVL ${nextLevel} (${nextTier.title}) QR.`;
+    readinessNote = `Current cap reached! Ready to scan ${formatLevelContextTag(nextLevel, nextTier.title)} QR.`;
   } else {
-    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points to unlock LVL ${nextLevel} (${nextTier.title}).`;
+    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points to unlock ${formatLevelContextTag(nextLevel, nextTier.title)}.`;
   }
 
   const isCameraUnavailable =
@@ -679,7 +683,7 @@ function QrScannerDialog() {
           <>
             <div className={styles.statusSummary}>
               <BadgePill tone="official">
-                Current Level: LVL {levelInfo.currentLevel} — {levelInfo.levelTitle}
+                Current Level: {formatLevelTitleBadge(levelInfo.currentLevel, levelInfo.levelTitle)}
               </BadgePill>
               <p className={styles.readinessText}>{readinessNote}</p>
             </div>

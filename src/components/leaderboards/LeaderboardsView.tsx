@@ -8,7 +8,11 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { FactionIcon, OfficialShieldIcon, RanksIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getLeaderboardsCopy,
   getLeaderboardsData,
@@ -391,14 +395,16 @@ export function LeaderboardsView() {
                         </span>
                         <Image
                           src={team.crestSrc}
-                          alt={`Team ${team.name} crest`}
+                          alt={`${formatTeamDisplayName(team.name)} crest`}
                           width={46}
                           height={46}
                           className={styles.teamCrest}
                         />
                         <div>
                           <div className={styles.nameLine}>
-                            <h2 className={styles.teamName}>Team {team.name}</h2>
+                            <h2 className={styles.teamName}>
+                              {formatTeamDisplayName(team.name)}
+                            </h2>
                             {team.isCurrentUserTeam ? (
                               <BadgePill tone="info">Your Team</BadgePill>
                             ) : null}
@@ -520,7 +526,7 @@ export function LeaderboardsView() {
                 <div className={styles.teamIdentity}>
                   <Image
                     src={myTeamBreakdown.team.crestSrc}
-                    alt={`Team ${myTeamBreakdown.team.name} crest`}
+                    alt={`${formatTeamDisplayName(myTeamBreakdown.team.name)} crest`}
                     width={48}
                     height={48}
                     className={styles.teamCrest}
@@ -530,7 +536,7 @@ export function LeaderboardsView() {
                       Team Rank #{myTeamBreakdown.team.rank}
                     </BadgePill>
                     <h2 className={styles.myTeamTitle}>
-                      Team {myTeamBreakdown.team.name} Breakdown
+                      {formatTeamDisplayName(myTeamBreakdown.team.name)} Breakdown
                     </h2>
                   </div>
                 </div>

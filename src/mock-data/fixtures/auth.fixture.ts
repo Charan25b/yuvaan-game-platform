@@ -9,5 +9,5 @@ export const MOCK_AUTH_CONFIG = {
     "Illustrative mock check accepts @iiitg.ac.in (final approved college domains remain TBD).",
   authMethodNote:
     "Mock preview — final verification method (password, OTP, or SSO) is configurable.",
-  demoReturningEmail: "riya.sharma@iiitg.ac.in",
+  demoReturningEmail: "player18@iiitg.ac.in",
 } as const;

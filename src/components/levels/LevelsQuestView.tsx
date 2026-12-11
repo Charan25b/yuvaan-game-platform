@@ -6,7 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
+import { formatLevelContextTag, formatNumber } from "@/lib/format";
 import {
   getLevelQuestData,
   getLevelTierMetadata,
@@ -48,7 +48,7 @@ export function LevelsQuestView() {
   } else if (isCapReached) {
     const nextLvl = Math.min(6, currentLevel + 1) as GlobalLevel;
     const nextTier = getLevelTierMetadata(nextLvl);
-    nextUnlockMessage = `LVL ${currentLevel} cap reached! Ready to unlock Level ${nextLvl} (${nextTier.title}) via campus QR.`;
+    nextUnlockMessage = `LVL ${currentLevel} cap reached! Ready to unlock ${formatLevelContextTag(nextLvl, nextTier.title)} via campus QR.`;
   } else {
     nextUnlockMessage = `Next QR locked until cap reached: Earn ${formatNumber(remainingCapRoom ?? 0)} more Official Competition Points (reach ${formatNumber(officialScoreCap)}) before scanning Level ${currentLevel + 1} QR.`;
   }
@@ -164,7 +164,7 @@ export function LevelsQuestView() {
                               ? styles.miniStopCleared
                               : styles.miniStopLocked
                         }`.trim()}
-                        title={`LVL ${tier.level}: ${tier.title}`}
+                        title={formatLevelContextTag(tier.level, tier.title)}
                       >
                         {tier.level}
                       </span>

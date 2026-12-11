@@ -23,7 +23,13 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getOwnerProfile,
   getProfileCopy,
@@ -153,7 +159,7 @@ export function MyProfileView() {
               <div className={styles.identityCopy}>
                 <div className={styles.inlinePills}>
                   <BadgePill tone="official">
-                    LVL {pub.unlockedLevel} — {pub.levelTitle}
+                    {formatLevelTitleBadge(pub.unlockedLevel, pub.levelTitle)}
                   </BadgePill>
                   <BadgePill tone="default">Owner Session</BadgePill>
                 </div>
@@ -204,7 +210,9 @@ export function MyProfileView() {
                   />
                   <div className={styles.subBoxCopy}>
                     <span className={styles.boxKicker}>Team Membership</span>
-                    <span className={styles.boxHeading}>Team {pub.team.name}</span>
+                    <span className={styles.boxHeading}>
+                      {formatTeamDisplayName(pub.team.name)}
+                    </span>
                     <span className={styles.boxMeta}>
                       Team Rank{" "}
                       {pub.team.rank !== null ? `#${pub.team.rank}` : "Unranked"}{" "}
@@ -292,7 +300,7 @@ export function MyProfileView() {
               <div className={styles.statRow}>
                 <span>Unlocked Campus Level</span>
                 <strong>
-                  LVL {pub.unlockedLevel} ({pub.levelTitle})
+                  {formatLevelContextTag(pub.unlockedLevel, pub.levelTitle)}
                 </strong>
               </div>
             </div>
@@ -317,7 +325,7 @@ export function MyProfileView() {
                   <div className={styles.statRow}>
                     <span>Team Standing</span>
                     <strong>
-                      Team {pub.team.name} (
+                      {formatTeamDisplayName(pub.team.name)} (
                       {pub.team.rank !== null ? `#${pub.team.rank}` : "Unranked"})
                     </strong>
                   </div>

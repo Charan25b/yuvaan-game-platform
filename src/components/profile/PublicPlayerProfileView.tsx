@@ -14,7 +14,13 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getProfileCopy,
   getProfileLevelTiers,
@@ -138,7 +144,7 @@ export function PublicPlayerProfileView({
               <div className={styles.identityCopy}>
                 <div className={styles.inlinePills}>
                   <BadgePill tone="official">
-                    LVL {profile.unlockedLevel} — {profile.levelTitle}
+                    {formatLevelTitleBadge(profile.unlockedLevel, profile.levelTitle)}
                   </BadgePill>
                   {profile.isCurrentUser ? (
                     <BadgePill tone="info">You</BadgePill>
@@ -200,7 +206,7 @@ export function PublicPlayerProfileView({
                   <div className={styles.subBoxCopy}>
                     <span className={styles.boxKicker}>Team Identity</span>
                     <span className={styles.boxHeading}>
-                      Team {profile.team.name}
+                      {formatTeamDisplayName(profile.team.name)}
                     </span>
                     <span className={styles.boxMeta}>
                       Team Rank{" "}
@@ -250,7 +256,7 @@ export function PublicPlayerProfileView({
               <div className={styles.statRow}>
                 <span>Unlocked Campus Level</span>
                 <strong>
-                  LVL {profile.unlockedLevel} ({profile.levelTitle})
+                  {formatLevelContextTag(profile.unlockedLevel, profile.levelTitle)}
                 </strong>
               </div>
             </div>
@@ -270,7 +276,7 @@ export function PublicPlayerProfileView({
                   <div className={styles.statRow}>
                     <span>Team Standing</span>
                     <strong>
-                      Team {profile.team.name} (
+                      {formatTeamDisplayName(profile.team.name)} (
                       {profile.team.rank !== null
                         ? `#${profile.team.rank}`
                         : "Unranked"}

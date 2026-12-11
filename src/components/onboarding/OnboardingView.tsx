@@ -15,6 +15,7 @@ import {
   getOnboardingCatalog,
   validateHandleFormat,
 } from "@/services/authService";
+import { getLevelTierMetadata } from "@/services/sessionService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./OnboardingView.module.css";
 
@@ -192,7 +193,7 @@ export function OnboardingView() {
                   type="text"
                   maxLength={24}
                   className={styles.input}
-                  placeholder="e.g., Riya Sharma"
+                  placeholder="e.g., Player 18"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isCheckingHandle}
@@ -213,7 +214,7 @@ export function OnboardingView() {
                       type="text"
                       maxLength={18}
                       className={`${styles.input} ${styles.handleInput}`}
-                      placeholder="cipher_fox"
+                      placeholder="player_handle"
                       value={handle}
                       onChange={(e) => {
                         setHandle(e.target.value.toLowerCase());
@@ -407,7 +408,7 @@ export function OnboardingView() {
                 <div className={styles.standingGrid}>
                   <div className={styles.standingCell}>
                     <span className={styles.standingLabel}>Starting Level</span>
-                    <strong>LVL 0 — Campus Drifter</strong>
+                    <strong>{getLevelTierMetadata(0).title}</strong>
                   </div>
                   <div className={styles.standingCell}>
                     <span className={styles.standingLabel}>Team</span>

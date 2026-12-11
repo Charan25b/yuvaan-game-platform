@@ -9,7 +9,11 @@ import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { FactionIcon, OfficialShieldIcon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getLeaderboardsData,
   getTeamCharacterPreview,
@@ -143,7 +147,7 @@ function TeamHubViewInner() {
               <div className={styles.teamIdentityRow}>
                 <Image
                   src={myTeamBreakdown.team.crestSrc}
-                  alt={`Team ${myTeamBreakdown.team.name} crest`}
+                  alt={`${formatTeamDisplayName(myTeamBreakdown.team.name)} crest`}
                   width={48}
                   height={48}
                   className={styles.crestLg}
@@ -155,7 +159,9 @@ function TeamHubViewInner() {
                       Rank #{myTeamBreakdown.team.rank} Overall
                     </BadgePill>
                   </div>
-                  <h2 className={styles.bannerTitle}>Team {myTeamBreakdown.team.name}</h2>
+                  <h2 className={styles.bannerTitle}>
+                    {formatTeamDisplayName(myTeamBreakdown.team.name)}
+                  </h2>
                 </div>
               </div>
 
@@ -229,13 +235,15 @@ function TeamHubViewInner() {
                     <div className={styles.teamIdentityRow}>
                       <Image
                         src={faction.crestSrc}
-                        alt={`Team ${faction.name} crest`}
+                        alt={`${formatTeamDisplayName(faction.name)} crest`}
                         width={36}
                         height={36}
                         className={styles.crestSm}
                       />
                       <div>
-                        <strong className={styles.selectorName}>Team {faction.name}</strong>
+                        <strong className={styles.selectorName}>
+                          {formatTeamDisplayName(faction.name)}
+                        </strong>
                         <span className={styles.selectorMeta}>
                           Provisional Character: {character.name}
                         </span>
@@ -294,7 +302,9 @@ function TeamHubViewInner() {
                         className={styles.crestSm}
                       />
                       <div className={styles.selectorText}>
-                        <strong className={styles.selectorName}>Team {team.name}</strong>
+                        <strong className={styles.selectorName}>
+                          {formatTeamDisplayName(team.name)}
+                        </strong>
                         <span className={styles.selectorPts}>
                           {formatNumber(team.totalOfficialPoints)} Official pts
                         </span>
@@ -307,14 +317,18 @@ function TeamHubViewInner() {
           </section>
 
           {selectedTeam && selectedHubDetails ? (
-            <div className={styles.detailStack} role="tabpanel" aria-label={`Team ${selectedTeam.name} hub details`}>
+            <div
+              className={styles.detailStack}
+              role="tabpanel"
+              aria-label={`${formatTeamDisplayName(selectedTeam.name)} hub details`}
+            >
               <ComicPanelCard variant="elevated">
                 <div className={styles.overviewGrid}>
                   <div className={styles.overviewMain}>
                     <div className={styles.teamIdentityRow}>
                       <Image
                         src={selectedTeam.crestSrc}
-                        alt={`Team ${selectedTeam.name} crest`}
+                        alt={`${formatTeamDisplayName(selectedTeam.name)} crest`}
                         width={56}
                         height={56}
                         className={styles.crestLg}
@@ -328,7 +342,9 @@ function TeamHubViewInner() {
                             <BadgePill tone="info">Your Team</BadgePill>
                           ) : null}
                         </div>
-                        <h2 className={styles.detailTitle}>Team {selectedTeam.name}</h2>
+                        <h2 className={styles.detailTitle}>
+                          {formatTeamDisplayName(selectedTeam.name)}
+                        </h2>
                         <p className={styles.detailMotto}>{selectedTeam.motto}</p>
                       </div>
                     </div>
@@ -388,8 +404,8 @@ function TeamHubViewInner() {
                     <div>
                       <h3 className={styles.subTitle}>Top 3 Contributors &amp; Distribution</h3>
                       <p className={styles.sectionMeta}>
-                        Illustrative share of Team {selectedTeam.name}&apos;s combined Official
-                        Competition Points
+                        Illustrative share of {formatTeamDisplayName(selectedTeam.name)}&apos;s
+                        combined Official Competition Points
                       </p>
                     </div>
                     <Link href="/leaderboards" className={styles.inlineLink}>
@@ -491,8 +507,8 @@ function TeamHubViewInner() {
                     />
                     <h4 className={styles.emptyTitle}>Sign In for Complete Member Roster</h4>
                     <p className={styles.emptyBody}>
-                      Team overviews and Top 3 highlights are public, while the complete roster for
-                      Team {selectedTeam.name} requires signing in.
+                      Team overviews and Top 3 highlights are public, while the complete roster for{" "}
+                      {formatTeamDisplayName(selectedTeam.name)} requires signing in.
                     </p>
                     <ButtonLink href="/auth" variant="primary" size="sm">
                       Log In to View Complete Roster

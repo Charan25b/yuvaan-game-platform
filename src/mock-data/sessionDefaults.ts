@@ -15,7 +15,7 @@ export const UNAUTHENTICATED_SESSION_SNAPSHOT: PlayerSessionSnapshot = {
   availableCredits: 0,
   levelInfo: {
     currentLevel: 0,
-    levelTitle: "Campus Drifter",
+    levelTitle: "Level 0",
     officialScoreCap: 0,
     remainingCapRoom: 0,
     isCapReached: false,
