@@ -11,12 +11,12 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-official);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -216,8 +216,8 @@
 }
 
 .selectorCardActive {
-  border-color: var(--accent-primary);
-  background-color: var(--bg-surface-elevated);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
   box-shadow: var(--shadow-comic-md);
 }
 
@@ -322,10 +322,10 @@
 
 .characterArchetype {
   font-size: 0.74rem;
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--accent-primary-hover);
+  color: var(--text-muted);
 }
 
 .characterName {
@@ -348,7 +348,9 @@
 .inlineLink {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--accent-primary-hover);
+  color: var(--action-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .contributorsList,
@@ -411,8 +413,8 @@
 }
 
 .memberRowYou {
-  border-color: var(--accent-primary);
-  background-color: var(--bg-surface-elevated);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
 }
 
 .memberLeft {
@@ -441,7 +443,7 @@
 
 .rankGold {
   background-color: var(--currency-official);
-  color: var(--text-inverse);
+  color: var(--currency-official-on-fill);
 }
 
 .avatar {
@@ -470,14 +472,14 @@
   font-weight: 700;
   color: var(--text-primary);
   text-decoration: underline;
-  text-decoration-color: rgba(184, 194, 224, 0.4);
+  text-decoration-color: var(--border-strong);
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
 }
 
 .profileLink:hover {
-  color: var(--currency-official-text);
-  text-decoration-color: var(--currency-official);
+  color: var(--action-text);
+  text-decoration-color: var(--action-primary);
 }
 
 .handleTag {

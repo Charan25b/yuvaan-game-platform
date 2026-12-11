@@ -23,13 +23,13 @@ import type {
 
 export const PROFILE_COPY = {
   publicEyebrow: "Public Player Card",
-  myEyebrow: "Authenticated Owner Pass",
+  myEyebrow: "My Profile",
   publicVisibilityNote:
-    "Public visibility rules remain [OPEN DECISION]. Email, phone, Redeemable Game Points, Game Credits, and inventory stay strictly private.",
+    "Email, phone, Store Points, Game Credits, and inventory stay private ([OPEN DECISION]).",
   statsAchievementDisclaimer:
-    "Game statistics, personal bests, and achievements above are illustrative mock placeholders ([OPEN DECISION]).",
+    "Stats, bests, and badges are illustrative placeholders ([OPEN DECISION]).",
   inventoryDisclaimer:
-    "Inventory reflects illustrative mock seeds and frontend Store redemptions ([OPEN DECISION]). No real voucher or ticket QR codes are issued yet.",
+    "Mock inventory entries only — no real voucher or ticket QRs are issued.",
 } as const;
 
 interface AchievementTemplate {
@@ -45,37 +45,37 @@ interface AchievementTemplate {
 const ILLUSTRATIVE_ACHIEVEMENT_TEMPLATES: AchievementTemplate[] = [
   {
     id: "ach-first-run",
-    title: "Arena Challenger",
-    description: "Logged initial mini-game competition points (illustrative).",
+    title: "Badge 1",
+    description: "Earned first Official Competition Points.",
     category: "arena",
     minOfficialPoints: 1,
   },
   {
     id: "ach-gate-seeker",
-    title: "Campus Trailblazer",
-    description: "Unlocked your first campus QR level above Level 0.",
+    title: "Badge 2",
+    description: "Unlocked campus Level 1 QR.",
     category: "quest",
     minLevel: 1,
   },
   {
     id: "ach-team-ally",
-    title: "Team Contributor",
-    description: "Logged Official Competition Points toward a campus team.",
+    title: "Badge 3",
+    description: "Logged 100+ Official Points toward a team.",
     category: "team",
     minOfficialPoints: 100,
     requiresTeam: true,
   },
   {
     id: "ach-spire-tier",
-    title: "Mid-Quest Strider",
-    description: "Reached Level 3+ campus QR progression.",
+    title: "Badge 4",
+    description: "Reached campus Level 3 or higher.",
     category: "quest",
     minLevel: 3,
   },
   {
     id: "ach-apex-uncapped",
-    title: "Ascendant Uncapped",
-    description: "Unlocked Level 6 campus QR uncapped status.",
+    title: "Badge 5",
+    description: "Unlocked Level 6 uncapped Official scoring.",
     category: "quest",
     minLevel: 6,
   },

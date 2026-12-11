@@ -1,272 +1,739 @@
 .stack {
   display: flex;
   flex-direction: column;
+  gap: var(--space-6);
+}
+
+.skeletonHero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* =========================================================
+   BAND 1: Open Editorial Player Masthead + Score Panorama
+   ========================================================= */
+.heroSection {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
 }
 
-.innerStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.heroHead {
+.masthead {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.identityRow {
+.identityBlock {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
-  flex: 1 1 210px;
+  flex: 1 1 260px;
 }
 
 .avatar {
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--bg-surface);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
   flex-shrink: 0;
 }
 
-.identityText {
+@media (min-width: 768px) {
+  .avatar {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+.identityCopy {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
 }
 
-.playerTitle {
-  font-size: 1.3rem;
-}
-
-@media (min-width: 768px) {
-  .playerTitle {
-    font-size: 1.55rem;
-  }
-}
-
-.handleLine {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-
-.meta {
+.eyebrowLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: 0.2rem;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.teamInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .teamCrest {
   flex-shrink: 0;
 }
 
-.headerActions {
+.teamInlineName {
+  font-weight: 600;
+  color: var(--team-text, var(--text-primary));
+}
+
+.pendingLabel {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.characterInline {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.guestEyebrow {
+  font-weight: 600;
+  color: var(--action-text);
+}
+
+.dotSep {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.playerTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3.1vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.vitalsLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.handleMono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.rankMetric strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.guestSub {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 58ch;
+  line-height: var(--leading-snug);
+}
+
+.mastheadActions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
 }
 
-.bellBtn {
+.alertsTrigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 var(--space-3);
   gap: 0.35rem;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 0.75rem;
   border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  background-color: var(--surface-raised);
   color: var(--text-primary);
-  box-shadow: var(--shadow-comic-sm);
-  font-size: 0.82rem;
-  font-weight: 700;
+  box-shadow: var(--shadow-soft-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color var(--duration-fast) ease;
 }
 
-.rankStrip {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
+.alertsTrigger:hover {
+  background-color: var(--surface-sunken);
 }
 
-@media (min-width: 640px) {
-  .rankStrip {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 767px) {
+  .alertsTrigger {
+    min-height: 44px;
   }
 }
 
-.rankItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-  font-size: 0.86rem;
+.teamEmber {
+  --team-stripe: var(--identity-1);
+  --team-tint: var(--identity-1-tint);
+  --team-text: var(--identity-1-text);
 }
 
-.rankLabel {
-  color: var(--text-secondary);
+.teamAstral {
+  --team-stripe: var(--identity-2);
+  --team-tint: var(--identity-2-tint);
+  --team-text: var(--identity-2-text);
 }
 
-.rankValue {
-  font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--text-primary);
+.teamVerdant {
+  --team-stripe: var(--identity-3);
+  --team-tint: var(--identity-3-tint);
+  --team-text: var(--identity-3-text);
 }
 
-.creditsBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-}
-
-.creditsLabelGroup {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.creditsTitle {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.creditsSub {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.creditsCount {
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.twoCol {
+/* 3-Concept Score & Credits Panorama */
+.scorePanorama {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 @media (min-width: 1024px) {
-  .twoCol {
-    grid-template-columns: 1fr 1fr;
+  .scorePanorama {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 0.92fr);
+    gap: var(--space-4);
   }
 }
 
-.panelHead {
+.scorePlate {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  min-width: 0;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-snappy);
+}
+
+.scoreOfficial {
+  background-color: var(--score-official-tint);
+  border-top: 3px solid var(--score-official-fill);
+}
+
+.scoreOfficial:hover {
+  background-color: #F7EBBE;
+  border-color: rgba(117, 86, 0, 0.16);
+  border-top-color: var(--score-official-fill);
+}
+
+.scoreRedeemable {
+  background-color: var(--score-redeemable-tint);
+  border-top: 3px solid var(--score-redeemable-fill);
+}
+
+.scoreRedeemable:hover {
+  background-color: #D5ECF1;
+  border-color: rgba(19, 93, 107, 0.16);
+  border-top-color: var(--score-redeemable-fill);
+}
+
+.creditsPlate {
+  grid-column: 1 / -1;
+  background-color: var(--surface-sunken);
+  border-color: var(--border-surface);
+}
+
+@media (min-width: 1024px) {
+  .creditsPlate {
+    grid-column: auto;
+  }
+}
+
+.scorePlateHead {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.panelTitleRow {
+.scorePlateLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.scoreOfficial .scorePlateLabel {
+  color: var(--score-official-text);
+}
+
+.scoreRedeemable .scorePlateLabel {
+  color: var(--score-redeemable-text);
+}
+
+.creditsPlateLabel {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.creditsBadge {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.scoreIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.scoreArrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: transform var(--duration-fast) var(--ease-snappy);
+}
+
+.scorePlate:hover .scoreArrow {
+  transform: translateX(2px);
+  color: var(--text-primary);
+}
+
+.scoreNumber {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.creditsValueRow {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.creditsFigure {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.scoreCaption {
+  font-size: 0.76rem;
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   BAND 2: Quest Progression Bar
+   ========================================================= */
+.questBand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-soft-xs);
+}
+
+@media (min-width: 768px) {
+  .questBand {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+.questLeft {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.questBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.questTitleRow {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.inlineActionLink {
-  font-family: var(--font-display);
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--currency-redeemable);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.questTitle {
+  font-size: 1.08rem;
+  line-height: 1.2;
 }
 
-.inlineActionLink:hover {
-  color: var(--text-primary);
-}
-
-.gameList {
+.questMeterWrap {
   display: flex;
   flex-direction: column;
+  gap: 0.35rem;
+}
+
+.questNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
-.gameRow {
+.questDesc,
+.questMeta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.questFraction {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--score-official-text);
+}
+
+.questActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.guestQuestInner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  width: 100%;
 }
 
-.gameInfo {
+/* =========================================================
+   BAND 3: Editorial Game Deck + Right Dispatch
+   ========================================================= */
+.mainGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .mainGrid {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.arenaSection {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
+}
+
+.sectionRuleBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-divider);
+}
+
+.sectionHeadingGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sectionHeading {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.sectionSubnote {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--state-success);
+}
+
+.textNavLink,
+.textButtonLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--action-text);
+  transition: color var(--duration-fast) ease;
+}
+
+.textNavLink:hover,
+.textButtonLink:hover {
+  color: var(--action-pressed);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gameRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.gameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--border-divider);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.gameRow:last-child {
+  border-bottom: none;
+}
+
+.gameRow:hover {
+  background-color: var(--surface-raised);
+}
+
+@media (min-width: 768px) {
+  .gameRow {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3);
+    margin: 0 calc(-1 * var(--space-3));
+  }
+}
+
+.gameArtStage {
+  width: 80px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-page);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .gameArtStage {
+    width: 104px;
+    height: 60px;
+  }
+}
+
+.gameArtImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gameBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
   min-width: 0;
   flex: 1;
 }
 
 .gameTitle {
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--text-primary);
 }
 
-.gameMeta {
-  font-size: 0.8rem;
+.gameTagline {
+  font-size: 0.84rem;
   color: var(--text-secondary);
+  line-height: var(--leading-snug);
 }
 
-.divider {
-  height: 1px;
-  background-color: var(--border-subtle);
-}
-
-.quickNavRow {
+.gameMetrics {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
-.teamSummaryBox {
+.gameMetrics strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.playBtn {
+  min-width: 76px;
+  flex-shrink: 0;
+}
+
+/* Right Column Dispatch */
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.teamStrip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border-left: 4px solid var(--team-stripe, var(--border-control));
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-soft-xs);
+}
+
+.teamHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-  font-size: 0.86rem;
 }
 
-.teamSummaryLeft {
+.teamIdentity {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.teamCrestImg {
+  flex-shrink: 0;
+}
+
+.sideKicker {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.teamTitle {
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.teamFootnote {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.eventsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.eventRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-raised);
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.eventRow:hover {
+  background-color: var(--surface-sunken);
+  border-color: var(--border-control);
+}
+
+.eventHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
+}
+
+.eventKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.eventArrow {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--action-text);
+}
+
+.eventTitle {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eventMeta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+.activitySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.activityHeading {
+  font-size: 1.05rem;
+}
+
+.quickNavRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }

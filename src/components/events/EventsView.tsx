@@ -84,12 +84,11 @@ export function EventsView() {
           <div className={styles.emptyWrap}>
             <BadgePill tone="warning">Schedule Pending</BadgePill>
             <h2 className={styles.sectionTitle}>
-              No Yuvaan Events Published Yet
+              No Events Published Yet
             </h2>
             <p className={styles.cardDesc}>
-              The illustrative festival schedule is currently empty in this
-              preview state. Check My Tickets or visit the Game Store to inspect
-              other rewards.
+              No events are listed in this preview. Check My Tickets or visit the
+              Game Store.
             </p>
             <div className={styles.actionsRow}>
               <ButtonLink href="/tickets" variant="primary" size="sm">
@@ -108,7 +107,7 @@ export function EventsView() {
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Featured Event</h2>
                 <span className={styles.sectionHint}>
-                  Illustrative stage spotlight ([OPEN DECISION])
+                  Illustrative spotlight ([OPEN DECISION])
                 </span>
               </div>
 
@@ -126,13 +125,13 @@ export function EventsView() {
 
                   <div className={styles.featuredBody}>
                     <div className={styles.badgesRow}>
-                      <BadgePill tone="official">Featured</BadgePill>
+                      <BadgePill tone="info">Featured</BadgePill>
                       <BadgePill tone="default">{featuredEvent.category}</BadgePill>
                       <BadgePill tone={getEventStatusTone(featuredEvent.status)}>
                         {getEventDisplayStatus(featuredEvent.status)}
                       </BadgePill>
                       {findOwnedTicketForEvent(featuredEvent.id) ? (
-                        <BadgePill tone="redeemable">Ticket Owned</BadgePill>
+                        <BadgePill tone="success">Ticket Owned</BadgePill>
                       ) : null}
                     </div>
 
@@ -168,7 +167,7 @@ export function EventsView() {
                         return owned ? (
                           <ButtonLink
                             href={`/tickets/${encodeURIComponent(owned.inventoryId)}`}
-                            variant="redeemable"
+                            variant="secondary"
                             size="sm"
                           >
                             <TicketIcon style={{ width: 15, height: 15 }} />
@@ -258,7 +257,7 @@ export function EventsView() {
                               {getEventDisplayStatus(event.status)}
                             </BadgePill>
                             {ownedTicket ? (
-                              <BadgePill tone="redeemable">
+                              <BadgePill tone="success">
                                 Ticket Owned
                               </BadgePill>
                             ) : null}
@@ -297,7 +296,7 @@ export function EventsView() {
                             {ownedTicket ? (
                               <ButtonLink
                                 href={`/tickets/${encodeURIComponent(ownedTicket.inventoryId)}`}
-                                variant="redeemable"
+                                variant="secondary"
                                 size="sm"
                               >
                                 My Ticket

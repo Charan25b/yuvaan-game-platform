@@ -4,8 +4,10 @@ import styles from "./Button.module.css";
 
 export type ButtonVariant =
   | "primary"
-  | "coral"
   | "secondary"
+  | "quiet"
+  | "destructive"
+  | "coral"
   | "ghost"
   | "official"
   | "redeemable";
@@ -16,6 +18,8 @@ interface BaseButtonVisualProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  isLoading?: boolean;
+  trailingIcon?: ReactNode;
   className?: string;
   children: ReactNode;
 }
@@ -31,23 +35,38 @@ function buildButtonClasses({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  isLoading = false,
   className = "",
-}: Pick<BaseButtonVisualProps, "variant" | "size" | "fullWidth" | "className">) {
+}: Pick<BaseButtonVisualProps, "variant" | "size" | "fullWidth" | "isLoading" | "className">) {
   return [
     styles.button,
     styles[variant],
     styles[size],
     fullWidth ? styles.fullWidth : "",
+    isLoading ? styles.loading : "",
     className,
   ]
     .filter(Boolean)
     .join(" ");
 }
 
+function LoadingPips() {
+  return (
+    <span className={styles.loadingPips} aria-hidden="true">
+      <span className={styles.loadingPip} />
+      <span className={styles.loadingPip} />
+      <span className={styles.loadingPip} />
+    </span>
+  );
+}
+
 export function Button({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  isLoading = false,
+  disabled = false,
+  trailingIcon,
   className = "",
   type = "button",
   children,
@@ -56,10 +75,24 @@ export function Button({
   return (
     <button
       type={type}
-      className={buildButtonClasses({ variant, size, fullWidth, className })}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={buildButtonClasses({
+        variant,
+        size,
+        fullWidth,
+        isLoading,
+        className,
+      })}
       {...rest}
     >
-      {children}
+      {isLoading ? <LoadingPips /> : null}
+      <span className={styles.label}>{children}</span>
+      {trailingIcon && !isLoading ? (
+        <span className={styles.trailingIcon} aria-hidden="true">
+          {trailingIcon}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -69,6 +102,8 @@ export function ButtonLink({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  isLoading = false,
+  trailingIcon,
   className = "",
   ariaLabel,
   children,
@@ -77,10 +112,23 @@ export function ButtonLink({
   return (
     <Link
       aria-label={ariaLabel}
-      className={buildButtonClasses({ variant, size, fullWidth, className })}
+      aria-busy={isLoading || undefined}
+      className={buildButtonClasses({
+        variant,
+        size,
+        fullWidth,
+        isLoading,
+        className,
+      })}
       {...linkProps}
     >
-      {children}
+      {isLoading ? <LoadingPips /> : null}
+      <span className={styles.label}>{children}</span>
+      {trailingIcon && !isLoading ? (
+        <span className={styles.trailingIcon} aria-hidden="true">
+          {trailingIcon}
+        </span>
+      ) : null}
     </Link>
   );
 }

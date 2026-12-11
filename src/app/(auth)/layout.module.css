@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4) var(--space-4) 3.75rem;
+  padding: var(--space-4) var(--space-4) calc(var(--dock-height) + var(--space-4));
   gap: var(--space-4);
 }
 
@@ -19,6 +19,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-height: 44px;
 }
 
 .brandText {
@@ -26,6 +27,7 @@
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 @media (min-width: 768px) {

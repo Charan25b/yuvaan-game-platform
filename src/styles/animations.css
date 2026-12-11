@@ -1,18 +1,21 @@
-@keyframes skeletonShimmer {
-  0% {
-    background-position: 200% 0;
-  }
+@keyframes skeletonPulse {
+  0%,
   100% {
-    background-position: -200% 0;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
   }
 }
 
-@keyframes subtleBeacon {
+@keyframes loadingPipStep {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.35), var(--shadow-comic-sm);
+    opacity: 0.32;
+    transform: translateY(0);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(255, 77, 109, 0), var(--shadow-comic-sm);
+    opacity: 1;
+    transform: translateY(-2px);
   }
 }

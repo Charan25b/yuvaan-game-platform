@@ -14,7 +14,13 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getProfileCopy,
   getProfileLevelTiers,
@@ -76,9 +82,8 @@ export function PublicPlayerProfileView({
             <BadgePill tone="warning">Unlisted Identity</BadgePill>
             <h2 className={styles.sectionTitle}>No Public Profile Available</h2>
             <p className={styles.mutedBody}>
-              No player matching <strong>@{playerId}</strong> exists in the current
-              mock competition roster. Select any contender from Leaderboards or
-              Team Hub to inspect their public card.
+              No player matching <strong>@{playerId}</strong> found. Select a
+              contender from Leaderboards or Team Hub.
             </p>
             <div className={styles.actionsRow}>
               <ButtonLink href="/leaderboards" variant="primary" size="sm">
@@ -138,7 +143,7 @@ export function PublicPlayerProfileView({
               <div className={styles.identityCopy}>
                 <div className={styles.inlinePills}>
                   <BadgePill tone="official">
-                    LVL {profile.unlockedLevel} — {profile.levelTitle}
+                    {formatLevelTitleBadge(profile.unlockedLevel, profile.levelTitle)}
                   </BadgePill>
                   {profile.isCurrentUser ? (
                     <BadgePill tone="info">You</BadgePill>
@@ -200,7 +205,7 @@ export function PublicPlayerProfileView({
                   <div className={styles.subBoxCopy}>
                     <span className={styles.boxKicker}>Team Identity</span>
                     <span className={styles.boxHeading}>
-                      Team {profile.team.name}
+                      {formatTeamDisplayName(profile.team.name)}
                     </span>
                     <span className={styles.boxMeta}>
                       Team Rank{" "}
@@ -250,7 +255,7 @@ export function PublicPlayerProfileView({
               <div className={styles.statRow}>
                 <span>Unlocked Campus Level</span>
                 <strong>
-                  LVL {profile.unlockedLevel} ({profile.levelTitle})
+                  {formatLevelContextTag(profile.unlockedLevel, profile.levelTitle)}
                 </strong>
               </div>
             </div>
@@ -270,7 +275,7 @@ export function PublicPlayerProfileView({
                   <div className={styles.statRow}>
                     <span>Team Standing</span>
                     <strong>
-                      Team {profile.team.name} (
+                      {formatTeamDisplayName(profile.team.name)} (
                       {profile.team.rank !== null
                         ? `#${profile.team.rank}`
                         : "Unranked"}
@@ -372,13 +377,13 @@ export function PublicPlayerProfileView({
       <ComicPanelCard>
         <div className={styles.panelInner}>
           <div className={styles.panelHeader}>
-            <h2 className={styles.sectionTitle}>Unlocked Achievements</h2>
+            <h2 className={styles.sectionTitle}>Unlocked Badges</h2>
             <BadgePill tone="success">{profile.achievements.length} Earned</BadgePill>
           </div>
 
           {profile.achievements.length === 0 ? (
             <div className={styles.emptyNotice}>
-              No achievements unlocked yet for this player.
+              No badges unlocked yet.
             </div>
           ) : (
             <div className={styles.achievementsGrid}>

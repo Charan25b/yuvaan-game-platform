@@ -49,6 +49,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-thin-width) solid var(--border-divider);
 }
 
 .headerCopy {
@@ -59,12 +61,12 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--currency-redeemable);
+  color: var(--action-text);
 }
 
 .badgesRow {
@@ -86,21 +88,23 @@
 }
 
 .closeBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-raised);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: var(--text-primary);
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .closeBtn:hover {
-  border-color: var(--border-strong);
-  background-color: var(--bg-surface-hover);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
+  color: var(--action-text);
 }
 
 .artFrame {

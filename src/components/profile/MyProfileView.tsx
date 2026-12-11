@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RewardVoucherDrawer } from "@/components/store/RewardVoucherDrawer";
 import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
+import { CreditPips } from "@/components/economy/CreditPips";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { LevelCapMeter } from "@/components/economy/LevelCapMeter";
 import { LevelProgressionRail } from "@/components/economy/LevelProgressionRail";
@@ -14,6 +15,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import {
   ArenaIcon,
+  ArrowRightIcon,
   FactionIcon,
   LevelIcon,
   StoreIcon,
@@ -21,7 +23,13 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getOwnerProfile,
   getProfileCopy,
@@ -81,8 +89,7 @@ export function MyProfileView() {
             <BadgePill tone="warning">Signed Out</BadgePill>
             <h2 className={styles.sectionTitle}>Sign In to View Your Profile</h2>
             <p className={styles.mutedBody}>
-              Your Redeemable Game Points, Available Game Credits, private
-              account contact, inventory overview, and full achievement tracker
+              Store Points, Game Credits, account contact, inventory, and badges
               are visible only while signed in.
             </p>
             <div className={styles.actionsRow}>
@@ -114,8 +121,7 @@ export function MyProfileView() {
           <div>
             <h1 className={styles.title}>My Profile</h1>
             <p className={styles.mutedBody}>
-              Authenticated player identity, balances, progression, statistics,
-              inventory, and private account details.
+              Balances, level progress, game stats, inventory, and badges.
             </p>
           </div>
 
@@ -151,7 +157,7 @@ export function MyProfileView() {
               <div className={styles.identityCopy}>
                 <div className={styles.inlinePills}>
                   <BadgePill tone="official">
-                    LVL {pub.unlockedLevel} — {pub.levelTitle}
+                    {formatLevelTitleBadge(pub.unlockedLevel, pub.levelTitle)}
                   </BadgePill>
                   <BadgePill tone="default">Owner Session</BadgePill>
                 </div>
@@ -202,7 +208,9 @@ export function MyProfileView() {
                   />
                   <div className={styles.subBoxCopy}>
                     <span className={styles.boxKicker}>Team Membership</span>
-                    <span className={styles.boxHeading}>Team {pub.team.name}</span>
+                    <span className={styles.boxHeading}>
+                      {formatTeamDisplayName(pub.team.name)}
+                    </span>
                     <span className={styles.boxMeta}>
                       Team Rank{" "}
                       {pub.team.rank !== null ? `#${pub.team.rank}` : "Unranked"}{" "}
@@ -240,10 +248,11 @@ export function MyProfileView() {
           <div className={styles.creditsLeft}>
             <span className={styles.boxKicker}>Arena Play Attempts</span>
             <div className={styles.creditsValueRow}>
-              <span className={styles.creditsCount}>
+              <span className={`${styles.creditsCount} tabular-nums`}>
                 {myProfile.availableCredits}{" "}
                 {myProfile.availableCredits === 1 ? "Credit" : "Credits"}
               </span>
+              <CreditPips count={myProfile.availableCredits} />
               <BadgePill
                 tone={myProfile.availableCredits > 0 ? "info" : "warning"}
               >
@@ -257,7 +266,12 @@ export function MyProfileView() {
               Competition Points and Redeemable Game Points.
             </p>
           </div>
-          <ButtonLink href="/store" variant="redeemable" size="sm">
+          <ButtonLink
+            href="/store"
+            variant="redeemable"
+            size="sm"
+            trailingIcon={<ArrowRightIcon size={16} />}
+          >
             <StoreIcon style={{ width: 15, height: 15 }} />
             <span>Visit Game Store</span>
           </ButtonLink>
@@ -284,7 +298,7 @@ export function MyProfileView() {
               <div className={styles.statRow}>
                 <span>Unlocked Campus Level</span>
                 <strong>
-                  LVL {pub.unlockedLevel} ({pub.levelTitle})
+                  {formatLevelContextTag(pub.unlockedLevel, pub.levelTitle)}
                 </strong>
               </div>
             </div>
@@ -309,7 +323,7 @@ export function MyProfileView() {
                   <div className={styles.statRow}>
                     <span>Team Standing</span>
                     <strong>
-                      Team {pub.team.name} (
+                      {formatTeamDisplayName(pub.team.name)} (
                       {pub.team.rank !== null ? `#${pub.team.rank}` : "Unranked"})
                     </strong>
                   </div>
@@ -421,7 +435,7 @@ export function MyProfileView() {
       <ComicPanelCard>
         <div className={styles.panelInner}>
           <div className={styles.panelHeader}>
-            <h2 className={styles.sectionTitle}>Achievements</h2>
+            <h2 className={styles.sectionTitle}>Badges</h2>
             <BadgePill tone={earnedCount > 0 ? "success" : "default"}>
               {earnedCount} / {pub.achievements.length} Earned
             </BadgePill>
@@ -429,7 +443,7 @@ export function MyProfileView() {
 
           {earnedCount === 0 ? (
             <div className={styles.emptyNotice}>
-              No achievements unlocked yet. Upcoming milestones are listed below.
+              No badges earned yet. Milestones appear below.
             </div>
           ) : null}
 
@@ -464,7 +478,7 @@ export function MyProfileView() {
           <div className={styles.panelInner}>
             <div className={styles.panelHeader}>
               <h2 className={styles.sectionTitle}>Inventory Overview</h2>
-              <BadgePill tone="redeemable">Owner Only</BadgePill>
+              <BadgePill tone="info">Owner Only</BadgePill>
             </div>
 
             {myProfile.inventoryItems.length === 0 ? (

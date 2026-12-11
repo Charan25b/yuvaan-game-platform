@@ -3,9 +3,9 @@
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
-  ArenaIcon,
-  OfficialShieldIcon,
-  RedeemableGemIcon,
+  OfficialPointsMark,
+  RedeemableCoinMark,
+  ShowcaseStarMark,
 } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import type { GameRunMode, MockRunOutcomeSummary } from "@/types/platform";
@@ -54,7 +54,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.officialCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <OfficialShieldIcon className={styles.cardIcon} />
+              <OfficialPointsMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Official Competition Points</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.officialStatusLabel}</span>
@@ -65,7 +65,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.redeemableCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <RedeemableGemIcon className={styles.cardIcon} />
+              <RedeemableCoinMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Redeemable Game Points</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.redeemableStatusLabel}</span>
@@ -76,7 +76,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.decorativeCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <ArenaIcon className={styles.cardIcon} />
+              <ShowcaseStarMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Decorative / Showcase Score</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.decorativeStatusLabel}</span>
@@ -90,16 +90,16 @@ export function PostGameResults({
           <strong>Need Level {outcome.nextQrLevel} QR?</strong>
           <span>
             {" "}
-            Return to the Arena to open the Campus QR Scanner and unlock Official Competition
-            Points.
+            Return to the Arena to scan the Level {outcome.nextQrLevel} QR code and unlock
+            Official Competition Points.
           </span>
         </div>
       ) : null}
 
       {urlForcedDecorative && isAuthenticated && availableCredits > 0 ? (
         <p className={styles.decorativeLockNote}>
-          Opened via Decorative URL (<code>?mode=decorative</code>). Replays stay in Decorative
-          Mode—return to the Arena to start a credited attempt.
+          Free Play URL (<code>?mode=decorative</code>): replays stay uncredited. Return to the
+          Arena for a credited run.
         </p>
       ) : null}
 
@@ -123,7 +123,7 @@ export function PostGameResults({
             <Button
               variant="primary"
               size="md"
-              disabled={isLaunchingReplay}
+              isLoading={isLaunchingReplay}
               onClick={() => onPlayAgain("credited")}
             >
               {isLaunchingReplay ? "Starting..." : "Play Again (Uses 1 Credit)"}
@@ -141,7 +141,7 @@ export function PostGameResults({
           <Button
             variant="primary"
             size="md"
-            disabled={isLaunchingReplay}
+            isLoading={isLaunchingReplay}
             onClick={() => onPlayAgain("decorative")}
           >
             {isLaunchingReplay ? "Starting..." : "Play Again (Decorative Mode)"}

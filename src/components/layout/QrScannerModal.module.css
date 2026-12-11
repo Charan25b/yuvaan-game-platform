@@ -15,9 +15,9 @@
   max-height: 90dvh;
   overflow-y: auto;
   background-color: var(--bg-surface);
-  border: var(--border-ink-width) solid var(--border-ink);
+  border: 1px solid var(--border-surface);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-comic-lg);
+  box-shadow: var(--shadow-soft-lg);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -36,6 +36,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-thin-width) solid var(--border-divider);
 }
 
 .titleWrap {
@@ -45,21 +47,29 @@
 }
 
 .closeBtn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-page);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.closeBtn:hover {
+  background-color: var(--selected-bg);
+  color: var(--action-text);
 }
 
 .viewfinder {
   position: relative;
   min-height: 170px;
   border-radius: var(--radius-lg);
-  border: 2px dashed var(--accent-coral);
+  border: 1.5px dashed var(--action-primary);
   background-color: var(--bg-canvas);
   display: flex;
   flex-direction: column;
@@ -142,7 +152,7 @@
   border-radius: var(--radius-sm);
   border: var(--border-ink-width) solid var(--border-ink);
   background-color: var(--currency-official);
-  color: var(--text-inverse);
+  color: var(--currency-official-on-fill);
 }
 
 .celebrationTitle {
@@ -228,7 +238,7 @@
   aspect-ratio: 4 / 3;
   max-height: 260px;
   object-fit: cover;
-  background-color: #070913;
+  background-color: var(--surface-stage-dark);
 }
 
 .reticleOverlay {
@@ -246,8 +256,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: rgba(13, 16, 33, 0.78);
-  color: var(--text-primary);
+  background-color: var(--surface-stage-overlay);
+  color: var(--text-on-ink);
   font-size: 0.86rem;
   text-align: center;
 }
@@ -274,13 +284,13 @@
 .cameraModePill {
   display: inline-flex;
   align-self: flex-start;
-  padding: 0.12rem 0.45rem;
-  border-radius: var(--radius-pill);
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border-strong);
-  background-color: var(--bg-canvas);
+  background-color: var(--surface-raised);
   color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -368,25 +378,31 @@
 .manualInput {
   flex: 1 1 180px;
   min-width: 0;
-  min-height: 36px;
-  padding: 0.4rem 0.65rem;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-raised);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.88rem;
 }
 
 .manualInput:focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
+  border-color: var(--action-primary);
+}
+
+.manualInput[aria-invalid="true"] {
+  border-color: var(--state-error);
+  background-color: var(--state-error-tint);
 }
 
 .manualError {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--status-warning);
+  color: var(--state-error);
 }
 
 .manualFutureNote {

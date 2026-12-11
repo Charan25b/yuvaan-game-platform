@@ -4,61 +4,57 @@ import type { AvatarOption, FantasyCharacterOption } from "@/types/platform";
 export const MOCK_AVATAR_OPTIONS: AvatarOption[] = [
   {
     id: "vanguard",
-    label: "Vanguard",
+    label: "Avatar 1",
     src: "/assets/avatar-adventurer.svg",
   },
   {
     id: "ranger",
-    label: "Ranger",
+    label: "Avatar 2",
     src: "/assets/avatar-ranger.svg",
   },
   {
     id: "scholar",
-    label: "Scholar",
+    label: "Avatar 3",
     src: "/assets/avatar-scholar.svg",
   },
   {
     id: "sentinel",
-    label: "Sentinel",
+    label: "Avatar 4",
     src: "/assets/avatar-sentinel.svg",
   },
 ];
 
 /**
- * Original Yuvaan fantasy character placeholders (no faction affiliation attached).
+ * Placeholder Yuvaan character options (no faction affiliation attached).
  * Final character roster and artwork remain replaceable.
  */
 export const MOCK_CHARACTER_OPTIONS: FantasyCharacterOption[] = [
   {
     id: "kaelen",
-    name: "Kaelen, Gate Runner",
-    archetype: "Agile Explorer",
-    shortDescription:
-      "Fast-moving campus trailblazer built for rapid arcade streaks and tight timings.",
+    name: "Character A",
+    archetype: "Runner Style",
+    shortDescription: "Cosmetic runner identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-runner.svg",
   },
   {
     id: "lyra",
-    name: "Lyra, Rune Weaver",
-    archetype: "Arcane Tactician",
-    shortDescription:
-      "Sharp-eyed strategist drawn to hidden campus QR clues and calculated runs.",
+    name: "Character B",
+    archetype: "Seeker Style",
+    shortDescription: "Cosmetic seeker identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-weaver.svg",
   },
   {
     id: "vorn",
-    name: "Vorn, Citadel Guard",
-    archetype: "Steadfast Defender",
-    shortDescription:
-      "Resilient contender who stays composed under high-pressure arena rounds.",
+    name: "Character C",
+    archetype: "Defender Style",
+    shortDescription: "Cosmetic defender identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-guard.svg",
   },
   {
     id: "nyx",
-    name: "Nyx, Rift Scout",
-    archetype: "Night Seeker",
-    shortDescription:
-      "Curious wanderer tracking late-night campus quests and new store drops.",
+    name: "Character D",
+    archetype: "Scout Style",
+    shortDescription: "Cosmetic scout identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-scout.svg",
   },
 ];
@@ -74,4 +70,4 @@ export const MOCK_TAKEN_HANDLES = [
 ] as const;
 
 export const ONBOARDING_FACTION_NOTE =
-  "Team assignment is paused pending final Yuvaan team rules. You will join as Team Pending without losing Level 0 progress.";
+  "Team assignment rules remain [OPEN DECISION]. New passes join as Team Pending.";

@@ -8,15 +8,27 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { FactionIcon, OfficialShieldIcon, RanksIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber, formatSharePercent } from "@/lib/format";
+import {
+  formatNumber,
+  formatSharePercent,
+  formatTeamDisplayName,
+} from "@/lib/format";
 import {
   getLeaderboardsCopy,
   getLeaderboardsData,
 } from "@/services/leaderboardService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
+import type { FactionId } from "@/types/platform";
 import styles from "./LeaderboardsView.module.css";
 
 type LeaderboardTab = "individual" | "teams" | "my-team";
+
+function getTeamStripeClass(factionId: FactionId | null | undefined): string {
+  if (factionId === "ember-forge") return styles.teamStripeEmber;
+  if (factionId === "astral-weave") return styles.teamStripeAstral;
+  if (factionId === "verdant-pact") return styles.teamStripeVerdant;
+  return "";
+}
 
 export function LeaderboardsView() {
   const { snapshot, isLoading, isLeaderboardEmpty } = useMockSession();
@@ -42,6 +54,9 @@ export function LeaderboardsView() {
     ? individualEntries
     : individualEntries.slice(0, pageCopy.topSliceSize);
   const canToggleSlice = individualEntries.length > pageCopy.topSliceSize;
+
+  const topThreeEntries = visibleIndividualEntries.slice(0, 3);
+  const ledgerEntries = visibleIndividualEntries.slice(3);
 
   return (
     <div className={styles.stack}>
@@ -101,13 +116,15 @@ export function LeaderboardsView() {
                   <Image
                     src={snapshot.player.avatarSrc}
                     alt={snapshot.player.displayName}
-                    width={40}
-                    height={40}
+                    width={42}
+                    height={42}
                     className={styles.avatar}
                   />
                   <div className={styles.nameGroup}>
                     <div className={styles.nameLine}>
-                      <strong>Your Standing: {snapshot.player.displayName}</strong>
+                      <strong className={styles.pinnedName}>
+                        Your Standing: {snapshot.player.displayName}
+                      </strong>
                       <BadgePill tone="info">You</BadgePill>
                     </div>
                     <span className={styles.metaLine}>
@@ -121,7 +138,7 @@ export function LeaderboardsView() {
 
                 <div className={styles.pointsBlock}>
                   <span className={styles.pointsLabel}>Official Points</span>
-                  <strong className={styles.pointsValue}>
+                  <strong className={styles.pointsValueLarge}>
                     {formatNumber(snapshot.balances.officialPoints)}
                   </strong>
                 </div>
@@ -156,11 +173,10 @@ export function LeaderboardsView() {
 
           {individualEntries.length === 0 ? (
             <ComicPanelCard className={styles.emptyCard}>
-              <RanksIcon style={{ width: 28, height: 28, color: "var(--currency-official)" }} />
+              <RanksIcon style={{ width: 28, height: 28, color: "var(--currency-official-border)" }} />
               <h2 className={styles.emptyTitle}>No Official Standings Yet</h2>
               <p className={styles.emptyBody}>
-                Individual leaderboard entries will appear once students complete credited runs
-                after unlocking Level 1 campus QR codes.
+                No Official standings yet. Scan Level 1 QR and complete credited runs to rank.
               </p>
               <ButtonLink href="/arena" size="sm" variant="primary">
                 Visit Game Arena
@@ -168,85 +184,155 @@ export function LeaderboardsView() {
             </ComicPanelCard>
           ) : (
             <>
-              <ol className={styles.rankList}>
-                {visibleIndividualEntries.map((entry) => {
-                  const isTopThree = entry.rank <= 3;
-                  const topClass =
-                    entry.rank === 1
-                      ? styles.rankGold
-                      : entry.rank === 2
-                        ? styles.rankSilver
-                        : entry.rank === 3
-                          ? styles.rankBronze
-                          : "";
+              {/* Leading Top 3 Contenders Band */}
+              {topThreeEntries.length > 0 ? (
+                <ol className={styles.topThreeGrid} aria-label="Top ranked contenders">
+                  {topThreeEntries.map((entry) => {
+                    const topTierClass =
+                      entry.rank === 1
+                        ? styles.topCardGold
+                        : entry.rank === 2
+                          ? styles.topCardSilver
+                          : styles.topCardBronze;
+                    const rankClass =
+                      entry.rank === 1
+                        ? styles.rankGold
+                        : entry.rank === 2
+                          ? styles.rankSilver
+                          : styles.rankBronze;
 
-                  return (
-                    <li
-                      key={entry.id}
-                      className={`${styles.playerRow} ${isTopThree ? styles.playerRowTop : ""} ${
-                        entry.isCurrentUser ? styles.playerRowYou : ""
-                      }`.trim()}
-                    >
-                      <div className={styles.rowLeft}>
-                        <span className={`${styles.rankBadge} ${topClass}`.trim()}>
-                          #{entry.rank}
-                        </span>
-
-                        <Image
-                          src={entry.avatarSrc}
-                          alt={entry.displayName}
-                          width={38}
-                          height={38}
-                          className={styles.avatar}
-                        />
-
-                        <div className={styles.nameGroup}>
-                          <div className={styles.nameLine}>
-                            <Link
-                              href={`/players/${entry.handle}`}
-                              className={styles.profileLink}
-                            >
-                              {entry.displayName}
-                            </Link>
-                            <span className={styles.handleTag}>@{entry.handle}</span>
-                            {entry.isCurrentUser ? (
-                              <BadgePill tone="info">You</BadgePill>
-                            ) : null}
-                            {isTopThree ? (
-                              <BadgePill tone={entry.rank === 1 ? "official" : "default"}>
-                                Top {entry.rank}
-                              </BadgePill>
-                            ) : null}
-                          </div>
-
-                          <div className={styles.identityMeta}>
-                            {entry.teamCrestSrc ? (
-                              <Image
-                                src={entry.teamCrestSrc}
-                                alt=""
-                                width={14}
-                                height={14}
-                                className={styles.miniCrest}
-                              />
-                            ) : null}
-                            <span>{entry.teamName}</span>
-                            {entry.characterName ? (
-                              <span>· {entry.characterName}</span>
-                            ) : null}
+                    return (
+                      <li
+                        key={entry.id}
+                        className={`${styles.topCard} ${topTierClass} ${
+                          entry.isCurrentUser ? styles.topCardYou : ""
+                        }`.trim()}
+                      >
+                        <div className={styles.topCardHead}>
+                          <span className={`${styles.rankBadge} ${rankClass}`.trim()}>
+                            #{entry.rank}
+                          </span>
+                          <div className={styles.topScoreInline}>
+                            <span className={styles.pointsLabel}>Official</span>
+                            <strong className={styles.topScoreValue}>
+                              {formatNumber(entry.officialPoints)}
+                            </strong>
                           </div>
                         </div>
-                      </div>
 
-                      <div className={styles.pointsBlock}>
-                        <span className={styles.pointsLabel}>Official</span>
-                        <strong className={styles.pointsValue}>
-                          {formatNumber(entry.officialPoints)}
-                        </strong>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+                        <div className={styles.topPlayerBody}>
+                          <Image
+                            src={entry.avatarSrc}
+                            alt={entry.displayName}
+                            width={42}
+                            height={42}
+                            className={styles.avatar}
+                          />
+                          <div className={styles.nameGroup}>
+                            <div className={styles.nameLine}>
+                              <Link
+                                href={`/players/${entry.handle}`}
+                                className={styles.profileLink}
+                              >
+                                {entry.displayName}
+                              </Link>
+                              {entry.isCurrentUser ? (
+                                <BadgePill tone="info">You</BadgePill>
+                              ) : null}
+                            </div>
+                            <span className={styles.handleTag}>@{entry.handle}</span>
+                          </div>
+                        </div>
+
+                        <div className={styles.topTeamLine}>
+                          {entry.teamCrestSrc ? (
+                            <Image
+                              src={entry.teamCrestSrc}
+                              alt=""
+                              width={14}
+                              height={14}
+                              className={styles.miniCrest}
+                            />
+                          ) : null}
+                          <span>{entry.teamName}</span>
+                          {entry.characterName ? <span>· {entry.characterName}</span> : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : null}
+
+              {/* Ranks #4+ Hairline Paper Ledger */}
+              {ledgerEntries.length > 0 ? (
+                <div className={styles.ledgerFrame}>
+                  <div className={styles.ledgerHead} aria-hidden="true">
+                    <span>Rank</span>
+                    <span>Player</span>
+                    <span className={styles.ledgerHeadPts}>Official</span>
+                  </div>
+
+                  <ol className={styles.ledgerList} start={4}>
+                    {ledgerEntries.map((entry) => (
+                      <li
+                        key={entry.id}
+                        className={`${styles.ledgerRow} ${
+                          entry.isCurrentUser ? styles.ledgerRowYou : ""
+                        }`.trim()}
+                      >
+                        <span className={styles.ledgerRank}>#{entry.rank}</span>
+
+                        <div className={styles.ledgerIdentity}>
+                          <Image
+                            src={entry.avatarSrc}
+                            alt={entry.displayName}
+                            width={34}
+                            height={34}
+                            className={styles.avatar}
+                          />
+                          <div className={styles.nameGroup}>
+                            <div className={styles.nameLine}>
+                              <Link
+                                href={`/players/${entry.handle}`}
+                                className={styles.profileLink}
+                              >
+                                {entry.displayName}
+                              </Link>
+                              <span className={styles.handleTag}>@{entry.handle}</span>
+                              {entry.isCurrentUser ? (
+                                <BadgePill tone="info">You</BadgePill>
+                              ) : null}
+                            </div>
+
+                            <div className={styles.identityMeta}>
+                              {entry.teamCrestSrc ? (
+                                <Image
+                                  src={entry.teamCrestSrc}
+                                  alt=""
+                                  width={13}
+                                  height={13}
+                                  className={styles.miniCrest}
+                                />
+                              ) : null}
+                              <span>{entry.teamName}</span>
+                              {entry.characterName ? (
+                                <span>· {entry.characterName}</span>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className={styles.ledgerPtsCell}>
+                          <strong className={styles.pointsValue}>
+                            {formatNumber(entry.officialPoints)}
+                          </strong>
+                          <span className={styles.ptsUnit}>pts</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
 
               {canToggleSlice ? (
                 <div className={styles.sliceFooter}>
@@ -274,7 +360,7 @@ export function LeaderboardsView() {
         <section className={styles.tabPanel} aria-label="Team Leaderboard">
           {teamEntries.length === 0 ? (
             <ComicPanelCard className={styles.emptyCard}>
-              <FactionIcon style={{ width: 28, height: 28, color: "var(--currency-official)" }} />
+              <FactionIcon style={{ width: 28, height: 28, color: "var(--currency-official-border)" }} />
               <h2 className={styles.emptyTitle}>No Team Standings Yet</h2>
               <p className={styles.emptyBody}>
                 Team rankings will appear once official member contributions are recorded.
@@ -287,96 +373,102 @@ export function LeaderboardsView() {
             <>
               <div className={styles.teamStack}>
                 {teamEntries.map((team) => (
-                  <ComicPanelCard
+                  <article
                     key={team.id}
-                    variant={team.isCurrentUserTeam ? "accent" : "default"}
+                    className={`${styles.teamDossier} ${getTeamStripeClass(team.id)} ${
+                      team.rank === 1 ? styles.teamDossierLead : ""
+                    } ${team.isCurrentUserTeam ? styles.teamDossierYou : ""}`.trim()}
                   >
-                    <div className={styles.teamCardInner}>
-                      <div className={styles.teamHead}>
-                        <div className={styles.teamIdentity}>
-                          <span
-                            className={`${styles.rankBadge} ${
-                              team.rank === 1 ? styles.rankGold : ""
-                            }`.trim()}
-                          >
-                            #{team.rank}
-                          </span>
-                          <Image
-                            src={team.crestSrc}
-                            alt={`Team ${team.name} crest`}
-                            width={44}
-                            height={44}
-                            className={styles.teamCrest}
-                          />
-                          <div>
-                            <div className={styles.nameLine}>
-                              <h2 className={styles.teamName}>Team {team.name}</h2>
-                              {team.isCurrentUserTeam ? (
-                                <BadgePill tone="info">Your Team</BadgePill>
-                              ) : null}
-                            </div>
-                            <p className={styles.teamMotto}>{team.motto}</p>
+                    <div className={styles.teamBannerHead}>
+                      <div className={styles.teamIdentity}>
+                        <span
+                          className={`${styles.rankBadge} ${
+                            team.rank === 1
+                              ? styles.rankGold
+                              : team.rank === 2
+                                ? styles.rankSilver
+                                : styles.rankBronze
+                          }`.trim()}
+                        >
+                          #{team.rank}
+                        </span>
+                        <Image
+                          src={team.crestSrc}
+                          alt={`${formatTeamDisplayName(team.name)} crest`}
+                          width={46}
+                          height={46}
+                          className={styles.teamCrest}
+                        />
+                        <div>
+                          <div className={styles.nameLine}>
+                            <h2 className={styles.teamName}>
+                              {formatTeamDisplayName(team.name)}
+                            </h2>
+                            {team.isCurrentUserTeam ? (
+                              <BadgePill tone="info">Your Team</BadgePill>
+                            ) : null}
                           </div>
-                        </div>
-
-                        <div className={styles.pointsBlock}>
-                          <span className={styles.pointsLabel}>Combined Official Points</span>
-                          <strong className={styles.pointsValueLarge}>
-                            {formatNumber(team.totalOfficialPoints)}
-                          </strong>
+                          <p className={styles.teamMotto}>{team.motto}</p>
                         </div>
                       </div>
 
-                      <div className={styles.contributorsBox}>
-                        <div className={styles.contributorsHeader}>
-                          <span className={styles.contributorsHeading}>
-                            Top 3 Contributing Members
-                          </span>
-                          <span className={styles.contributorsMeta}>
-                            {team.memberCount} total members
-                          </span>
-                        </div>
-
-                        <ol className={styles.topContributorsList}>
-                          {team.topContributors.map((member) => (
-                            <li key={member.id} className={styles.contributorChip}>
-                              <div className={styles.contributorLeft}>
-                                <span className={styles.teamRankNum}>#{member.teamRank}</span>
-                                <Link
-                                  href={`/players/${member.handle}`}
-                                  className={styles.profileLink}
-                                >
-                                  {member.displayName}
-                                </Link>
-                                <span className={styles.handleTag}>@{member.handle}</span>
-                                {member.isCurrentUser ? (
-                                  <BadgePill tone="info">You</BadgePill>
-                                ) : null}
-                              </div>
-                              <strong className={styles.contributorPts}>
-                                {formatNumber(member.officialPoints)} pts
-                              </strong>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-
-                      <div className={styles.teamActions}>
-                        {team.isCurrentUserTeam ? (
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => setActiveTab("my-team")}
-                          >
-                            Inspect My Team Contribution
-                          </Button>
-                        ) : null}
-                        <Link href="/factions" className={styles.inlineLink}>
-                          Visit Team Hub →
-                        </Link>
+                      <div className={styles.teamTotalBlock}>
+                        <span className={styles.pointsLabel}>Combined Official Points</span>
+                        <strong className={styles.teamTotalValue}>
+                          {formatNumber(team.totalOfficialPoints)}
+                        </strong>
                       </div>
                     </div>
-                  </ComicPanelCard>
+
+                    <div className={styles.contributorsTable}>
+                      <div className={styles.contributorsHeader}>
+                        <span className={styles.contributorsHeading}>
+                          Top 3 Contributing Members
+                        </span>
+                        <span className={styles.contributorsMeta}>
+                          {team.memberCount} total members
+                        </span>
+                      </div>
+
+                      <ol className={styles.topContributorsList}>
+                        {team.topContributors.map((member) => (
+                          <li key={member.id} className={styles.contributorRow}>
+                            <div className={styles.contributorLeft}>
+                              <span className={styles.teamRankNum}>#{member.teamRank}</span>
+                              <Link
+                                href={`/players/${member.handle}`}
+                                className={styles.profileLink}
+                              >
+                                {member.displayName}
+                              </Link>
+                              <span className={styles.handleTag}>@{member.handle}</span>
+                              {member.isCurrentUser ? (
+                                <BadgePill tone="info">You</BadgePill>
+                              ) : null}
+                            </div>
+                            <strong className={styles.contributorPts}>
+                              {formatNumber(member.officialPoints)} pts
+                            </strong>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    <div className={styles.teamActions}>
+                      {team.isCurrentUserTeam ? (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => setActiveTab("my-team")}
+                        >
+                          Inspect My Team Contribution
+                        </Button>
+                      ) : null}
+                      <Link href="/factions" className={styles.inlineLink}>
+                        Visit Team Hub →
+                      </Link>
+                    </div>
+                  </article>
                 ))}
               </div>
               <p className={styles.noteStrip}>{pageCopy.teamConsistencyNote}</p>
@@ -401,7 +493,7 @@ export function LeaderboardsView() {
             </ComicPanelCard>
           ) : isLeaderboardEmpty ? (
             <ComicPanelCard className={styles.emptyCard}>
-              <FactionIcon style={{ width: 28, height: 28, color: "var(--currency-official)" }} />
+              <FactionIcon style={{ width: 28, height: 28, color: "var(--currency-official-border)" }} />
               <h2 className={styles.emptyTitle}>No Team Contributions Recorded Yet</h2>
               <p className={styles.emptyBody}>
                 Team member breakdowns will populate once leaderboard rankings open.
@@ -424,60 +516,63 @@ export function LeaderboardsView() {
             </ComicPanelCard>
           ) : (
             <div className={styles.myTeamStack}>
-              <ComicPanelCard variant="accent">
-                <div className={styles.myTeamSummary}>
-                  <div className={styles.teamIdentity}>
-                    <Image
-                      src={myTeamBreakdown.team.crestSrc}
-                      alt={`Team ${myTeamBreakdown.team.name} crest`}
-                      width={48}
-                      height={48}
-                      className={styles.teamCrest}
-                    />
-                    <div>
-                      <BadgePill tone="official">
-                        Team Rank #{myTeamBreakdown.team.rank}
-                      </BadgePill>
-                      <h2 className={styles.myTeamTitle}>
-                        Team {myTeamBreakdown.team.name} Breakdown
-                      </h2>
-                    </div>
-                  </div>
-
-                  <div className={styles.myStatsGrid}>
-                    <div className={styles.statBox}>
-                      <span className={styles.statLabel}>Team Combined Official</span>
-                      <strong className={styles.statValue}>
-                        {formatNumber(myTeamBreakdown.team.totalOfficialPoints)} pts
-                      </strong>
-                    </div>
-
-                    <div className={styles.statBox}>
-                      <span className={styles.statLabel}>Your Team Rank</span>
-                      <strong className={styles.statValue}>
-                        {myTeamBreakdown.currentUserContribution
-                          ? `#${myTeamBreakdown.currentUserContribution.teamRank} of ${myTeamBreakdown.team.memberCount}`
-                          : "Unranked"}
-                      </strong>
-                    </div>
-
-                    <div className={styles.statBox}>
-                      <span className={styles.statLabel}>Your Contribution (Illustrative)</span>
-                      <strong className={styles.statValue}>
-                        {formatNumber(
-                          myTeamBreakdown.currentUserContribution?.officialPoints ??
-                            snapshot.balances.officialPoints
-                        )}{" "}
-                        pts (
-                        {formatSharePercent(
-                          myTeamBreakdown.currentUserContribution?.contributionPercent ?? 0
-                        )}
-                        )
-                      </strong>
-                    </div>
+              <section
+                className={`${styles.myTeamSummaryPanel} ${getTeamStripeClass(
+                  myTeamBreakdown.team.id
+                )}`.trim()}
+                aria-label="My team summary"
+              >
+                <div className={styles.teamIdentity}>
+                  <Image
+                    src={myTeamBreakdown.team.crestSrc}
+                    alt={`${formatTeamDisplayName(myTeamBreakdown.team.name)} crest`}
+                    width={48}
+                    height={48}
+                    className={styles.teamCrest}
+                  />
+                  <div>
+                    <BadgePill tone="official">
+                      Team Rank #{myTeamBreakdown.team.rank}
+                    </BadgePill>
+                    <h2 className={styles.myTeamTitle}>
+                      {formatTeamDisplayName(myTeamBreakdown.team.name)} Breakdown
+                    </h2>
                   </div>
                 </div>
-              </ComicPanelCard>
+
+                <div className={styles.myStatsBar}>
+                  <div className={styles.statCell}>
+                    <span className={styles.statLabel}>Team Combined Official</span>
+                    <strong className={styles.statValue}>
+                      {formatNumber(myTeamBreakdown.team.totalOfficialPoints)} pts
+                    </strong>
+                  </div>
+
+                  <div className={styles.statCell}>
+                    <span className={styles.statLabel}>Your Team Rank</span>
+                    <strong className={styles.statValue}>
+                      {myTeamBreakdown.currentUserContribution
+                        ? `#${myTeamBreakdown.currentUserContribution.teamRank} of ${myTeamBreakdown.team.memberCount}`
+                        : "Unranked"}
+                    </strong>
+                  </div>
+
+                  <div className={styles.statCell}>
+                    <span className={styles.statLabel}>Your Share (Illustrative)</span>
+                    <strong className={styles.statValue}>
+                      {formatNumber(
+                        myTeamBreakdown.currentUserContribution?.officialPoints ??
+                          snapshot.balances.officialPoints
+                      )}{" "}
+                      pts (
+                      {formatSharePercent(
+                        myTeamBreakdown.currentUserContribution?.contributionPercent ?? 0
+                      )}
+                      )
+                    </strong>
+                  </div>
+                </div>
+              </section>
 
               <div className={styles.rosterSection}>
                 <div className={styles.sliceFooter}>
@@ -489,64 +584,71 @@ export function LeaderboardsView() {
                   </span>
                 </div>
 
-                <ol className={styles.rankList}>
-                  {myTeamBreakdown.team.allMembers.map((member) => (
-                    <li
-                      key={member.id}
-                      className={`${styles.playerRow} ${
-                        member.isCurrentUser ? styles.playerRowYou : ""
-                      }`.trim()}
-                    >
-                      <div className={styles.rowLeft}>
+                <div className={styles.ledgerFrame}>
+                  <div className={styles.ledgerHead} aria-hidden="true">
+                    <span>Rank</span>
+                    <span>Member</span>
+                    <span className={styles.ledgerHeadPts}>Share &amp; Official</span>
+                  </div>
+
+                  <ol className={styles.ledgerList}>
+                    {myTeamBreakdown.team.allMembers.map((member) => (
+                      <li
+                        key={member.id}
+                        className={`${styles.ledgerRow} ${
+                          member.isCurrentUser ? styles.ledgerRowYou : ""
+                        }`.trim()}
+                      >
                         <span
-                          className={`${styles.rankBadge} ${
-                            member.teamRank === 1 ? styles.rankGold : ""
+                          className={`${styles.ledgerRank} ${
+                            member.teamRank === 1 ? styles.ledgerRankFirst : ""
                           }`.trim()}
                         >
                           #{member.teamRank}
                         </span>
 
-                        <Image
-                          src={member.avatarSrc}
-                          alt={member.displayName}
-                          width={36}
-                          height={36}
-                          className={styles.avatar}
-                        />
+                        <div className={styles.ledgerIdentity}>
+                          <Image
+                            src={member.avatarSrc}
+                            alt={member.displayName}
+                            width={34}
+                            height={34}
+                            className={styles.avatar}
+                          />
+                          <div className={styles.nameGroup}>
+                            <div className={styles.nameLine}>
+                              <Link
+                                href={`/players/${member.handle}`}
+                                className={styles.profileLink}
+                              >
+                                {member.displayName}
+                              </Link>
+                              <span className={styles.handleTag}>@{member.handle}</span>
+                              {member.isCurrentUser ? (
+                                <BadgePill tone="info">You</BadgePill>
+                              ) : null}
+                            </div>
 
-                        <div className={styles.nameGroup}>
-                          <div className={styles.nameLine}>
-                            <Link
-                              href={`/players/${member.handle}`}
-                              className={styles.profileLink}
-                            >
-                              {member.displayName}
-                            </Link>
-                            <span className={styles.handleTag}>@{member.handle}</span>
-                            {member.isCurrentUser ? (
-                              <BadgePill tone="info">You</BadgePill>
+                            {member.characterName ? (
+                              <span className={styles.identityMeta}>
+                                {member.characterName}
+                              </span>
                             ) : null}
                           </div>
-
-                          {member.characterName ? (
-                            <span className={styles.identityMeta}>
-                              {member.characterName}
-                            </span>
-                          ) : null}
                         </div>
-                      </div>
 
-                      <div className={styles.pointsBlock}>
-                        <span className={styles.pointsLabel}>
-                          Share: {formatSharePercent(member.contributionPercent)}
-                        </span>
-                        <strong className={styles.pointsValue}>
-                          {formatNumber(member.officialPoints)} pts
-                        </strong>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                        <div className={styles.ledgerPtsCell}>
+                          <strong className={styles.pointsValue}>
+                            {formatNumber(member.officialPoints)} pts
+                          </strong>
+                          <span className={styles.ptsUnit}>
+                            {formatSharePercent(member.contributionPercent)} share
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </div>
           )}

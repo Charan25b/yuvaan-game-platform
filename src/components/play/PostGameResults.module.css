@@ -112,11 +112,11 @@
 }
 
 .officialCard .cardIcon {
-  color: var(--currency-official);
+  color: var(--currency-official-text);
 }
 
 .redeemableCard .cardIcon {
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
 }
 
 .decorativeCard .cardIcon {
@@ -155,10 +155,10 @@
 .qrNotice {
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  background-color: var(--status-warning-bg);
+  border: var(--border-ink-width) solid var(--state-qr-ready);
+  background-color: var(--state-qr-ready-tint);
   font-size: 0.85rem;
-  color: var(--text-primary);
+  color: var(--state-qr-ready-text);
 }
 
 .decorativeLockNote {

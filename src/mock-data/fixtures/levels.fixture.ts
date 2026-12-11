@@ -11,59 +11,59 @@ export interface IllustrativeLevelTier {
 export const ILLUSTRATIVE_LEVEL_TIERS: IllustrativeLevelTier[] = [
   {
     level: 0,
-    title: "Campus Drifter",
+    title: "Level 0",
     illustrativeCap: 0,
-    summary: "Play all mini-games freely. Scan Level 1 QR on campus to unlock Official Competition Points.",
+    summary: "All games open for Store Points. Scan Level 1 QR anytime to start Official scoring.",
   },
   {
     level: 1,
-    title: "Gate Seeker",
+    title: "Level 1",
     illustrativeCap: 500,
-    summary: "Unlocks Official Competition scoring up to an illustrative Level 1 cap.",
+    summary: "Enables Official Points up to 500. Reach 500 pts before scanning Level 2 QR.",
   },
   {
     level: 2,
-    title: "Rune Runner",
+    title: "Level 2",
     illustrativeCap: 1000,
-    summary: "Expands your global Official Competition Points cap across all mini-games.",
+    summary: "Official cap raised to 1,000 pts. Reach cap to unlock Level 3.",
   },
   {
     level: 3,
-    title: "Spire Challenger",
+    title: "Level 3",
     illustrativeCap: 1500,
-    summary: "Mid-tier campus explorer standing with higher Official Points headroom.",
+    summary: "Official cap raised to 1,500 pts. Reach cap to unlock Level 4.",
   },
   {
     level: 4,
-    title: "Chronicle Vanguard",
+    title: "Level 4",
     illustrativeCap: 2000,
-    summary: "Advanced global standing for active fest contenders.",
+    summary: "Official cap raised to 2,000 pts. Reach cap to unlock Level 5.",
   },
   {
     level: 5,
-    title: "Citadel Warden",
+    title: "Level 5",
     illustrativeCap: 3000,
-    summary: "Penultimate cap tier before uncapped competition.",
+    summary: "Official cap raised to 3,000 pts. Reach cap to unlock Level 6.",
   },
   {
     level: 6,
-    title: "Yuvaan Ascendant",
+    title: "Level 6",
     illustrativeCap: null,
-    summary: "Maximum campus QR progression — Official Competition Points are uncapped.",
+    summary: "Official Competition Points are uncapped across all games.",
   },
 ];
 
 export const LEVELS_QUEST_COPY = {
   eyebrow: "Global Progression",
-  pageTitle: "Levels & Campus QR Quest",
+  pageTitle: "Levels & QR Quest",
   pageSubtitle:
-    "Your global player level belongs to your profile and applies across every mini-game. Unlock physical campus QR codes to enable and raise Official Competition Points eligibility.",
+    "Scan campus QRs to unlock and raise your global Official Points cap. Games stay open at all levels.",
   openAccessReminder:
-    "Open Access: Every mini-game and Redeemable Game Points stay active at all levels, including Level 0.",
+    "All mini-games and Store Points stay active from Level 0.",
   capGateRule:
-    "Level 0 can unlock Level 1 immediately. Levels 1–5 must reach their Official Competition Points cap before unlocking the next level. Level 6 is uncapped.",
+    "Level 0 unlocks Level 1 anytime; Levels 1–5 must hit their Official cap first.",
   illustrativeDisclaimer:
-    "Note: Total QR tiers (currently 6 QR levels above Level 0), numeric cap limits, and QR campus placement remain illustrative placeholders ([OPEN DECISION]).",
+    "Note: Level count (6 QR tiers above Level 0), numeric caps, and QR rules remain illustrative ([OPEN DECISION]).",
 } as const;
 
 export function getIllustrativeLevelTier(level: GlobalLevel): IllustrativeLevelTier {

@@ -11,12 +11,12 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-redeemable);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -118,7 +118,7 @@
 
 .passName {
   font-size: 0.9rem;
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
   font-weight: 600;
 }
 
@@ -153,7 +153,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--currency-official);
+  color: var(--action-text);
 }
 
 .disclaimer {

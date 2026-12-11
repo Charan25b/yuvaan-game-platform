@@ -9,18 +9,24 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { BadgePill, type BadgeTone } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { CloseIcon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
+import { CloseIcon, Icon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { getCameraFacingLabel } from "@/lib/cameraQrController";
-import { formatNumber } from "@/lib/format";
+import {
+  formatLevelContextTag,
+  formatLevelTitleBadge,
+  formatNumber,
+} from "@/lib/format";
 import { validateQrInput } from "@/lib/qrClassifier";
 import {
   useCameraQrScanner,
   type CameraFailureEvent,
 } from "@/lib/useCameraQrScanner";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import {
   evaluateScannedQr,
   getLevelTierMetadata,
@@ -84,9 +90,11 @@ function QrScannerDialog() {
     closeQrModal,
     snapshot,
     networkError,
-    reducedMotion,
+    reducedMotion: sessionReducedMotion,
     applyMockLevelUnlock,
   } = useMockSession();
+
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const manualInputRef = useRef<HTMLInputElement | null>(null);
@@ -390,8 +398,8 @@ function QrScannerDialog() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         dialogRef.current,
-        { y: 18, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.22, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 
@@ -472,11 +480,11 @@ function QrScannerDialog() {
     readinessNote =
       "Maximum Level 6 reached — Official Competition Points are uncapped.";
   } else if (levelInfo.currentLevel === 0) {
-    readinessNote = `Ready to unlock LVL 1 (${nextTier.title}) via campus QR.`;
+    readinessNote = `Ready to unlock ${formatLevelContextTag(1, nextTier.title)} via campus QR.`;
   } else if (levelInfo.isCapReached) {
-    readinessNote = `Current cap reached! Ready to scan LVL ${nextLevel} (${nextTier.title}) QR.`;
+    readinessNote = `Current cap reached! Ready to scan ${formatLevelContextTag(nextLevel, nextTier.title)} QR.`;
   } else {
-    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points to unlock LVL ${nextLevel} (${nextTier.title}).`;
+    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points to unlock ${formatLevelContextTag(nextLevel, nextTier.title)}.`;
   }
 
   const isCameraUnavailable =
@@ -609,9 +617,12 @@ function QrScannerDialog() {
             </div>
 
             <div className={styles.celebrationHead}>
-              <span className={styles.celebrationLevel}>
-                LVL {resultView.unlockedLevel}
-              </span>
+              <LevelSeal
+                level={resultView.unlockedLevel as GlobalLevel}
+                state="unlocked"
+                size="md"
+                showPrefix
+              />
               <h3 className={styles.celebrationTitle}>
                 {resultView.unlockedTitle}
               </h3>
@@ -672,7 +683,7 @@ function QrScannerDialog() {
           <>
             <div className={styles.statusSummary}>
               <BadgePill tone="official">
-                Current Level: LVL {levelInfo.currentLevel} — {levelInfo.levelTitle}
+                Current Level: {formatLevelTitleBadge(levelInfo.currentLevel, levelInfo.levelTitle)}
               </BadgePill>
               <p className={styles.readinessText}>{readinessNote}</p>
             </div>
@@ -709,9 +720,12 @@ function QrScannerDialog() {
                       size="sm"
                       onClick={() => void switchCamera()}
                     >
-                      {facingMode === "environment"
-                        ? QR_SCANNER_COPY.switchToFrontLabel
-                        : QR_SCANNER_COPY.switchToBackLabel}
+                      <Icon name="camera-switch" size={16} />
+                      <span>
+                        {facingMode === "environment"
+                          ? QR_SCANNER_COPY.switchToFrontLabel
+                          : QR_SCANNER_COPY.switchToBackLabel}
+                      </span>
                     </Button>
                   ) : null}
                 </div>

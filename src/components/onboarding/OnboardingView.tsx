@@ -7,7 +7,7 @@ import { useState } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
-import { AlertIcon } from "@/components/ui/Icons";
+import { AlertIcon, Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import {
   checkPlayerHandleAvailability,
@@ -15,6 +15,7 @@ import {
   getOnboardingCatalog,
   validateHandleFormat,
 } from "@/services/authService";
+import { getLevelTierMetadata } from "@/services/sessionService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./OnboardingView.module.css";
 
@@ -167,10 +168,10 @@ export function OnboardingView() {
             </h1>
             <p className={styles.subtitle}>
               {step === 1
-                ? "Set your player name, handle, and avatar."
+                ? "Set your display name, handle, and avatar."
                 : step === 2
-                  ? "Pick an original Yuvaan character placeholder to represent you."
-                  : "Review your profile before entering Game Home at Level 0."}
+                  ? "Choose your character card."
+                  : "Review your profile before starting at Level 0."}
             </p>
           </div>
 
@@ -192,7 +193,7 @@ export function OnboardingView() {
                   type="text"
                   maxLength={24}
                   className={styles.input}
-                  placeholder="e.g., Riya Sharma"
+                  placeholder="e.g., Player 18"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isCheckingHandle}
@@ -213,7 +214,7 @@ export function OnboardingView() {
                       type="text"
                       maxLength={18}
                       className={`${styles.input} ${styles.handleInput}`}
-                      placeholder="cipher_fox"
+                      placeholder="player_handle"
                       value={handle}
                       onChange={(e) => {
                         setHandle(e.target.value.toLowerCase());
@@ -407,7 +408,7 @@ export function OnboardingView() {
                 <div className={styles.standingGrid}>
                   <div className={styles.standingCell}>
                     <span className={styles.standingLabel}>Starting Level</span>
-                    <strong>LVL 0 — Campus Drifter</strong>
+                    <strong>{getLevelTierMetadata(0).title}</strong>
                   </div>
                   <div className={styles.standingCell}>
                     <span className={styles.standingLabel}>Team</span>
@@ -438,7 +439,7 @@ export function OnboardingView() {
                 <Button
                   variant="primary"
                   size="lg"
-                  disabled={isCompleting}
+                  isLoading={isCompleting}
                   onClick={() => void handleConfirmOnboarding()}
                 >
                   {isCompleting ? "Saving Pass..." : "Confirm & Enter"}
@@ -451,7 +452,8 @@ export function OnboardingView() {
 
       <div className={styles.footerLinks}>
         <Link href="/auth" className={styles.footerLink}>
-          ← Back to Auth Gate
+          <Icon name="arrow-left" size={15} />
+          <span>Back to Auth Gate</span>
         </Link>
         <Link href="/" className={styles.footerLink}>
           Preview Game Home

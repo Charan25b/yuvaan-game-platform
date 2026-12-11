@@ -18,7 +18,7 @@ export function LiveCompetitionBanner({ banner }: LiveCompetitionBannerProps) {
         <p className={styles.summary}>{banner.summary}</p>
       </div>
       <Link href="/rules#competition" className={styles.link}>
-        Competition Rules →
+        Rules →
       </Link>
     </aside>
   );

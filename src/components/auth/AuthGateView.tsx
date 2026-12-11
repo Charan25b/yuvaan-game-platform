@@ -7,13 +7,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
-import { AlertIcon } from "@/components/ui/Icons";
-import {
-  getAuthGateConfig,
-  loginWithCredentials,
-  registerStudentAccount,
-  requestCredentialReset,
-} from "@/services/authService";
+import { AlertIcon, Icon } from "@/components/ui/Icons";
+import { getAuthGateConfig, loginWithCredentials, registerStudentAccount, requestCredentialReset } from "@/services/authService";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./AuthGateView.module.css";
 
@@ -26,8 +22,10 @@ export function AuthGateView() {
     snapshot,
     isSimulatedNetworkFailure,
     applyAuthSession,
-    reducedMotion,
+    reducedMotion: sessionReducedMotion,
   } = useMockSession();
+
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   const authConfig = getAuthGateConfig();
   const [mode, setMode] = useState<AuthMode>("login");
@@ -143,7 +141,7 @@ export function AuthGateView() {
           <div ref={bodyRef} className={styles.stack}>
             <div className={styles.headingBlock}>
               <div>
-                <BadgePill tone="info">Mock Student Gate</BadgePill>
+                <BadgePill tone="info">Student Access</BadgePill>
               </div>
               <h1 className={styles.title}>
                 {mode === "login"
@@ -154,10 +152,10 @@ export function AuthGateView() {
               </h1>
               <p className={styles.subtitle}>
                 {mode === "login"
-                  ? "Sign in to continue your Yuvaan 2027 campus progress."
+                  ? "Sign in to continue your Yuvaan 2027 progress."
                   : mode === "register"
-                    ? "Start at Level 0 with full access to every mini-game."
-                    : "Enter your college email to simulate credential recovery."}
+                    ? "Start at Level 0 with access to every mini-game."
+                    : "Enter your email to simulate password recovery."}
               </p>
             </div>
 
@@ -241,7 +239,8 @@ export function AuthGateView() {
                       onClick={() => setShowCredential((prev) => !prev)}
                       aria-label={showCredential ? "Hide passcode" : "Show passcode"}
                     >
-                      {showCredential ? "Hide" : "Show"}
+                      <Icon name={showCredential ? "eye-off" : "eye"} size={15} />
+                      <span>{showCredential ? "Hide" : "Show"}</span>
                     </button>
                   </div>
                 </div>
@@ -267,7 +266,7 @@ export function AuthGateView() {
                 </div>
               ) : null}
 
-              <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
+              <Button type="submit" variant="primary" size="lg" fullWidth isLoading={isSubmitting}>
                 {isSubmitting
                   ? mode === "login"
                     ? "Signing In..."
@@ -301,7 +300,8 @@ export function AuthGateView() {
 
       <div className={styles.footerLinks}>
         <Link href="/" className={styles.footerLink}>
-          ← {snapshot.isAuthenticated ? "Return to Game Home" : "Preview Platform Shell"}
+          <Icon name="arrow-left" size={15} />
+          <span>{snapshot.isAuthenticated ? "Return to Game Home" : "Preview Platform Shell"}</span>
         </Link>
         <Link href="/rules" className={styles.footerLink}>
           Rules &amp; How to Play

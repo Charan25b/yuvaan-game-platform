@@ -15,76 +15,101 @@ export interface RulesSectionSpec {
 }
 
 export const RULES_INTRO = {
-  eyebrow: "Field Manual",
-  title: "Rules & How to Play",
-  lead: "Everything you need to compete, unlock campus QR levels, and earn store rewards in the Yuvaan 2027 Game Platform.",
+  eyebrow: "Platform Guide",
+  title: "Rules & Guide",
+  lead: "Core rules for points, Game Credits, QR levels, leaderboards, rewards, and event passes.",
   quickLinks: [
-    { id: "the-quest", label: "01. The Quest" },
-    { id: "levels-qr", label: "02. Levels & QR" },
-    { id: "point-systems", label: "03. Point Systems" },
-    { id: "competition", label: "04. Competition" },
-    { id: "game-store", label: "05. Game Store" },
+    { id: "getting-started", label: "01. Getting Started" },
+    { id: "point-systems", label: "02. Scoring & Credits" },
+    { id: "levels-qr", label: "03. Campus Quest" },
+    { id: "games-controls", label: "04. Games & Controls" },
+    { id: "competition", label: "05. Leaderboards & Teams" },
+    { id: "game-store", label: "06. Store & Rewards" },
+    { id: "events-tickets", label: "07. Events & Tickets" },
   ],
 } as const;
 
 export const RULES_SECTIONS: Record<
-  "quest" | "levels" | "competition" | "store",
+  "gettingStarted" | "levels" | "games" | "competition" | "store" | "events",
   RulesSectionSpec
 > = {
-  quest: {
-    id: "the-quest",
+  gettingStarted: {
+    id: "getting-started",
     number: "01",
-    title: "The Quest",
+    title: "Getting Started",
     summary:
-      "The Yuvaan 2027 Game Platform connects physical exploration across the IIIT Guwahati campus with fast browser mini-games.",
+      "Sign in with a student account to save points, credits, and inventory. You begin at Level 0 with full access to all Arena mini-games.",
     bullets: [
-      "Explore campus zones to discover physical level QR codes and raise your competitive ceiling.",
-      "Jump into browser mini-games anytime from the Game Arena to test your skill, set personal bests, and earn rewards.",
+      "Onboarding sets your display name, handle, avatar, and placeholder character (cosmetic only).",
+      "Private account info, Store Points, Game Credits, and inventory never appear on public player profiles.",
     ],
   },
   levels: {
     id: "levels-qr",
-    number: "02",
-    title: "Levels & QR Quests",
+    number: "03",
+    title: "Campus Quest & Levels",
     summary:
-      "Your global player level spans all mini-games and determines Official Competition Point eligibility and caps—never game access.",
+      "Your global level (0–6) sets your Official Competition Points cap across all mini-games—it never locks game access.",
     bullets: [
-      "Physical campus QR codes unlock player levels across the platform.",
-      "Every level has its own unique physical QR code.",
-      "Each student can unlock a given level only once, and unlocked levels remain permanent.",
-      "Scan a level QR before playing if you want your upcoming runs to count toward Official Competition Points.",
-      "Open Access Rule: all mini-games remain playable regardless of your unlocked level.",
-      "Level 0 players can still play every mini-game and earn Redeemable Game Points.",
+      "Every QR level (1–6) has a unique campus QR poster and can be unlocked once permanently.",
+      "Level 0 can unlock Level 1 immediately; Levels 1–5 require reaching your current Official cap before scanning the next level QR.",
+      "Level 6 removes the Official Competition Points cap.",
+      "Scan the required level QR before playing to make upcoming credited runs eligible for Official Points.",
     ],
     openDecisionNote:
-      "Final numeric level caps for Levels 1–5 and campus QR clue placement remain pending final confirmation.",
+      "Final Level 1–5 cap values and campus QR poster locations remain [OPEN DECISION].",
+  },
+  games: {
+    id: "games-controls",
+    number: "04",
+    title: "Games & Controls",
+    summary:
+      "All three Arena mini-games remain playable at any level via Credited Runs or Decorative Mode.",
+    bullets: [
+      "Desktop uses Spacebar, Enter, Up Arrow, or Mouse Click depending on the game; mobile uses direct tap controls.",
+      "Pause, Mute, Restart (new attempt), and Exit Confirmation appear inside the live gameplay shell when supported.",
+      "Opening ?mode=decorative launches showcase play with 0 credit consumption and 0 points.",
+    ],
   },
   competition: {
     id: "competition",
-    number: "04",
-    title: "Individual & Team Competition",
+    number: "05",
+    title: "Leaderboards & Teams",
     summary:
-      "Compete on two fronts using your Official Competition Points: individual standings and team pride.",
+      "Individual and Team standings rank competitors strictly by Official Competition Points.",
     bullets: [
-      "Individual Leaderboards rank participating students directly by Official Competition Points.",
-      "Team Competition tracks collective team standings and each player's official contribution toward their team.",
-      "Final live competition qualification and event phase timing will be announced alongside fest schedules.",
+      "Individual Leaderboards sort players from highest Official Points down; public links open competition-only profiles.",
+      "Teams rank by the combined Official Points of their listed members.",
+      "Final live competition schedule and qualification format will be posted on Home & Events.",
     ],
     openDecisionNote:
-      "Team names, student assignment/selection rules, team scoring aggregation formulas, tie-breakers, and live-final qualification rules remain open decisions.",
+      "Final team assignment rules, tie-breakers, team scoring formulas, and live-final qualification remain [OPEN DECISION].",
   },
   store: {
     id: "game-store",
-    number: "05",
-    title: "Game Store",
+    number: "06",
+    title: "Game Store & Rewards",
     summary:
-      "Spend your Redeemable Game Points inside the platform's dedicated Game Store—no QR level unlock is required.",
+      "Spend Redeemable Game Points (Store Points) on merch, sponsor perks, coupons, and event tickets—open from Level 0.",
     bullets: [
-      "Redeemable Game Points serve as the exclusive store currency.",
-      "Available reward categories include sponsor coupons, Yuvaan merch coupons, and rewards.",
+      "Redeemed items log into My Profile -> Inventory Overview immediately.",
+      "In Stock, Limited Stock, and Out of Stock rules apply to Store Point redemptions and placeholder cash options alike.",
     ],
     openDecisionNote:
-      "Final reward catalogue, per-student redemption limits, stock rules, and physical booth coupon verification procedures remain open decisions.",
+      "Final stock limits, pricing, stall fulfilment procedures, and payment gateway remain [OPEN DECISION].",
+  },
+  events: {
+    id: "events-tickets",
+    number: "07",
+    title: "Events & Tickets",
+    summary:
+      "Browse fest event schedules under Events and inspect owned event passes inside My Tickets.",
+    bullets: [
+      "Acquire Event Tickets from the Game Store using Store Points (or placeholder cash).",
+      "Venue Entry Passes stay completely separate from Campus Quest Level QRs—tickets never unlock Quest Levels 1–6.",
+    ],
+    openDecisionNote:
+      "Event schedules, venues, and real gate-entry QR generation remain [OPEN DECISION].",
   },
 };
 
@@ -97,33 +122,31 @@ export const RULES_POINT_SYSTEMS: {
   openDecisionNote: string;
 } = {
   sectionId: "point-systems",
-  number: "03",
-  title: "Two Independent Point Systems",
+  number: "02",
+  title: "Scoring System & Game Credits",
   summary:
-    "Yuvaan tracks Official Competition Points and Redeemable Game Points completely separately. They are never merged or combined.",
+    "Yuvaan keeps Official Points, Store Points, Showcase Score, and Game Credits completely separate. Credited runs consume 1 Credit on launch.",
   systems: [
     {
       id: "official",
       title: "Official Competition Points",
-      subtitle: "Rankings & Team Standing",
+      subtitle: "Leaderboards & Team Standing",
       rules: [
-        "Used for individual competition rankings and team competition.",
-        "Subject to the cumulative score cap of your currently unlocked QR level.",
-        "Runs played before unlocking the relevant level earn zero Official Competition Points.",
-        "Each higher level unlock increases your cumulative cap; Level 6 is uncapped.",
+        "Requires a Credited Run (1 Game Credit) plus an unlocked Campus Quest Level with available cap room.",
+        "Governs Individual and Team leaderboards; never spendable in the Game Store.",
       ],
     },
     {
       id: "redeemable",
       title: "Redeemable Game Points",
-      subtitle: "Game Store Currency",
+      subtitle: "Game Store Currency · +Game Credits",
       rules: [
-        "Earned by playing mini-games, regardless of your unlocked level (including Level 0).",
-        "Used exclusively in the Game Store—never counted toward leaderboards.",
-        "Can be spent on sponsor rewards, merch coupons, and other approved rewards.",
+        "Earned on any Credited Run (1 Game Credit), even at Level 0 or when your Official cap is reached.",
+        "Spent exclusively in the Game Store; never counts toward rankings.",
+        "0 Game Credits leaves all mini-games playable in free Decorative Mode (Showcase Score only).",
       ],
     },
   ],
   openDecisionNote:
-    "Exact per-game point earning rates, any conversion formulas, and how scores beyond the official cap affect Redeemable Game Points remain open decisions.",
+    "Exact per-game point formulas, credit refill rates, and cap-overflow Store rules remain [OPEN DECISION].",
 };

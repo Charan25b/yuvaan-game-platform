@@ -11,12 +11,12 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-redeemable);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -86,7 +86,7 @@
   font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 700;
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
   line-height: 1.1;
 }
 
@@ -162,25 +162,28 @@
 }
 
 .filterBtn {
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-pill);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background: var(--bg-surface);
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-control);
+  background: var(--surface-raised);
   color: var(--text-secondary);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .filterBtn:hover {
-  background: var(--bg-surface-hover);
+  background: var(--surface-sunken);
   color: var(--text-primary);
 }
 
-.filterBtnActive {
-  background: var(--currency-redeemable);
-  color: var(--text-inverse);
+.filterBtnActive,
+.filterBtnActive:hover {
+  background: var(--action-primary);
+  border-color: var(--border-strong);
+  color: var(--btn-primary-text);
 }
 
 .cardsGrid {
@@ -267,7 +270,7 @@
   font-family: var(--font-display);
   font-size: 1.12rem;
   font-weight: 700;
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
 }
 
 .cashOption {

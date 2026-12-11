@@ -7,11 +7,11 @@
   height: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px));
   padding: 0 var(--space-2) env(safe-area-inset-bottom, 0px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  background-color: rgba(22, 27, 51, 0.96);
-  backdrop-filter: blur(12px);
-  border-top: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--surface-raised);
+  box-shadow: 0 -2px 10px rgba(27, 27, 25, 0.04);
+  border-top: 1px solid var(--border-divider);
 }
 
 @media (min-width: 768px) {
@@ -21,29 +21,43 @@
 }
 
 .tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.18rem;
   min-height: 52px;
   color: var(--text-muted);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 500;
+  transition: color var(--duration-fast) ease;
 }
 
 .tabActive {
-  color: var(--text-primary);
+  color: var(--action-text);
+  font-weight: 600;
+}
+
+.tabActive::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26%;
+  right: 26%;
+  height: 3px;
+  border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+  background-color: var(--action-primary);
 }
 
 .tabActive .icon {
-  color: var(--accent-primary);
+  color: var(--action-primary);
 }
 
 .icon {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 
 .scanSlot {
@@ -51,31 +65,33 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-top: -22px;
-  gap: 0.2rem;
+  margin-top: -16px;
+  gap: 0.18rem;
 }
 
 .scanBtn {
-  width: 54px;
-  height: 54px;
-  border-radius: var(--radius-pill);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background: linear-gradient(145deg, var(--accent-coral) 0%, #d92652 100%);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-comic-md);
+  width: 50px;
+  height: 46px;
+  border-radius: var(--radius-lg);
+  background-color: var(--action-hardware);
+  color: var(--text-on-ink);
+  box-shadow: 0 4px 12px rgba(27, 27, 25, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--duration-fast) var(--ease-snappy);
+  transition:
+    transform var(--duration-press) var(--ease-snappy),
+    background-color var(--duration-fast) ease;
 }
 
 .scanBtn:active {
-  transform: translateY(2px);
+  transform: scale(0.96);
+  background-color: var(--action-hardware-hover);
 }
 
 .scanLabel {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
 }

@@ -1,0 +1,38 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.pip {
+  border-radius: 3px;
+  border: 1px solid var(--border-control);
+  background-color: var(--credits-pip-empty);
+}
+
+.sm .pip {
+  width: 10px;
+  height: 10px;
+}
+
+.md .pip {
+  width: 13px;
+  height: 13px;
+}
+
+.pipFilled {
+  background-color: var(--credits-pip-active);
+  border-color: var(--credits-pip-active);
+}
+
+.caption {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}

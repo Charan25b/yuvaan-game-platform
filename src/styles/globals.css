@@ -8,18 +8,16 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   min-height: 100dvh;
-  background-color: var(--bg-canvas);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-color: var(--surface-page);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -30,8 +28,9 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
 }
 
 a {
@@ -60,12 +59,19 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.tabular-nums {
+.tabular-nums,
+.tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/* Selective print halftone utility reserved primarily for meters & editorial plates */
+.halftone-panel {
+  background-image: radial-gradient(var(--halftone-ink) 1px, transparent 1px);
+  background-size: 10px 10px;
 }
 
 .sr-only {

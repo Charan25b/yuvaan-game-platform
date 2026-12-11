@@ -8,6 +8,7 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import {
+  Icon,
   OfficialShieldIcon,
   RedeemableGemIcon,
   StoreIcon,
@@ -176,7 +177,12 @@ export function StoreView() {
                     <ButtonLink href="/profile" variant="secondary" size="sm">
                       Inventory ({inventoryItems.length})
                     </ButtonLink>
-                    <ButtonLink href="/arena" variant="primary" size="sm">
+                    <ButtonLink
+                      href="/arena"
+                      variant="primary"
+                      size="sm"
+                      trailingIcon={<Icon name="arrow-right" size={16} />}
+                    >
                       Earn More in Arena
                     </ButtonLink>
                   </div>

@@ -2,16 +2,13 @@
 
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
+import { ScoreChip } from "@/components/economy/ScoreChip";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import {
-  ArenaIcon,
-  CloseIcon,
-  OfficialShieldIcon,
-  RedeemableGemIcon,
-} from "@/components/ui/Icons";
+import { CloseIcon, Icon } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import type { MiniGameCatalogItem, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./PreGameDrawer.module.css";
 
@@ -27,12 +24,13 @@ interface PreGameDrawerProps {
 export function PreGameDrawer({
   game,
   snapshot,
-  reducedMotion,
+  reducedMotion: sessionReducedMotion,
   dismissLabel = "Close",
   onClose,
   onScanQr,
 }: PreGameDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   useModalAccessibility({
     isOpen: Boolean(game),
@@ -48,8 +46,8 @@ export function PreGameDrawer({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sheetRef.current,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.2, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 
@@ -70,32 +68,32 @@ export function PreGameDrawer({
 
   let officialStatus = `Eligible — ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room left (LVL ${levelInfo.currentLevel})`;
   let redeemableStatus =
-    "Eligible — earned from credited attempts without requiring QR unlocking.";
+    "Eligible — earned on credited runs (no QR needed).";
   let decorativeStatus =
-    "Active during play — records your in-game run score alongside earned points.";
+    "Active during play — tracks your live run score.";
 
   if (!isAuthenticated) {
     officialStatus =
-      "Log in required — official competition scoring requires an authenticated, credited run and QR level eligibility.";
+      "Sign in required — needs a credited run and QR level eligibility.";
     redeemableStatus =
-      "Log in required — redeemable rewards require a signed-in, credited attempt.";
+      "Sign in required — needs a credited run.";
     decorativeStatus =
-      "Log in to save personal progress and unlock credited or decorative runs.";
+      "Sign in to save personal bests and credited runs.";
   } else if (!hasCredits) {
     officialStatus =
-      "0 pts this run — Official Competition Points require a credit-backed attempt and QR eligibility.";
+      "0 pts this run — needs 1 Game Credit and QR level eligibility.";
     redeemableStatus =
-      "0 pts this run — Redeemable Game Points require a credit-backed attempt.";
+      "0 pts this run — needs 1 Game Credit.";
     decorativeStatus =
-      "Active — uncredited runs produce Decorative / Showcase Score only.";
+      "Active — free play awards Showcase Score only.";
   } else if (isLevelZero) {
     officialStatus =
-      "0 pts this run — Level 0 requires scanning Level 1 QR before play to unlock Official Competition Points.";
+      "0 pts this run — scan Level 1 QR before playing for Official Points.";
   } else if (isCapReached) {
-    officialStatus = `0 pts room left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR to raise cap.`;
+    officialStatus = `0 pts left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR.`;
   } else if (isUncapped) {
     officialStatus =
-      "Eligible — Level 6 unlocked (Official Competition Points are uncapped).";
+      "Eligible — Level 6 (uncapped Official Points).";
   }
 
   return (
@@ -168,17 +166,17 @@ export function PreGameDrawer({
           <div className={styles.creditLabel}>
             <span className={styles.creditTitle}>
               {!isAuthenticated
-                ? "Sign In Required for Credited Play"
+                ? "Sign In for Credited Play"
                 : hasCredits
-                  ? "Credited Attempt (Consumes 1 Credit)"
-                  : "0 Credits — Decorative Mode Only"}
+                  ? "Credited Run (Uses 1 Credit)"
+                  : "0 Credits — Free Play Only"}
             </span>
             <span className={styles.creditSub}>
               {!isAuthenticated
-                ? "Log in to save progress and participate in credited gameplay."
+                ? "Log in to spend Game Credits and save progress."
                 : hasCredits
-                  ? "Starting this run uses 1 of your available playable attempts."
-                  : "All games stay playable without credits, yielding Decorative Score only."}
+                  ? "Uses 1 credit · Counts toward eligible Official & Store Points."
+                  : "Free play · Showcase score only (no points earned)."}
             </span>
           </div>
           <span className={styles.creditsValue}>
@@ -187,38 +185,48 @@ export function PreGameDrawer({
         </div>
 
         <div className={styles.outcomesStack} aria-label="Score type eligibility">
-          <div className={`${styles.outcomeRow} ${styles.outcomeOfficial}`}>
-            <OfficialShieldIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Official Competition Points</span>
-              <span className={styles.outcomeDetail}>{officialStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="official"
+            label="Official Competition Points"
+            value={isAuthenticated && hasCredits && !isLevelZero && !isCapReached ? "Eligible" : "0 pts"}
+            sublabel={officialStatus}
+            size="sm"
+          />
 
-          <div className={`${styles.outcomeRow} ${styles.outcomeRedeemable}`}>
-            <RedeemableGemIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Redeemable Game Points</span>
-              <span className={styles.outcomeDetail}>{redeemableStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="redeemable"
+            label="Redeemable Game Points"
+            value={isAuthenticated && hasCredits ? "Eligible" : "0 pts"}
+            sublabel={redeemableStatus}
+            size="sm"
+          />
 
-          <div className={`${styles.outcomeRow} ${styles.outcomeDecorative}`}>
-            <ArenaIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Decorative / Showcase Score</span>
-              <span className={styles.outcomeDetail}>{decorativeStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="showcase"
+            label="Decorative / Showcase Score"
+            value="Active"
+            sublabel={decorativeStatus}
+            size="sm"
+          />
         </div>
 
         <div className={styles.actions}>
           {!isAuthenticated ? (
-            <ButtonLink href="/auth" variant="primary" size="md">
+            <ButtonLink
+              href="/auth"
+              variant="primary"
+              size="md"
+              trailingIcon={<Icon name="arrow-right" size={14} />}
+            >
               Log In to Play
             </ButtonLink>
           ) : hasCredits ? (
-            <ButtonLink href={`/play/${game.slug}`} variant="primary" size="md">
+            <ButtonLink
+              href={`/play/${game.slug}`}
+              variant="primary"
+              size="md"
+              trailingIcon={<Icon name="play" size={14} />}
+            >
               Start Game (1 Credit)
             </ButtonLink>
           ) : (
@@ -226,6 +234,7 @@ export function PreGameDrawer({
               href={`/play/${game.slug}?mode=decorative`}
               variant="primary"
               size="md"
+              trailingIcon={<Icon name="play" size={14} />}
             >
               Play Decorative Mode
             </ButtonLink>

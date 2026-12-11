@@ -1,7 +1,7 @@
 .viewport {
   min-height: 100dvh;
   width: 100%;
-  background: radial-gradient(circle at 50% 25%, #1d2549 0%, var(--bg-canvas) 75%);
+  background-color: var(--bg-canvas);
   display: flex;
   flex-direction: column;
 }

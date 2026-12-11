@@ -10,21 +10,20 @@ import type {
 } from "@/types/platform";
 
 export const EVENTS_COPY = {
-  eyebrow: "Yuvaan 2027 Festival Lineup",
-  title: "Events & Stage Schedule",
+  eyebrow: "Festival Schedule",
+  title: "Events",
   subtitle:
-    "Explore Yuvaan 2027 showcases, live campus qualifiers, pro-shows, and design workshops. Venue entry passes are acquired via the Game Store.",
+    "View event times, venues, and pass options. Tickets come from the Game Store.",
   illustrativeDisclaimer:
-    "Event dates, times, venues, and ticket availability notes above are illustrative mock fixtures ([OPEN DECISION]).",
+    "Event dates, venues, and pass rules are mock fixtures ([OPEN DECISION]).",
   storeAcquisitionNote:
-    "Event Tickets are acquired strictly inside the Game Store using Redeemable Game Points (or placeholder cash option). Official Competition Points never apply.",
-  ticketsEyebrow: "Personal Event Passes",
+    "Event Tickets are redeemed in the Game Store using Store Points (or placeholder cash).",
+  ticketsEyebrow: "Event Passes",
   ticketsTitle: "My Tickets",
-  ticketsSubtitle:
-    "Event tickets redeemed or logged through the Game Store sync directly from your player inventory.",
-  venueQrDistinctionTitle: "Venue Entry QR vs. Campus Quest QR",
+  ticketsSubtitle: "Owned event passes synced from your Game Store inventory.",
+  venueQrDistinctionTitle: "Venue Passes vs. Quest QR",
   venueQrDistinctionBody:
-    "Event Ticket QR placeholders are intended strictly for physical event gate entry ([OPEN DECISION]). Campus Quest Level QRs belong to a completely separate progression system (Levels 1–6) and are never unlocked by event tickets.",
+    "Event Tickets are strictly for venue gate entry ([OPEN DECISION]) and never unlock Quest Levels 1–6.",
 } as const;
 
 export const EVENT_STATUS_FILTERS: {
@@ -40,171 +39,160 @@ export const EVENT_STATUS_FILTERS: {
 export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
   {
     id: "evt-finale-showcase",
-    title: "Comic-Con Finale Showcase & Arena Finals",
+    title: "Event 1",
     category: "Showcase",
     status: "upcoming",
-    dateLabel: "Fest Day 3 (Illustrative Date)",
+    dateLabel: "Fest Day 3 (Illustrative)",
     timeLabel: "18:00 – 20:30 IST",
-    venue: "Main Auditorium Hall (Illustrative Campus Venue)",
+    venue: "Main Auditorium Hall",
     shortDescription:
-      "Closing night celebration showcasing top team standings, character cosplays, and final stage challenges.",
+      "Closing showcase with top team standings and live final stage rounds.",
     overview:
-      "The centerpiece Yuvaan 2027 finale brings participating teams and student contenders together inside the main auditorium for live exhibition rounds, character spotlights, and ceremony moments. Details remain illustrative until the fest schedule is finalized.",
+      "Main auditorium closing event featuring live stage exhibition rounds and team recognition (schedule illustrative).",
     imageSrc: "/assets/event-showcase.svg",
     isFeatured: true,
-    ticketRequirementLabel: "Store Event Pass Required (Illustrative)",
+    ticketRequirementLabel: "Ticket 1 Recommended (Store Pass)",
     linkedRewardIds: ["ticket-finale-showcase"],
     schedule: [
       {
         id: "slot-showcase-1",
         timeLabel: "18:00 IST",
-        title: "Doors Open & Venue Ticket Gate Check",
-        note: "Present your Student Event Pass reference at the main auditorium doors.",
+        title: "Doors Open & Pass Check",
+        note: "Present your Ticket 1 reference at the auditorium gate.",
       },
       {
         id: "slot-showcase-2",
         timeLabel: "18:30 IST",
-        title: "Opening Character & Team Showcase",
-        note: "Stage spotlight introducing student-voted Yuvaan characters and teams.",
+        title: "Team Standings & Spotlights",
+        note: "Overview of current Official Competition Points leaders.",
       },
       {
         id: "slot-showcase-3",
         timeLabel: "19:15 IST",
-        title: "Final Live Competition Showcase",
-        note: "Live format and final scoring rules remain [OPEN DECISION].",
+        title: "Final Live Competition",
+        note: "Format and qualification rules remain [OPEN DECISION].",
       },
     ],
     highlights: [
-      "Highlighted Yuvaan 2027 Comic-Con finale atmosphere and live stage commentary.",
-      "Dedicated student seating block reserved for Comic-Con Finale Showcase Pass holders.",
-      "Team banner showcase honoring season Official Competition Points standings.",
+      "Reserved seating block for Ticket 1 holders.",
+      "On-stage summary of Official Competition Points team standings.",
     ],
     instructions: [
-      "Arrive 20 minutes early with your My Tickets pass open for future gate verification.",
-      "Venue ticket checks remain completely separate from Campus Quest QR level scans.",
-      "Acquire passes from the Game Store using Redeemable Game Points.",
+      "Arrive 20 minutes early with your My Tickets pass.",
+      "Redeem passes in Game Store; venue tickets never unlock Quest Levels 1–6.",
     ],
   },
   {
     id: "evt-night-arena",
-    title: "Night Arena Pro-Show & Cosplay Parade",
+    title: "Event 2",
     category: "Concert / Pro-Show",
     status: "upcoming",
-    dateLabel: "Fest Day 3 (Illustrative Date)",
+    dateLabel: "Fest Day 3 (Illustrative)",
     timeLabel: "20:45 – 23:00 IST",
-    venue: "Central Quadrangle Stage (Illustrative Campus Venue)",
-    shortDescription:
-      "Open-air music pro-show, illuminated costume parade, and closing community awards.",
+    venue: "Central Quadrangle Stage",
+    shortDescription: "Evening pro-show with priority front-zone entry for Ticket 2.",
     overview:
-      "Following the auditorium showcase, festival action shifts outdoors to the Central Quadrangle Stage for the closing evening pro-show and cosplay parade. Priority front-zone entry uses passes redeemed via the Game Store.",
+      "Outdoor evening stage concert and showcase following Event 1. Priority gate lane opens for Ticket 2 holders.",
     imageSrc: "/assets/store-ticket.svg",
     isFeatured: false,
-    ticketRequirementLabel: "Priority Entry Pass Available in Store",
+    ticketRequirementLabel: "Ticket 2 Available in Store",
     linkedRewardIds: ["ticket-night-arena"],
     schedule: [
       {
         id: "slot-pro-1",
         timeLabel: "20:45 IST",
-        title: "Priority Pass Entry Lane Opens",
-        note: "Night Arena Pro-Show Priority Entry holders queue at West Gate.",
+        title: "Priority Entry Opens",
+        note: "Ticket 2 holders use West Gate priority lane.",
       },
       {
         id: "slot-pro-2",
         timeLabel: "21:15 IST",
-        title: "Cosplay Parade Walk",
-        note: "Original fantasy and comic silhouettes showcased on main stage.",
-      },
-      {
-        id: "slot-pro-3",
-        timeLabel: "21:50 IST",
-        title: "Evening Pro-Show Set",
-        note: "Lineup and performance schedule remain illustrative ([OPEN DECISION]).",
+        title: "Stage Parade & Sets",
+        note: "Schedule and lineup remain illustrative ([OPEN DECISION]).",
       },
     ],
     highlights: [
-      "Open-air stage production and illuminated Comic-Con visual backdrop.",
-      "Priority viewing zone supported via Store Night Arena Pro-Show passes.",
+      "Main quadrangle live production.",
+      "Priority entry lane for Store Ticket 2 holders.",
     ],
     instructions: [
-      "Redeem passes in Game Store before stage doors close.",
-      "Ticket QR pass generation is deferred to a future phase ([OPEN DECISION]).",
+      "Redeem Ticket 2 in Game Store before stage doors close.",
+      "Gate QR verification remains [OPEN DECISION].",
     ],
   },
   {
     id: "evt-arcade-qualifiers",
-    title: "Campus Arcade Sprint Live Window",
+    title: "Event 3",
     category: "Tournament",
     status: "live",
-    dateLabel: "Fest Day 2 (Illustrative Date)",
+    dateLabel: "Fest Day 2 (Illustrative)",
     timeLabel: "14:00 – 17:30 IST",
-    venue: "Student Activity Atrium & Digital Arena",
-    shortDescription:
-      "Mid-fest booth session where players meet at the atrium, discover Campus QRs, and play mini-games.",
+    venue: "Student Activity Atrium",
+    shortDescription: "Open atrium booth window for live mini-game runs and Q&A.",
     overview:
-      "Active mid-festival meetup hub inside the Student Activity Atrium. Students explore campus corridors for Quest QR unlocks, test mini-game setups, and follow live team momentum.",
+      "Mid-fest booth session in the Student Activity Atrium to test mini-games, scan nearby Quest QRs, and ask staff questions.",
     imageSrc: "/assets/game-tower-stack.svg",
     isFeatured: false,
-    ticketRequirementLabel: "Open Student Entry (Illustrative)",
+    ticketRequirementLabel: "Open Entry (No Ticket Required)",
     linkedRewardIds: [],
     schedule: [
       {
         id: "slot-arc-1",
         timeLabel: "14:00 IST",
-        title: "Atrium Booths & Mini-Game Briefing Open",
-        note: "Walk up to any booth to view rules or try mini-games in Arena.",
+        title: "Booths & Help Desk Open",
+        note: "Drop in for Rules help or Arena practice.",
       },
       {
         id: "slot-arc-2",
         timeLabel: "16:00 IST",
-        title: "Mid-Day Team Standing Update",
-        note: "Unofficial stage callout celebrating active team contributors.",
+        title: "Mid-Day Standings Update",
+        note: "Atrium leaderboard check-in.",
       },
     ],
     highlights: [
-      "Open access to all students regardless of unlocked Quest Level.",
-      "Live organizer Q&A booth for Rules & Game Store questions.",
+      "Open entry at any Quest Level.",
+      "On-site organizer booth for Quest QR and Store help.",
     ],
     instructions: [
-      "No Store Event Ticket required for general atrium walkthroughs (illustrative).",
-      "Official Competition Points still require unlocking Campus Quest QRs prior to play.",
+      "No Store ticket needed for atrium walkthroughs.",
+      "Scan Campus Quest QRs before playing for Official Points.",
     ],
   },
   {
     id: "evt-design-jam",
-    title: "Character Lore & Indie Game Design Jam",
+    title: "Event 4",
     category: "Workshop",
     status: "completed",
-    dateLabel: "Fest Day 1 (Illustrative Date)",
+    dateLabel: "Fest Day 1 (Illustrative)",
     timeLabel: "10:30 – 13:00 IST",
-    venue: "Seminar Room 2B (Illustrative Campus Venue)",
-    shortDescription:
-      "Opening-day creative session exploring comic-panel UI craft, character silhouettes, and game loops.",
+    venue: "Seminar Room 2B",
+    shortDescription: "Completed Day 1 workshop covering game design and playtesting.",
     overview:
-      "Completed opening-day workshop covering character design sketches, arcade difficulty balancing, and festival quest storytelling with student creators.",
+      "Completed opening-day workshop covering arcade difficulty balance, visual craft, and playtesting.",
     imageSrc: "/assets/char-weaver.svg",
     isFeatured: false,
-    ticketRequirementLabel: "Completed Session (Archive)",
+    ticketRequirementLabel: "Completed Session",
     linkedRewardIds: [],
     schedule: [
       {
         id: "slot-jam-1",
         timeLabel: "10:30 IST",
-        title: "Character Archetypes & Comic Framing",
-        note: "Concluded session exploring bold outline visual design.",
+        title: "UI & Game Loop Workshop",
+        note: "Concluded opening session.",
       },
       {
         id: "slot-jam-2",
         timeLabel: "12:00 IST",
-        title: "Playtest & Critique Circle",
-        note: "Concluded peer review of early arcade mechanics.",
+        title: "Playtest Feedback Round",
+        note: "Concluded peer playtest.",
       },
     ],
     highlights: [
-      "Hands-on walkthrough of fantasy character emblems and restrained Comic-Con panels.",
-      "Archived showcase materials remain open for browsing.",
+      "Arcade difficulty and visual feedback review.",
+      "Archived session kept visible for schedule completeness.",
     ],
     instructions: [
-      "This session has concluded and is displayed for Completed event status coverage.",
+      "Session completed (shown for Completed event filter state).",
     ],
   },
 ];
@@ -248,13 +236,13 @@ export function findEventForInventoryTicket(
   }
 
   const normalizedTitle = item.title.toLowerCase();
-  if (normalizedTitle.includes("night arena")) {
+  if (normalizedTitle.includes("ticket 2")) {
     return (
       ILLUSTRATIVE_EVENTS.find((event) => event.id === "evt-night-arena") ??
       null
     );
   }
-  if (normalizedTitle.includes("showcase") || normalizedTitle.includes("finale")) {
+  if (normalizedTitle.includes("ticket 1") || normalizedTitle.includes("ticket 3")) {
     return (
       ILLUSTRATIVE_EVENTS.find((event) => event.id === "evt-finale-showcase") ??
       null

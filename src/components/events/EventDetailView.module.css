@@ -19,24 +19,24 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-official);
+  color: var(--action-text);
 }
 
 .backLink {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--action-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .backLink:hover {
-  color: var(--text-primary);
+  color: var(--action-primary-hover);
 }
 
 .title {
@@ -132,7 +132,7 @@
 .ownedMeta {
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
 }
 
 .panelInner {
@@ -175,7 +175,7 @@
   font-family: var(--font-mono);
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--currency-official);
+  color: var(--action-text);
 }
 
 .slotBody {
@@ -251,7 +251,7 @@
 
 .ticketOptionMeta {
   font-size: 0.84rem;
-  color: var(--currency-redeemable);
+  color: var(--action-text);
   font-family: var(--font-mono);
 }
 
