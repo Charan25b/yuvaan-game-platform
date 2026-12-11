@@ -176,8 +176,7 @@ export function LeaderboardsView() {
               <RanksIcon style={{ width: 28, height: 28, color: "var(--currency-official-border)" }} />
               <h2 className={styles.emptyTitle}>No Official Standings Yet</h2>
               <p className={styles.emptyBody}>
-                Individual leaderboard entries will appear once students complete credited runs
-                after unlocking Level 1 campus QR codes.
+                No Official standings yet. Scan Level 1 QR and complete credited runs to rank.
               </p>
               <ButtonLink href="/arena" size="sm" variant="primary">
                 Visit Game Arena

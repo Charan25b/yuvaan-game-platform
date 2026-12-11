@@ -73,8 +73,7 @@ export function RulesView() {
 
       <ComicPanelCard>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-          <RuleSectionBlock spec={rulesSections.quest} isFirst />
-          <RuleSectionBlock spec={rulesSections.levels} />
+          <RuleSectionBlock spec={rulesSections.gettingStarted} isFirst />
 
           <section
             id={rulesPointSystems.sectionId}
@@ -129,8 +128,11 @@ export function RulesView() {
             </p>
           </section>
 
+          <RuleSectionBlock spec={rulesSections.levels} />
+          <RuleSectionBlock spec={rulesSections.games} />
           <RuleSectionBlock spec={rulesSections.competition} />
           <RuleSectionBlock spec={rulesSections.store} />
+          <RuleSectionBlock spec={rulesSections.events} />
 
           <div className={styles.footerActions}>
             <ButtonLink href="/arena" variant="primary">

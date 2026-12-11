@@ -52,10 +52,10 @@ export function ArenaView() {
 
   if (!isAuthenticated) {
     eligibilityBadgeTone = "qr-ready";
-    eligibilityText = "Guest preview — sign in to save Official & Redeemable Points";
+    eligibilityText = "Guest preview — sign in to save Official & Store Points";
   } else if (isLevelZero) {
     eligibilityBadgeTone = "qr-ready";
-    eligibilityText = "Level 0: 0 Official Points until Level 1 QR scan (Redeemable active)";
+    eligibilityText = "Level 0: 0 Official Points until Level 1 QR scan (Store Points active)";
   } else if (isCapReached) {
     eligibilityBadgeTone = "qr-ready";
     eligibilityText = "Official cap reached — scan next QR for Official Points";
@@ -75,8 +75,8 @@ export function ArenaView() {
       <header className={styles.header}>
         <h1 className={styles.title}>Game Arena</h1>
         <p className={styles.subtitle}>
-          Every mini-game is open to play at any level. Unlock campus QR levels to enable
-          and expand Official Competition Points.
+          Every mini-game is open at any level. Scan campus QRs to unlock and expand
+          Official Competition Points.
         </p>
       </header>
 

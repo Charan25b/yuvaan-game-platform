@@ -6,18 +6,18 @@ import type {
 } from "@/types/platform";
 
 export const STORE_COPY = {
-  eyebrow: "Yuvaan Game Store",
-  title: "Game Store & Rewards",
+  eyebrow: "Game Store",
+  title: "Game Store",
   subtitle:
-    "Redeem earned Redeemable Game Points for Yuvaan merchandise, sponsor perks, coupons, and event passes. Open at every level—no QR unlocks required.",
+    "Spend Redeemable Game Points on merch, sponsor perks, coupons, and event passes. Open at every level.",
   officialExclusionNote:
-    "Official Competition Points and Decorative / Showcase Score can never be spent in the Game Store. Only Redeemable Game Points apply.",
+    "Store Points only — Official Competition Points and Showcase scores cannot be spent here.",
   catalogueDisclaimer:
-    "Reward point prices, availability labels, rupee placeholders, and redemption rules are illustrative mock fixtures ([OPEN DECISION]).",
+    "Prices, stock labels, and redemption limits are mock placeholders ([OPEN DECISION]).",
   realMoneyDisclaimer:
-    "Real-money checkout is a frontend placeholder only ([OPEN DECISION]). No Razorpay widget or real payment is processed.",
+    "Cash checkout is a UI placeholder only ([OPEN DECISION]); no payment is processed.",
   ticketDisclaimer:
-    "Redeemed Event Tickets appear inside My Profile -> Inventory Overview as placeholder passes without QR code generation.",
+    "Redeemed Event Tickets appear in My Profile Inventory (placeholder pass, no QR generated).",
 } as const;
 
 export const STORE_CATEGORIES: { id: StoreCategoryId; label: string }[] = [
@@ -34,12 +34,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Merch Item 1",
     category: "merchandise",
     categoryLabel: "Yuvaan Merchandise",
-    shortDescription:
-      "Midweight Yuvaan fest pullover stamped with a geometric platform emblem.",
+    shortDescription: "Official fest pullover. Redeem with Store Points or cash placeholder.",
     details: [
-      "Redeemable exclusively with Redeemable Game Points or placeholder cash option (illustrative).",
-      "Campus merch desk pickup size confirmation handled after final store rules ([OPEN DECISION]).",
-      "Limit rules and final stock allocation remain undecided ([OPEN DECISION]).",
+      "Pickup booth and sizing confirmation pending final store rules ([OPEN DECISION]).",
     ],
     imageSrc: "/assets/store-merch.svg",
     redeemableCost: 550,
@@ -54,11 +51,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Merch Item 2",
     category: "merchandise",
     categoryLabel: "Yuvaan Merchandise",
-    shortDescription:
-      "Collector metallic crest pin inspired by provisional Team 1 insignia.",
+    shortDescription: "Team 1 enamel pin. Currently out of stock (mock).",
     details: [
-      "Currently marked Out of Stock in this mock store fixture for availability state testing.",
-      "Neither Redeemable Game Points nor placeholder orders can claim out-of-stock rewards.",
+      "Out-of-stock test item — cannot be redeemed with Store Points or placeholder checkout.",
     ],
     imageSrc: "/assets/store-merch.svg",
     redeemableCost: 90,
@@ -73,11 +68,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Sponsor Reward 1",
     category: "sponsor",
     categoryLabel: "Sponsor Rewards",
-    shortDescription:
-      "Single beverage reward token redeemable at a festival sponsor kiosk.",
+    shortDescription: "Single beverage pass at the festival sponsor stall.",
     details: [
-      "Available immediately starting from Level 0 (no QR unlocking required).",
-      "Physical stall redemption procedure and daily cap remain [OPEN DECISION].",
+      "Available from Level 0; booth pickup limits remain [OPEN DECISION].",
     ],
     imageSrc: "/assets/store-sponsor.svg",
     redeemableCost: 140,
@@ -92,11 +85,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Sponsor Reward 2",
     category: "sponsor",
     categoryLabel: "Sponsor Rewards",
-    shortDescription:
-      "Sponsor partner discount token for accessories showcased at the Arena booth.",
+    shortDescription: "20% partner accessory discount at the sponsor booth.",
     details: [
-      "Limited mock quantity remaining during fest preview.",
-      "Sponsor terms and booth verification rules remain [OPEN DECISION].",
+      "Limited mock stock; sponsor booth terms remain [OPEN DECISION].",
     ],
     imageSrc: "/assets/store-sponsor.svg",
     redeemableCost: 280,
@@ -111,12 +102,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Coupon 1",
     category: "coupons",
     categoryLabel: "Coupons",
-    shortDescription:
-      "Applies an illustrative ₹150 discount toward selected official fest merchandise at campus booths.",
+    shortDescription: "₹150 off selected fest merchandise at campus booths.",
     details: [
-      "Accessible at any player level using Redeemable Game Points.",
-      "Adds a mock Merch Coupon entry into My Profile -> Inventory Overview.",
-      "Minimum cart rules and stacking remain [OPEN DECISION].",
+      "Logs to Profile Inventory; minimum spend and stacking rules remain [OPEN DECISION].",
     ],
     imageSrc: "/assets/store-coupon.svg",
     redeemableCost: 120,
@@ -131,11 +119,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Coupon 2",
     category: "coupons",
     categoryLabel: "Coupons",
-    shortDescription:
-      "Illustrative meal voucher valid across participating student food court stalls.",
+    shortDescription: "Meal combo voucher for participating campus food stalls.",
     details: [
-      "Spend Redeemable Game Points only; Official Competition Points never decrease.",
-      "Final participating stalls and validity window remain [OPEN DECISION].",
+      "Logs to Profile Inventory; participating stalls and expiry remain [OPEN DECISION].",
     ],
     imageSrc: "/assets/store-coupon.svg",
     redeemableCost: 180,
@@ -150,12 +136,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Ticket 1",
     category: "tickets",
     categoryLabel: "Event Tickets",
-    shortDescription:
-      "Priority student seating entry pass linked to Event 1.",
+    shortDescription: "Priority auditorium seating pass for Event 1.",
     details: [
-      "Adds an Event Ticket entry directly to My Profile -> Inventory Overview.",
-      "Does NOT generate a ticket QR code in this frontend-only phase ([OPEN DECISION]).",
-      "Supports both Redeemable Game Points and an illustrative real-money placeholder.",
+      "Adds a pass to My Tickets & Inventory; gate QR issuance is deferred ([OPEN DECISION]).",
     ],
     imageSrc: "/assets/store-ticket.svg",
     redeemableCost: 320,
@@ -170,11 +153,9 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     title: "Ticket 2",
     category: "tickets",
     categoryLabel: "Event Tickets",
-    shortDescription:
-      "Priority entry ticket linked to Event 2 and evening stage access.",
+    shortDescription: "Priority entry pass for Event 2 at the main stage.",
     details: [
-      "Limited mock release for high-balance Redeemable Game Point earners or placeholder checkout.",
-      "Ticket verification and QR pass issuance remain [OPEN DECISION].",
+      "Limited mock stock; adds a pass to My Tickets (gate QR deferred [OPEN DECISION]).",
     ],
     imageSrc: "/assets/store-ticket.svg",
     redeemableCost: 600,

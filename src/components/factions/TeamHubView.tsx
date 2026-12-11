@@ -103,13 +103,12 @@ function TeamHubViewInner() {
               <BadgePill tone="info">Guest Preview</BadgePill>
               <h2 className={styles.bannerTitle}>Explore Campus Teams</h2>
               <p className={styles.bannerBody}>
-                You can browse team overviews, provisional character pairings, combined Official
-                Points, and Top 3 highlights below. Sign in to view complete member rosters and
-                personal team standing.
+                Browse team standings, provisional character pairings, and Top 3 highlights below.
+                Sign in to view full member rosters.
               </p>
             </div>
             <ButtonLink href="/auth" variant="primary" size="sm">
-              Log In to View Complete Rosters
+              Sign In for Full Rosters
             </ButtonLink>
           </div>
         </ComicPanelCard>
@@ -126,8 +125,7 @@ function TeamHubViewInner() {
                 {snapshot.player.characterName
                   ? ` (${snapshot.player.characterName})`
                   : ""}{" "}
-                is not assigned to a team yet. Character selection does not permanently lock a
-                team—you can explore all teams below and earn Redeemable Game Points in the Arena.
+                is awaiting team assignment. Browse teams below or play in the Arena to earn Store Points.
               </p>
             </div>
             <div className={styles.bannerActions}>

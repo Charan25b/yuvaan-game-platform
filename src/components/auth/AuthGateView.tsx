@@ -141,7 +141,7 @@ export function AuthGateView() {
           <div ref={bodyRef} className={styles.stack}>
             <div className={styles.headingBlock}>
               <div>
-                <BadgePill tone="info">Mock Student Gate</BadgePill>
+                <BadgePill tone="info">Student Access</BadgePill>
               </div>
               <h1 className={styles.title}>
                 {mode === "login"
@@ -152,10 +152,10 @@ export function AuthGateView() {
               </h1>
               <p className={styles.subtitle}>
                 {mode === "login"
-                  ? "Sign in to continue your Yuvaan 2027 campus progress."
+                  ? "Sign in to continue your Yuvaan 2027 progress."
                   : mode === "register"
-                    ? "Start at Level 0 with full access to every mini-game."
-                    : "Enter your college email to simulate credential recovery."}
+                    ? "Start at Level 0 with access to every mini-game."
+                    : "Enter your email to simulate password recovery."}
               </p>
             </div>
 

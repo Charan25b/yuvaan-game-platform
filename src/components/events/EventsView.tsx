@@ -84,12 +84,11 @@ export function EventsView() {
           <div className={styles.emptyWrap}>
             <BadgePill tone="warning">Schedule Pending</BadgePill>
             <h2 className={styles.sectionTitle}>
-              No Yuvaan Events Published Yet
+              No Events Published Yet
             </h2>
             <p className={styles.cardDesc}>
-              The illustrative festival schedule is currently empty in this
-              preview state. Check My Tickets or visit the Game Store to inspect
-              other rewards.
+              No events are listed in this preview. Check My Tickets or visit the
+              Game Store.
             </p>
             <div className={styles.actionsRow}>
               <ButtonLink href="/tickets" variant="primary" size="sm">
@@ -108,7 +107,7 @@ export function EventsView() {
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Featured Event</h2>
                 <span className={styles.sectionHint}>
-                  Illustrative stage spotlight ([OPEN DECISION])
+                  Illustrative spotlight ([OPEN DECISION])
                 </span>
               </div>
 

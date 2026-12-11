@@ -88,8 +88,7 @@ export async function simulateMockQrProbe(
   if (forceFailure || isDevScanErr) {
     return {
       status: "scanning-error",
-      message:
-        "Unable to read campus QR (simulated scan error). Check alignment and try again.",
+      message: "Scan failed (simulated error). Realign the QR code or try manual entry.",
     };
   }
 
@@ -442,14 +441,11 @@ export function buildMockRunOutcome(
       runMode: "decorative",
       rawRunScore,
       officialStatusLabel: "0 pts (Sign In Required)",
-      officialDetail:
-        "Logged-out runs cannot earn Official Competition Points. Log in and scan a campus QR first.",
+      officialDetail: "Log in and unlock a Quest Level first to earn Official Points.",
       redeemableStatusLabel: "0 pts (Sign In Required)",
-      redeemableDetail:
-        "Logged-out runs cannot earn Redeemable Game Points.",
-      decorativeStatusLabel: `${formattedScore} Preview Score`,
-      decorativeDetail:
-        "Guest Decorative preview only — sign in to save personal progress.",
+      redeemableDetail: "Log in to earn Store Points on credited runs.",
+      decorativeStatusLabel: `${formattedScore} Showcase Score`,
+      decorativeDetail: "Free guest preview — sign in to save progress.",
       needsQrScan: false,
       nextQrLevel: null,
       creditsRemainingAfterRun: 0,
@@ -460,15 +456,12 @@ export function buildMockRunOutcome(
     return {
       runMode: "decorative",
       rawRunScore,
-      officialStatusLabel: "0 pts (Decorative Mode)",
-      officialDetail:
-        "Decorative runs earn 0 Official Competition Points and consume 0 Game Credits.",
-      redeemableStatusLabel: "0 pts (Decorative Mode)",
-      redeemableDetail:
-        "Decorative runs earn 0 Redeemable Game Points.",
+      officialStatusLabel: "0 pts (Decorative)",
+      officialDetail: "Free play — uses 0 Credits and earns 0 Official Points.",
+      redeemableStatusLabel: "0 pts (Decorative)",
+      redeemableDetail: "Free play — earns 0 Store Points.",
       decorativeStatusLabel: `${formattedScore} Showcase Score`,
-      decorativeDetail:
-        "Recorded as a Decorative / Showcase Score run only (balances unchanged).",
+      decorativeDetail: "Practice score only (balances unchanged).",
       needsQrScan: levelInfo.currentLevel === 0 || levelInfo.isCapReached,
       nextQrLevel:
         levelInfo.currentLevel === 0 || levelInfo.isCapReached ? nextQrLevel : null,
@@ -476,23 +469,21 @@ export function buildMockRunOutcome(
     };
   }
 
-  let officialStatusLabel = `Eligible (Mock Credited — LVL ${levelInfo.currentLevel})`;
-  let officialDetail = `Credited attempt finished with ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room open (LVL ${levelInfo.currentLevel}). Exact point calculation remains [OPEN DECISION].`;
+  let officialStatusLabel = `Eligible (LVL ${levelInfo.currentLevel})`;
+  let officialDetail = `Credited run finished with ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room open (rate [OPEN DECISION]).`;
   let needsQrScan = false;
 
   if (levelInfo.currentLevel === 0) {
     officialStatusLabel = "0 pts (Level 0)";
-    officialDetail =
-      "Level 0 runs earn 0 Official Competition Points. Return to Arena and scan a Level 1 QR before playing.";
+    officialDetail = "Level 0 earns 0 Official Points. Scan Level 1 QR in Arena before playing.";
     needsQrScan = true;
   } else if (levelInfo.isCapReached) {
     officialStatusLabel = "0 pts (Cap Reached)";
-    officialDetail = `LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Return to Arena to scan Level ${nextQrLevel} QR.`;
+    officialDetail = `LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) full. Scan Level ${nextQrLevel} QR in Arena.`;
     needsQrScan = true;
   } else if (levelInfo.officialScoreCap === null) {
-    officialStatusLabel = "Eligible (Mock Credited — Uncapped)";
-    officialDetail =
-      "Credited attempt finished at Level 6 (uncapped Official Competition eligibility). Exact scoring formula remains [OPEN DECISION].";
+    officialStatusLabel = "Eligible (Uncapped)";
+    officialDetail = "Credited run finished at Level 6 (uncapped Official eligibility, rate [OPEN DECISION]).";
   }
 
   return {
@@ -501,11 +492,9 @@ export function buildMockRunOutcome(
     officialStatusLabel,
     officialDetail,
     redeemableStatusLabel: "Eligible (Credited Run)",
-    redeemableDetail:
-      "Credited attempt finished (QR unlocking not required). Final Redeemable Game Points earning rate remains [OPEN DECISION].",
-    decorativeStatusLabel: `${formattedScore} Raw Run Score`,
-    decorativeDetail:
-      "Raw in-run showcase score from this temporary mock test session.",
+    redeemableDetail: "Credited run finished — Store Points require no QR lock (rate [OPEN DECISION]).",
+    decorativeStatusLabel: `${formattedScore} Raw Score`,
+    decorativeDetail: "Raw score recorded for this run.",
     needsQrScan,
     nextQrLevel: needsQrScan ? nextQrLevel : null,
     creditsRemainingAfterRun: availableCredits,
@@ -598,7 +587,7 @@ export async function simulateMockStoreRedemption(
 
   return {
     status: "success",
-    message: `Placeholder real-money order initiated for ${reward.title} (₹${formatNumber(reward.illustrativeCashPriceInr)}, no real payment processed) and logged in your Profile Inventory.`,
+    message: `Simulated cash order logged for ${reward.title} (₹${formatNumber(reward.illustrativeCashPriceInr)}, no payment processed).`,
     updatedRedeemablePoints: snapshot.balances.redeemablePoints,
     newInventoryItem: placeholderItem,
   };

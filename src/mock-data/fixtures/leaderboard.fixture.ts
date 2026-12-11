@@ -11,17 +11,17 @@ import type {
 } from "@/types/platform";
 
 export const LEADERBOARDS_PAGE_COPY = {
-  eyebrow: "Official Competition Standings",
+  eyebrow: "Official Standings",
   title: "Leaderboards",
   subtitle:
-    "Rankings are determined strictly by Official Competition Points. Redeemable Game Points and Decorative / Showcase Scores never count toward standings.",
+    "Ranked strictly by Official Competition Points. Store Points and Showcase scores do not affect rank.",
   topSliceSize: 10,
   tieBreakerNote:
-    "Mock tie-breaking uses alphabetical handle order as a deterministic placeholder. Official competition tie-breaking and team normalization formulas remain [OPEN DECISION].",
+    "Mock ties break alphabetically by handle (official tie-breaker [OPEN DECISION]).",
   teamConsistencyNote:
-    "Illustrative statistics: Team totals equal the direct sum of their listed members' Official Competition Points (zero multipliers or weighting applied).",
+    "Team totals sum listed members' Official Points directly (zero multipliers).",
   publicVisibilityNote:
-    "Only public competition identity fields appear here; Redeemable Game Points and account details remain private.",
+    "Only competition fields are public; Store Points and private details stay hidden.",
 } as const;
 
 /**

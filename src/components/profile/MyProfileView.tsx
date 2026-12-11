@@ -89,8 +89,7 @@ export function MyProfileView() {
             <BadgePill tone="warning">Signed Out</BadgePill>
             <h2 className={styles.sectionTitle}>Sign In to View Your Profile</h2>
             <p className={styles.mutedBody}>
-              Your Redeemable Game Points, Available Game Credits, private
-              account contact, inventory overview, and full achievement tracker
+              Store Points, Game Credits, account contact, inventory, and badges
               are visible only while signed in.
             </p>
             <div className={styles.actionsRow}>
@@ -122,8 +121,7 @@ export function MyProfileView() {
           <div>
             <h1 className={styles.title}>My Profile</h1>
             <p className={styles.mutedBody}>
-              Authenticated player identity, balances, progression, statistics,
-              inventory, and private account details.
+              Balances, level progress, game stats, inventory, and badges.
             </p>
           </div>
 
@@ -437,7 +435,7 @@ export function MyProfileView() {
       <ComicPanelCard>
         <div className={styles.panelInner}>
           <div className={styles.panelHeader}>
-            <h2 className={styles.sectionTitle}>Achievements</h2>
+            <h2 className={styles.sectionTitle}>Badges</h2>
             <BadgePill tone={earnedCount > 0 ? "success" : "default"}>
               {earnedCount} / {pub.achievements.length} Earned
             </BadgePill>
@@ -445,7 +443,7 @@ export function MyProfileView() {
 
           {earnedCount === 0 ? (
             <div className={styles.emptyNotice}>
-              No achievements unlocked yet. Upcoming milestones are listed below.
+              No badges earned yet. Milestones appear below.
             </div>
           ) : null}
 

@@ -68,32 +68,32 @@ export function PreGameDrawer({
 
   let officialStatus = `Eligible — ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room left (LVL ${levelInfo.currentLevel})`;
   let redeemableStatus =
-    "Eligible — earned from credited attempts without requiring QR unlocking.";
+    "Eligible — earned on credited runs (no QR needed).";
   let decorativeStatus =
-    "Active during play — records your in-game run score alongside earned points.";
+    "Active during play — tracks your live run score.";
 
   if (!isAuthenticated) {
     officialStatus =
-      "Log in required — official competition scoring requires an authenticated, credited run and QR level eligibility.";
+      "Sign in required — needs a credited run and QR level eligibility.";
     redeemableStatus =
-      "Log in required — redeemable rewards require a signed-in, credited attempt.";
+      "Sign in required — needs a credited run.";
     decorativeStatus =
-      "Log in to save personal progress and unlock credited or decorative runs.";
+      "Sign in to save personal bests and credited runs.";
   } else if (!hasCredits) {
     officialStatus =
-      "0 pts this run — Official Competition Points require a credit-backed attempt and QR eligibility.";
+      "0 pts this run — needs 1 Game Credit and QR level eligibility.";
     redeemableStatus =
-      "0 pts this run — Redeemable Game Points require a credit-backed attempt.";
+      "0 pts this run — needs 1 Game Credit.";
     decorativeStatus =
-      "Active — uncredited runs produce Decorative / Showcase Score only.";
+      "Active — free play awards Showcase Score only.";
   } else if (isLevelZero) {
     officialStatus =
-      "0 pts this run — Level 0 requires scanning Level 1 QR before play to unlock Official Competition Points.";
+      "0 pts this run — scan Level 1 QR before playing for Official Points.";
   } else if (isCapReached) {
-    officialStatus = `0 pts room left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR to raise cap.`;
+    officialStatus = `0 pts left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR.`;
   } else if (isUncapped) {
     officialStatus =
-      "Eligible — Level 6 unlocked (Official Competition Points are uncapped).";
+      "Eligible — Level 6 (uncapped Official Points).";
   }
 
   return (
@@ -166,17 +166,17 @@ export function PreGameDrawer({
           <div className={styles.creditLabel}>
             <span className={styles.creditTitle}>
               {!isAuthenticated
-                ? "Sign In Required for Credited Play"
+                ? "Sign In for Credited Play"
                 : hasCredits
-                  ? "Credited Attempt (Consumes 1 Credit)"
-                  : "0 Credits — Decorative Mode Only"}
+                  ? "Credited Run (Uses 1 Credit)"
+                  : "0 Credits — Free Play Only"}
             </span>
             <span className={styles.creditSub}>
               {!isAuthenticated
-                ? "Log in to save progress and participate in credited gameplay."
+                ? "Log in to spend Game Credits and save progress."
                 : hasCredits
-                  ? "Starting this run uses 1 of your available playable attempts."
-                  : "All games stay playable without credits, yielding Decorative Score only."}
+                  ? "Uses 1 credit · Counts toward eligible Official & Store Points."
+                  : "Free play · Showcase score only (no points earned)."}
             </span>
           </div>
           <span className={styles.creditsValue}>

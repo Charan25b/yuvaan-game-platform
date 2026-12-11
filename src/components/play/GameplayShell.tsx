@@ -241,15 +241,15 @@ export function GameplayShell({
   let officialLaunchNotice = "";
   if (!isAuthenticated) {
     officialLaunchNotice =
-      "Guest Preview: Official & Redeemable Points require logging in.";
+      "Guest preview: sign in to earn Official and Store Points.";
   } else if (urlForcedDecorative || availableCredits <= 0) {
     officialLaunchNotice =
-      "Decorative Mode earns 0 Official Competition Points and 0 Redeemable Game Points.";
+      "Free play earns 0 Official Points and 0 Store Points.";
   } else if (levelInfo.currentLevel === 0) {
     officialLaunchNotice =
-      "Level 0: 0 Official Competition Points this run (return to Arena to scan Level 1 QR). Redeemable Game Points still active.";
+      "Level 0: 0 Official Points this run (scan Level 1 QR in Arena). Store Points active.";
   } else if (levelInfo.isCapReached) {
-    officialLaunchNotice = `LVL ${levelInfo.currentLevel} cap reached (0 Official pts room left — scan Level ${nextQrLevel} QR in Arena). Redeemable Game Points still active.`;
+    officialLaunchNotice = `LVL ${levelInfo.currentLevel} cap reached (scan Level ${nextQrLevel} QR in Arena). Store Points active.`;
   } else if (levelInfo.officialScoreCap === null) {
     officialLaunchNotice =
       "Level 6 Uncapped: Credited attempt eligible for Official & Redeemable Points.";
@@ -368,12 +368,12 @@ export function GameplayShell({
 
             <p className={styles.centerBody}>
               {!isAuthenticated
-                ? "Logged-out players cannot start credited attempts. Sign in to spend Game Credits and earn points, or open a Decorative preview run."
+                ? "Sign in to spend Game Credits and earn points, or launch a Free Play preview."
                 : urlForcedDecorative
-                  ? "Opened from a Decorative URL. Starting this run consumes 0 Game Credits and earns 0 Official or Redeemable Points."
+                  ? "Free Play URL (?mode=decorative): 0 credits used, showcase score only."
                   : availableCredits <= 0
-                    ? "You currently have 0 Game Credits. Mini-games stay accessible in Decorative Mode with 0 Official and 0 Redeemable Points."
-                    : `Starting this attempt consumes exactly 1 Game Credit (currently ${availableCredits} available).`}
+                    ? "0 Game Credits left. Free play stays open with showcase score only."
+                    : `Uses 1 Game Credit (${availableCredits} available).`}
             </p>
 
             <div className={styles.eligibilityNote}>{officialLaunchNotice}</div>
@@ -514,15 +514,15 @@ export function GameplayShell({
                   <p className={styles.overlayBody}>
                     {confirmAction === "exit"
                       ? activeRunMode === "credited"
-                        ? "Exiting forfeits your current credited attempt and returns to the Arena."
-                        : "Leave this Decorative Mode run and return to the Arena."
+                        ? "Leaving ends this credited run and returns to the Arena."
+                        : "Leave this Free Play run and return to the Arena."
                       : nextRestartMode === "credited"
-                        ? `Restarting forfeits this run and starts a new credited attempt using 1 Credit (${availableCredits} remaining).`
+                        ? `Restarting ends this run and uses 1 Credit (${availableCredits} left).`
                         : !isAuthenticated
-                          ? "Restarting forfeits this run and launches a new Guest Decorative preview."
+                          ? "Restarting begins a new Guest Free Play run."
                           : urlForcedDecorative
-                            ? "Restarting in Decorative Mode (?mode=decorative) — uses 0 Credits."
-                            : "You have 0 Game Credits remaining — the next attempt starts in Decorative Mode."}
+                            ? "Restarting in Free Play (?mode=decorative) — uses 0 Credits."
+                            : "0 Game Credits left — next run starts in Free Play Mode."}
                   </p>
                   <div className={styles.overlayActions}>
                     {confirmAction === "exit" ? (

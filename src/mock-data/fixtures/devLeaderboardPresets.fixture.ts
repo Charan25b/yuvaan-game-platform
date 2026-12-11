@@ -547,6 +547,28 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
       "tower-stack": { personalBestScore: 760, runsLogged: 5, creditedRuns: 4, decorativeRuns: 1 },
       "quick-tap": { personalBestScore: 540, runsLogged: 4, creditedRuns: 3, decorativeRuns: 1 },
     },
+    initialInventoryOverride: [
+      {
+        id: "inv-stress-coupon-long",
+        rewardId: "coupon-merch-150",
+        title: "Sponsor Coupon: ₹150 Off Official Fest Merchandise Booth",
+        category: "Merch Coupon",
+        statusLabel: "Ready in Inventory",
+        acquisitionMethod: "mock-seed",
+        acquiredAtLabel: "Dev Stress Item",
+        detailNote: "Dev-only realistic long coupon title stress test.",
+      },
+      {
+        id: "inv-stress-merch-long",
+        rewardId: "merch-hoodie-credit",
+        title: "Limited Edition Heavyweight Yuvaan 2027 Campus Pullover",
+        category: "Yuvaan Merchandise",
+        statusLabel: "Mock Item",
+        acquisitionMethod: "mock-seed",
+        acquiredAtLabel: "Dev Stress Item",
+        detailNote: "Dev-only realistic long reward title stress test.",
+      },
+    ],
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,

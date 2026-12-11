@@ -83,11 +83,10 @@ export function MyTicketsView() {
         <ComicPanelCard>
           <div className={styles.stateWrap}>
             <BadgePill tone="default">0 Event Tickets</BadgePill>
-            <h2 className={styles.sectionTitle}>No Event Tickets Acquired Yet</h2>
+            <h2 className={styles.sectionTitle}>No Event Tickets Yet</h2>
             <p className={styles.mutedBody}>
-              Acquire Event Tickets in the Game Store using Redeemable Game
-              Points (or placeholder cash checkout). Any redeemed event pass
-              automatically appears here and inside your Profile Inventory.
+              Redeem Event Tickets in the Game Store using Store Points. Acquired
+              passes appear here and in your Profile Inventory.
             </p>
             <div className={styles.actionsRow}>
               <ButtonLink href="/store" variant="redeemable" size="sm">

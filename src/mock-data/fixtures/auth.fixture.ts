@@ -5,9 +5,7 @@
 export const MOCK_AUTH_CONFIG = {
   approvedDomains: ["iiitg.ac.in"],
   emailPlaceholder: "student@iiitg.ac.in",
-  domainHint:
-    "Illustrative mock check accepts @iiitg.ac.in (final approved college domains remain TBD).",
-  authMethodNote:
-    "Mock preview — final verification method (password, OTP, or SSO) is configurable.",
+  domainHint: "Accepts @iiitg.ac.in in preview (final domains [OPEN DECISION]).",
+  authMethodNote: "Mock login — final verification method is configurable.",
   demoReturningEmail: "player18@iiitg.ac.in",
 } as const;

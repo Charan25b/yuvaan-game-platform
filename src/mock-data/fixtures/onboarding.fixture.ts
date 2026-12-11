@@ -32,33 +32,29 @@ export const MOCK_CHARACTER_OPTIONS: FantasyCharacterOption[] = [
   {
     id: "kaelen",
     name: "Character A",
-    archetype: "Agile Explorer",
-    shortDescription:
-      "Fast-moving campus trailblazer built for rapid arcade streaks and tight timings.",
+    archetype: "Runner Style",
+    shortDescription: "Cosmetic runner identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-runner.svg",
   },
   {
     id: "lyra",
     name: "Character B",
-    archetype: "Arcane Tactician",
-    shortDescription:
-      "Sharp-eyed strategist drawn to hidden campus QR clues and calculated runs.",
+    archetype: "Seeker Style",
+    shortDescription: "Cosmetic seeker identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-weaver.svg",
   },
   {
     id: "vorn",
     name: "Character C",
-    archetype: "Steadfast Defender",
-    shortDescription:
-      "Resilient contender who stays composed under high-pressure arena rounds.",
+    archetype: "Defender Style",
+    shortDescription: "Cosmetic defender identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-guard.svg",
   },
   {
     id: "nyx",
     name: "Character D",
-    archetype: "Night Seeker",
-    shortDescription:
-      "Curious wanderer tracking late-night campus quests and new store drops.",
+    archetype: "Scout Style",
+    shortDescription: "Cosmetic scout identity card (no gameplay stats or bonuses).",
     artworkSrc: "/assets/char-scout.svg",
   },
 ];
@@ -74,4 +70,4 @@ export const MOCK_TAKEN_HANDLES = [
 ] as const;
 
 export const ONBOARDING_FACTION_NOTE =
-  "Team assignment is paused pending final Yuvaan team rules. You will join as Team Pending without losing Level 0 progress.";
+  "Team assignment rules remain [OPEN DECISION]. New passes join as Team Pending.";

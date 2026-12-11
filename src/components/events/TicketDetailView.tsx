@@ -137,13 +137,11 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
             style={{ width: 34, height: 34, color: "var(--surface-voucher-text)" }}
           />
           <div className={styles.qrStubLabel}>
-            Future Venue Entry QR Placeholder
+            Venue Entry QR Placeholder
           </div>
           <p className={styles.qrStubSub}>
-            Intended strictly for physical venue gate entry upon final festival
-            rollout. Real QR code generation, gate verification, and venue
-            scanning are not active in this frontend-only phase ([OPEN
-            DECISION]).
+            For physical gate entry after launch. Real gate QR generation and
+            scanning are inactive ([OPEN DECISION]).
           </p>
         </div>
       </section>

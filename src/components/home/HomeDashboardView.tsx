@@ -122,15 +122,13 @@ export function HomeDashboardView() {
 
                 <div className={styles.identityText}>
                   <h1 className={styles.playerTitle}>
-                    {player
-                      ? `Welcome, ${player.displayName}`
-                      : "Campus Quest & Mini-Game Hub"}
+                    {player ? player.displayName : "Yuvaan 2027 Campus Quest"}
                   </h1>
 
                   <span className={styles.handleLine}>
                     {player
                       ? `@${player.handle}`
-                      : "Sign in to save Official Points, Ranks, and Game Credits."}
+                      : "Sign in to save Official Points and Game Credits."}
                   </span>
 
                   {player ? (
@@ -217,7 +215,7 @@ export function HomeDashboardView() {
             ) : (
               <div className={styles.guestFooterStrip}>
                 <span>
-                  Mini-games stay playable at Level 0 without logging in.
+                  Mini-games are playable at Level 0 without signing in.
                 </span>
                 <Link href="/rules" className={styles.inlineActionLink}>
                   How It Works →
@@ -282,11 +280,11 @@ export function HomeDashboardView() {
 
                 {officialScoreCap === null ? (
                   <p className={styles.questDesc}>
-                    Level 6 removes your Official Competition Points cap across all mini-games.
+                    Level 6 unlocks uncapped Official Competition Points across all games.
                   </p>
                 ) : currentLevel === 0 ? (
                   <p className={styles.questDesc}>
-                    Official Cap: 0. Play mini-games for Store Points, or scan Level 1 campus QR.
+                    Official Cap: 0. Play for Store Points now, or scan Level 1 QR to compete.
                   </p>
                 ) : (
                   <div className={styles.questMeterWrap}>
@@ -332,7 +330,7 @@ export function HomeDashboardView() {
             <div>
               <h2 className={styles.questTitle}>Campus Quest Levels (0–6)</h2>
               <p className={styles.questDesc}>
-                Scan physical campus QR codes after signing in to unlock Official Competition scoring tiers.
+                Scan campus QR codes after signing in to raise your Official Points cap.
               </p>
             </div>
             <div className={styles.questActions}>

@@ -90,16 +90,16 @@ export function PostGameResults({
           <strong>Need Level {outcome.nextQrLevel} QR?</strong>
           <span>
             {" "}
-            Return to the Arena to open the Campus QR Scanner and unlock Official Competition
-            Points.
+            Return to the Arena to scan the Level {outcome.nextQrLevel} QR code and unlock
+            Official Competition Points.
           </span>
         </div>
       ) : null}
 
       {urlForcedDecorative && isAuthenticated && availableCredits > 0 ? (
         <p className={styles.decorativeLockNote}>
-          Opened via Decorative URL (<code>?mode=decorative</code>). Replays stay in Decorative
-          Mode—return to the Arena to start a credited attempt.
+          Free Play URL (<code>?mode=decorative</code>): replays stay uncredited. Return to the
+          Arena for a credited run.
         </p>
       ) : null}
 

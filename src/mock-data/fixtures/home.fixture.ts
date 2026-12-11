@@ -6,8 +6,7 @@ import type {
 export const HOME_LIVE_COMPETITION_BANNER: LiveCompetitionBannerData = {
   badgeLabel: "Live Event",
   title: "Final Live Competition — Details Coming Soon",
-  summary:
-    "Schedule, qualification rules, and live arena format will be announced here ahead of the finale.",
+  summary: "Schedule and qualification rules coming soon.",
 };
 
 /** Illustrative mock platform metrics only — not live backend telemetry. */

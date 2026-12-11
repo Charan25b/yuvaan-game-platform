@@ -168,10 +168,10 @@ export function OnboardingView() {
             </h1>
             <p className={styles.subtitle}>
               {step === 1
-                ? "Set your player name, handle, and avatar."
+                ? "Set your display name, handle, and avatar."
                 : step === 2
-                  ? "Pick an original Yuvaan character placeholder to represent you."
-                  : "Review your profile before entering Game Home at Level 0."}
+                  ? "Choose your character card."
+                  : "Review your profile before starting at Level 0."}
             </p>
           </div>
 
