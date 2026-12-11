@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/Icons";
 import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import {
   formatInventoryAcquisitionLabel,
   getInventoryRewardMeta,
@@ -23,10 +24,11 @@ interface RewardVoucherDrawerProps {
 
 export function RewardVoucherDrawer({
   item,
-  reducedMotion,
+  reducedMotion: sessionReducedMotion,
   onClose,
 }: RewardVoucherDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   useModalAccessibility({
     isOpen: Boolean(item),
@@ -42,8 +44,8 @@ export function RewardVoucherDrawer({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sheetRef.current,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.2, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 

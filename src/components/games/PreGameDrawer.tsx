@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import type { MiniGameCatalogItem, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./PreGameDrawer.module.css";
 
@@ -27,12 +28,13 @@ interface PreGameDrawerProps {
 export function PreGameDrawer({
   game,
   snapshot,
-  reducedMotion,
+  reducedMotion: sessionReducedMotion,
   dismissLabel = "Close",
   onClose,
   onScanQr,
 }: PreGameDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   useModalAccessibility({
     isOpen: Boolean(game),
@@ -48,8 +50,8 @@ export function PreGameDrawer({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sheetRef.current,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.2, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 

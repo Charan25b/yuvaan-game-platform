@@ -21,6 +21,7 @@ import {
   type CameraFailureEvent,
 } from "@/lib/useCameraQrScanner";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import {
   evaluateScannedQr,
   getLevelTierMetadata,
@@ -84,9 +85,11 @@ function QrScannerDialog() {
     closeQrModal,
     snapshot,
     networkError,
-    reducedMotion,
+    reducedMotion: sessionReducedMotion,
     applyMockLevelUnlock,
   } = useMockSession();
+
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const manualInputRef = useRef<HTMLInputElement | null>(null);
@@ -390,8 +393,8 @@ function QrScannerDialog() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         dialogRef.current,
-        { y: 18, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.22, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 

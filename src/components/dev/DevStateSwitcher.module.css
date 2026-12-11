@@ -82,7 +82,7 @@
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
-  color: #fde047;
+  color: var(--text-primary);
   text-transform: uppercase;
 }
 
@@ -105,8 +105,8 @@
 }
 
 .presetBtnActive {
-  border-color: var(--accent-primary);
-  background-color: rgba(124, 92, 255, 0.2);
+  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--status-info-bg);
 }
 
 .presetDesc {

@@ -133,7 +133,9 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
         </div>
 
         <div className={styles.qrPlaceholderBox}>
-          <TicketIcon style={{ width: 34, height: 34, color: "#0f172a" }} />
+          <TicketIcon
+            style={{ width: 34, height: 34, color: "var(--surface-voucher-text)" }}
+          />
           <div className={styles.qrStubLabel}>
             Future Venue Entry QR Placeholder
           </div>

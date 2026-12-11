@@ -148,14 +148,14 @@
 .officialIcon {
   width: 20px;
   height: 20px;
-  color: var(--currency-official);
+  color: var(--currency-official-text);
   flex-shrink: 0;
 }
 
 .redeemableIcon {
   width: 20px;
   height: 20px;
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
   flex-shrink: 0;
 }
 

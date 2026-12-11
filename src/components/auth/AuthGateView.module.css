@@ -30,7 +30,7 @@
 
 .modeTabActive {
   background-color: var(--accent-primary);
-  color: var(--text-primary);
+  color: var(--text-on-ink);
   border: 1px solid var(--border-ink);
   box-shadow: var(--shadow-comic-sm);
 }
@@ -80,9 +80,13 @@
 }
 
 .inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -99,7 +103,7 @@
 
 .input {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 0.6rem 0.85rem;
   border-radius: var(--radius-md);
   border: var(--border-ink-width) solid var(--border-subtle);
@@ -114,8 +118,13 @@
 }
 
 .input:focus {
-  outline: none;
-  border-color: var(--accent-primary);
+  border-color: var(--border-ink);
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 1px;
+  border-color: var(--border-ink);
 }
 
 .inputWithToggle {
@@ -124,15 +133,15 @@
 
 .toggleBtn {
   position: absolute;
-  right: 0.45rem;
-  min-height: 34px;
-  padding: 0 0.6rem;
+  right: 0.35rem;
+  min-height: 40px;
+  padding: 0 0.65rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface-elevated);
   color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
@@ -159,19 +168,19 @@
 .alertError {
   background-color: var(--status-danger-bg);
   border-color: var(--status-danger);
-  color: #fecaca;
+  color: var(--status-danger-text);
 }
 
 .alertSuccess {
   background-color: var(--status-success-bg);
   border-color: var(--status-success);
-  color: #bbf7d0;
+  color: var(--status-success-text);
 }
 
 .alertWarning {
   background-color: var(--status-warning-bg);
   border-color: var(--status-warning);
-  color: #fde68a;
+  color: var(--status-warning-text);
 }
 
 .adaptableNote {

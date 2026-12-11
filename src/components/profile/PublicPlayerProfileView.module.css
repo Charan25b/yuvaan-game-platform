@@ -19,12 +19,12 @@
 }
 
 .eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-official);
+  color: var(--currency-official-text);
 }
 
 .backLink {
@@ -243,7 +243,7 @@
   font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 700;
-  color: var(--currency-official);
+  color: var(--currency-official-text);
   line-height: 1.1;
 }
 

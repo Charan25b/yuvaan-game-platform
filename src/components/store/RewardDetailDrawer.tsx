@@ -9,6 +9,7 @@ import { CloseIcon, RedeemableGemIcon } from "@/components/ui/Icons";
 import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
 import { formatNumber } from "@/lib/format";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import {
   getStoreAvailabilityTone,
   getStoreCopy,
@@ -37,7 +38,7 @@ interface RewardDetailDrawerProps {
 export function RewardDetailDrawer({
   reward,
   snapshot,
-  reducedMotion,
+  reducedMotion: sessionReducedMotion,
   isSubmitting,
   lastResult,
   ownedCount,
@@ -47,6 +48,7 @@ export function RewardDetailDrawer({
   onOpenVoucher,
 }: RewardDetailDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
   const storeCopy = getStoreCopy();
 
   useModalAccessibility({
@@ -64,8 +66,8 @@ export function RewardDetailDrawer({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         sheetRef.current,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.2, ease: "power2.out" }
+        { y: 12 },
+        { y: 0, duration: 0.16, ease: "power2.out" }
       );
     });
 

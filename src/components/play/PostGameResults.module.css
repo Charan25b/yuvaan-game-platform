@@ -112,11 +112,11 @@
 }
 
 .officialCard .cardIcon {
-  color: var(--currency-official);
+  color: var(--currency-official-text);
 }
 
 .redeemableCard .cardIcon {
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
 }
 
 .decorativeCard .cardIcon {

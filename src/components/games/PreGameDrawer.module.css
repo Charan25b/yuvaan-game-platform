@@ -64,8 +64,8 @@
 }
 
 .closeBtn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface-elevated);
@@ -225,11 +225,11 @@
 }
 
 .outcomeOfficial .outcomeIcon {
-  color: var(--currency-official);
+  color: var(--currency-official-text);
 }
 
 .outcomeRedeemable .outcomeIcon {
-  color: var(--currency-redeemable);
+  color: var(--currency-redeemable-text);
 }
 
 .outcomeDecorative .outcomeIcon {

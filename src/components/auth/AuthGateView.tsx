@@ -8,12 +8,8 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { AlertIcon } from "@/components/ui/Icons";
-import {
-  getAuthGateConfig,
-  loginWithCredentials,
-  registerStudentAccount,
-  requestCredentialReset,
-} from "@/services/authService";
+import { getAuthGateConfig, loginWithCredentials, registerStudentAccount, requestCredentialReset } from "@/services/authService";
+import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./AuthGateView.module.css";
 
@@ -26,8 +22,10 @@ export function AuthGateView() {
     snapshot,
     isSimulatedNetworkFailure,
     applyAuthSession,
-    reducedMotion,
+    reducedMotion: sessionReducedMotion,
   } = useMockSession();
+
+  const reducedMotion = useReducedMotionPreference(sessionReducedMotion);
 
   const authConfig = getAuthGateConfig();
   const [mode, setMode] = useState<AuthMode>("login");
