@@ -1,4 +1,10 @@
 import {
+  classifyQrPayload,
+  evaluateQrInput,
+  type QrClassificationResult,
+  type ValidatedQrEvaluationResult,
+} from "@/lib/qrClassifier";
+import {
   getIllustrativeLevelTier,
   ILLUSTRATIVE_LEVEL_TIERS,
   LEVELS_QUEST_COPY,
@@ -27,6 +33,26 @@ import type {
  */
 export const SESSION_DEFAULT_SNAPSHOT: PlayerSessionSnapshot =
   UNAUTHENTICATED_SESSION_SNAPSHOT;
+
+const ACTIVE_SESSION_DATA_SOURCE: "mock" | "api" = "mock";
+
+/**
+ * Single source of truth indicating whether QR verification uses local mock services.
+ * Automatically flips to false when real backend verification replaces mockClient calls here.
+ */
+export function isQrPreviewModeActive(): boolean {
+  return ACTIVE_SESSION_DATA_SOURCE === "mock";
+}
+
+export function classifyScannedQr(rawPayload: string): QrClassificationResult {
+  return classifyQrPayload(rawPayload);
+}
+
+export function evaluateScannedQr(
+  rawPayload: string
+): ValidatedQrEvaluationResult {
+  return evaluateQrInput(rawPayload);
+}
 
 export function getLevelQuestData() {
   return {

@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { RewardVoucherDrawer } from "@/components/store/RewardVoucherDrawer";
+import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { LevelCapMeter } from "@/components/economy/LevelCapMeter";
 import { LevelProgressionRail } from "@/components/economy/LevelProgressionRail";
@@ -25,6 +28,7 @@ import {
   getProfileLevelTiers,
 } from "@/services/profileService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
+import type { OwnerInventoryItem } from "@/types/platform";
 import styles from "./MyProfileView.module.css";
 
 export function MyProfileView() {
@@ -35,9 +39,13 @@ export function MyProfileView() {
     recentActivity,
     isLoading,
     isLeaderboardEmpty,
+    reducedMotion,
     openQrModal,
     logoutMockSession,
   } = useMockSession();
+
+  const [selectedVoucherItem, setSelectedVoucherItem] =
+    useState<OwnerInventoryItem | null>(null);
 
   const profileCopy = getProfileCopy();
   const levelTiers = getProfileLevelTiers();
@@ -487,7 +495,18 @@ export function MyProfileView() {
                         </Link>
                       ) : null}
                     </div>
-                    <BadgePill tone="redeemable">{item.statusLabel}</BadgePill>
+                    <div className={styles.actionsRow}>
+                      <BadgePill tone="redeemable">{item.statusLabel}</BadgePill>
+                      {item.category !== "Event Ticket" ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setSelectedVoucherItem(item)}
+                        >
+                          {REWARD_VOUCHER_COPY.viewVoucherAction}
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -541,6 +560,12 @@ export function MyProfileView() {
       <ComicPanelCard>
         <RecentActivityList items={recentActivity} />
       </ComicPanelCard>
+
+      <RewardVoucherDrawer
+        item={selectedVoucherItem}
+        reducedMotion={reducedMotion}
+        onClose={() => setSelectedVoucherItem(null)}
+      />
     </div>
   );
 }

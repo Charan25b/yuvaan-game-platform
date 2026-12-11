@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CloseIcon, RedeemableGemIcon } from "@/components/ui/Icons";
+import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
 import { formatNumber } from "@/lib/format";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 import {
@@ -13,6 +14,7 @@ import {
   getStoreCopy,
 } from "@/services/storeService";
 import type {
+  OwnerInventoryItem,
   PlayerSessionSnapshot,
   StorePurchaseResult,
   StoreRewardItem,
@@ -29,6 +31,7 @@ interface RewardDetailDrawerProps {
   onClose: () => void;
   onRedeemPoints: (reward: StoreRewardItem) => void;
   onSimulateCashOrder: (reward: StoreRewardItem) => void;
+  onOpenVoucher?: (item: OwnerInventoryItem) => void;
 }
 
 export function RewardDetailDrawer({
@@ -41,6 +44,7 @@ export function RewardDetailDrawer({
   onClose,
   onRedeemPoints,
   onSimulateCashOrder,
+  onOpenVoucher,
 }: RewardDetailDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const storeCopy = getStoreCopy();
@@ -213,6 +217,17 @@ export function RewardDetailDrawer({
             <p>{lastResult.message}</p>
             {lastResult.status === "success" ? (
               <div className={styles.actionRow}>
+                {reward.inventoryCategory !== "Event Ticket" &&
+                lastResult.newInventoryItem &&
+                onOpenVoucher ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onOpenVoucher(lastResult.newInventoryItem!)}
+                  >
+                    {REWARD_VOUCHER_COPY.viewVoucherAction}
+                  </Button>
+                ) : null}
                 <ButtonLink href="/profile" variant="redeemable" size="sm">
                   View in Profile Inventory
                 </ButtonLink>

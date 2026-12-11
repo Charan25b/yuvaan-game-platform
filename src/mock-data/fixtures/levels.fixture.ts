@@ -64,7 +64,6 @@ export const LEVELS_QUEST_COPY = {
     "Level 0 can unlock Level 1 immediately. Levels 1–5 must reach their Official Competition Points cap before unlocking the next level. Level 6 is uncapped.",
   illustrativeDisclaimer:
     "Note: Total QR tiers (currently 6 QR levels above Level 0), numeric cap limits, and QR campus placement remain illustrative placeholders ([OPEN DECISION]).",
-  qrCodePrefix: "YUVAAN-LVL-",
 } as const;
 
 export function getIllustrativeLevelTier(level: GlobalLevel): IllustrativeLevelTier {

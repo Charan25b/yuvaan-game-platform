@@ -229,6 +229,7 @@ export type QrScanOutcomeStatus =
   | "valid-unlock"
   | "cap-not-reached"
   | "already-unlocked"
+  | "event-ticket"
   | "invalid"
   | "scanning-error";
 

@@ -1,9 +1,8 @@
+import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { formatNumber } from "@/lib/format";
+import { classifyQrPayload, validateQrInput } from "@/lib/qrClassifier";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
-import {
-  getIllustrativeLevelTier,
-  LEVELS_QUEST_COPY,
-} from "@/mock-data/fixtures/levels.fixture";
+import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
 import {
   MOCK_AVATAR_OPTIONS,
   MOCK_CHARACTER_OPTIONS,
@@ -84,11 +83,32 @@ export async function simulateMockQrProbe(
   await wait(380);
 
   const normalized = qrPayload.trim().toUpperCase();
-  if (forceFailure || normalized === "SCAN-ERR") {
+  const isDevScanErr =
+    process.env.NODE_ENV === "development" && normalized === "SCAN-ERR";
+  if (forceFailure || isDevScanErr) {
     return {
       status: "scanning-error",
       message:
-        "Unable to read or verify campus QR (simulated scan error). Check alignment and try again.",
+        "Unable to read campus QR (simulated scan error). Check alignment and try again.",
+    };
+  }
+
+  const shape = validateQrInput(qrPayload);
+  if (!shape.valid) {
+    return {
+      status: "invalid",
+      message:
+        shape.reason === "oversized"
+          ? QR_SCANNER_COPY.oversizedCodeError
+          : QR_SCANNER_COPY.invalidMessage,
+    };
+  }
+
+  const classification = classifyQrPayload(shape.trimmed);
+  if (classification.kind === "ticket") {
+    return {
+      status: "event-ticket",
+      message: QR_SCANNER_COPY.ticketDetectedMessage,
     };
   }
 
@@ -99,18 +119,14 @@ export async function simulateMockQrProbe(
     };
   }
 
-  const prefix = LEVELS_QUEST_COPY.qrCodePrefix;
-  const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = normalized.match(new RegExp(`^${escapedPrefix}([1-6])$`));
-  if (!match) {
+  if (classification.kind !== "quest") {
     return {
       status: "invalid",
-      message:
-        "Unrecognized QR code. Scan an official Yuvaan 2027 campus level QR.",
+      message: QR_SCANNER_COPY.invalidMessage,
     };
   }
 
-  const scannedLevel = Number(match[1]) as GlobalLevel;
+  const scannedLevel = classification.level;
   const { currentLevel, officialScoreCap, remainingCapRoom, isCapReached } =
     snapshot.levelInfo;
 
