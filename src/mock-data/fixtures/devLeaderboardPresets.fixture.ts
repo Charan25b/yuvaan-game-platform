@@ -12,6 +12,9 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     label: "Lower-Ranked Player (#24)",
     description:
       "Authenticated Level 1 player outside Top 10 and in lower half of Team Verdant Pact.",
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 240, runsLogged: 2, creditedRuns: 2, decorativeRuns: 0 },
+    },
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -112,6 +115,11 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     label: "Top Contributor (#1 Ember)",
     description:
       "Top #1 individual & #1 Team Ember Forge contributor (@blaze_sovereign, dev-only).",
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 1040, runsLogged: 16, creditedRuns: 14, decorativeRuns: 2 },
+      "quick-tap": { personalBestScore: 790, runsLogged: 12, creditedRuns: 11, decorativeRuns: 1 },
+      "sky-dash": { personalBestScore: 680, runsLogged: 11, creditedRuns: 9, decorativeRuns: 2 },
+    },
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -244,6 +252,11 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     description:
       "Signed-in player with 850 Redeemable Game Points and empty initial inventory for clean Store redemption QA (dev-only).",
     initialInventoryOverride: [],
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 760, runsLogged: 5, creditedRuns: 4, decorativeRuns: 1 },
+      "quick-tap": { personalBestScore: 540, runsLogged: 4, creditedRuns: 3, decorativeRuns: 1 },
+      "sky-dash": { personalBestScore: 410, runsLogged: 3, creditedRuns: 3, decorativeRuns: 0 },
+    },
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -291,6 +304,9 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     description:
       "Signed-in player with 35 Redeemable Game Points (insufficient for all Store rewards) alongside 480 Official Points (dev-only).",
     initialInventoryOverride: [],
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 340, runsLogged: 3, creditedRuns: 3, decorativeRuns: 0 },
+    },
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -329,6 +345,10 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     label: "Store: Post-Redemption Inventory",
     description:
       "Simulates completed Game Store redemptions including an Event Ticket and Coupon logged inside Profile Inventory (dev-only).",
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 760, runsLogged: 5, creditedRuns: 4, decorativeRuns: 1 },
+      "quick-tap": { personalBestScore: 540, runsLogged: 4, creditedRuns: 3, decorativeRuns: 1 },
+    },
     initialInventoryOverride: [
       {
         id: "inv-dev-ticket-showcase",
@@ -406,6 +426,10 @@ export const DEV_LEADERBOARD_PRESETS: DevLeaderboardPresetEntry[] = [
     label: "Tickets: Multiple Statuses (3 Passes)",
     description:
       "Authenticated player holding multiple Event Tickets covering Entry Pending, Checked In, and Issued states (dev-only).",
+    initialGameStatsOverride: {
+      "tower-stack": { personalBestScore: 760, runsLogged: 5, creditedRuns: 4, decorativeRuns: 1 },
+      "quick-tap": { personalBestScore: 540, runsLogged: 4, creditedRuns: 3, decorativeRuns: 1 },
+    },
     initialInventoryOverride: [
       {
         id: "inv-dev-ticket-pending",

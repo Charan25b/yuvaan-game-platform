@@ -14,10 +14,9 @@ import {
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { formatNumber } from "@/lib/format";
 import {
-  STORE_CATEGORIES,
-  STORE_COPY,
-  STORE_REWARD_CATALOGUE,
-} from "@/mock-data/fixtures/store.fixture";
+  getStoreAvailabilityTone,
+  getStoreCatalogData,
+} from "@/services/storeService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type {
   StoreCategoryId,
@@ -25,14 +24,6 @@ import type {
   StoreRewardItem,
 } from "@/types/platform";
 import styles from "./StoreView.module.css";
-
-function getAvailabilityTone(
-  availability: StoreRewardItem["availability"]
-): "success" | "warning" | "default" {
-  if (availability === "available") return "success";
-  if (availability === "low-stock") return "warning";
-  return "default";
-}
 
 export function StoreView() {
   const {
@@ -42,6 +33,12 @@ export function StoreView() {
     reducedMotion,
     redeemStoreReward,
   } = useMockSession();
+
+  const {
+    copy: storeCopy,
+    categories: storeCategories,
+    rewards: storeCatalogue,
+  } = getStoreCatalogData();
 
   const [activeCategory, setActiveCategory] = useState<StoreCategoryId>("all");
   const [selectedReward, setSelectedReward] = useState<StoreRewardItem | null>(
@@ -61,11 +58,11 @@ export function StoreView() {
     );
   }
 
-  const featuredRewards = STORE_REWARD_CATALOGUE.filter((item) => item.isFeatured);
+  const featuredRewards = storeCatalogue.filter((item) => item.isFeatured);
   const filteredRewards =
     activeCategory === "all"
-      ? STORE_REWARD_CATALOGUE
-      : STORE_REWARD_CATALOGUE.filter((item) => item.category === activeCategory);
+      ? storeCatalogue
+      : storeCatalogue.filter((item) => item.category === activeCategory);
 
   const countOwned = (rewardId: string) =>
     inventoryItems.filter((item) => item.rewardId === rewardId).length;
@@ -112,15 +109,15 @@ export function StoreView() {
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{STORE_COPY.eyebrow}</span>
+        <span className={styles.eyebrow}>{storeCopy.eyebrow}</span>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{STORE_COPY.title}</h1>
+          <h1 className={styles.title}>{storeCopy.title}</h1>
           <BadgePill tone="redeemable">
             <StoreIcon style={{ width: 13, height: 13 }} />
             <span>Open at Every Level</span>
           </BadgePill>
         </div>
-        <p className={styles.subtitle}>{STORE_COPY.subtitle}</p>
+        <p className={styles.subtitle}>{storeCopy.subtitle}</p>
       </header>
 
       <ComicPanelCard variant="accent">
@@ -187,7 +184,7 @@ export function StoreView() {
             </div>
           </div>
 
-          <p className={styles.noteLine}>{STORE_COPY.officialExclusionNote}</p>
+          <p className={styles.noteLine}>{storeCopy.officialExclusionNote}</p>
         </div>
       </ComicPanelCard>
 
@@ -217,7 +214,7 @@ export function StoreView() {
                     </div>
                     <div className={styles.badgesRow}>
                       <BadgePill tone="info">{reward.categoryLabel}</BadgePill>
-                      <BadgePill tone={getAvailabilityTone(reward.availability)}>
+                      <BadgePill tone={getStoreAvailabilityTone(reward.availability)}>
                         {reward.availabilityNote}
                       </BadgePill>
                       {owned > 0 ? (
@@ -271,7 +268,7 @@ export function StoreView() {
           role="tablist"
           aria-label="Filter store rewards by category"
         >
-          {STORE_CATEGORIES.map((category) => {
+          {storeCategories.map((category) => {
             const isActive = activeCategory === category.id;
             return (
               <button
@@ -327,7 +324,7 @@ export function StoreView() {
                       <div className={styles.badgesRow}>
                         <BadgePill tone="default">{reward.categoryLabel}</BadgePill>
                         <BadgePill
-                          tone={getAvailabilityTone(reward.availability)}
+                          tone={getStoreAvailabilityTone(reward.availability)}
                         >
                           {reward.availabilityNote}
                         </BadgePill>
@@ -373,9 +370,9 @@ export function StoreView() {
       </section>
 
       <footer className={styles.disclaimers}>
-        <p>{STORE_COPY.catalogueDisclaimer}</p>
-        <p>{STORE_COPY.ticketDisclaimer}</p>
-        <p>{STORE_COPY.realMoneyDisclaimer}</p>
+        <p>{storeCopy.catalogueDisclaimer}</p>
+        <p>{storeCopy.ticketDisclaimer}</p>
+        <p>{storeCopy.realMoneyDisclaimer}</p>
       </footer>
 
       <RewardDetailDrawer

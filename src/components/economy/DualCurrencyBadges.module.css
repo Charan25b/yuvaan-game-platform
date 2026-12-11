@@ -2,18 +2,18 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.22rem;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.2rem;
   border-radius: var(--radius-pill);
   border: var(--border-ink-width) solid var(--border-ink);
   box-shadow: var(--shadow-comic-sm);
-  padding: 0.22rem 0.5rem;
-  min-height: 32px;
+  padding: 0.16rem 0.38rem;
+  min-height: 28px;
 }
 
 @media (min-width: 768px) {
@@ -41,8 +41,8 @@
 }
 
 .icon {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
@@ -57,7 +57,7 @@
 .value {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 

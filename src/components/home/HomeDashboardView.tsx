@@ -14,21 +14,18 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { ArenaIcon, BellIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { listGamesForSession } from "@/games/registry";
 import { formatNumber } from "@/lib/format";
-import { ILLUSTRATIVE_FACTIONS } from "@/mock-data/fixtures/factions.fixture";
-import {
-  HOME_LIVE_COMPETITION_BANNER,
-  HOME_PLATFORM_STATS,
-} from "@/mock-data/fixtures/home.fixture";
+import { getArenaGamesForPlayer } from "@/services/gamesService";
+import { getAssignedTeamForPlayer } from "@/services/leaderboardService";
+import { getHomeInformationalContent } from "@/services/platformInfoService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { MiniGameCatalogItem } from "@/types/platform";
 import styles from "./HomeDashboardView.module.css";
 
 export function HomeDashboardView() {
   const {
-    presetId,
     snapshot,
+    gameStatsBySlug,
     notifications,
     recentActivity,
     isLoading,
@@ -38,7 +35,8 @@ export function HomeDashboardView() {
   } = useMockSession();
 
   const [selectedGame, setSelectedGame] = useState<MiniGameCatalogItem | null>(null);
-  const games = listGamesForSession(snapshot.isAuthenticated, presetId);
+  const games = getArenaGamesForPlayer(snapshot.isAuthenticated, gameStatsBySlug);
+  const { liveBanner, platformStats } = getHomeInformationalContent();
 
   if (isLoading) {
     return (
@@ -58,13 +56,11 @@ export function HomeDashboardView() {
   }
 
   const player = snapshot.player;
-  const assignedTeam = player?.factionId
-    ? ILLUSTRATIVE_FACTIONS.find((team) => team.id === player.factionId) ?? null
-    : null;
+  const assignedTeam = getAssignedTeamForPlayer(player?.factionId);
 
   return (
     <div className={styles.stack}>
-      <LiveCompetitionBanner banner={HOME_LIVE_COMPETITION_BANNER} />
+      <LiveCompetitionBanner banner={liveBanner} />
 
       <ComicPanelCard variant="accent">
         <div className={styles.innerStack}>
@@ -273,7 +269,7 @@ export function HomeDashboardView() {
         </ComicPanelCard>
       </div>
 
-      <PlatformStatsStrip stats={HOME_PLATFORM_STATS} />
+      <PlatformStatsStrip stats={platformStats} />
 
       <PreGameDrawer
         game={selectedGame}

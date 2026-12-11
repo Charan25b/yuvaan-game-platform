@@ -5,11 +5,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { OfficialShieldIcon, RedeemableGemIcon } from "@/components/ui/Icons";
 import {
-  RULES_INTRO,
-  RULES_POINT_SYSTEMS,
-  RULES_SECTIONS,
+  getRulesGuideContent,
   type RulesSectionSpec,
-} from "@/mock-data/fixtures/rules.fixture";
+} from "@/services/platformInfoService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./RulesView.module.css";
 
@@ -49,18 +47,23 @@ function RuleSectionBlock({
 
 export function RulesView() {
   const { openQrModal } = useMockSession();
+  const {
+    intro: rulesIntro,
+    pointSystems: rulesPointSystems,
+    sections: rulesSections,
+  } = getRulesGuideContent();
 
   return (
     <div className={styles.container}>
       <header className={styles.manualHead}>
         <div>
-          <BadgePill tone="info">{RULES_INTRO.eyebrow}</BadgePill>
+          <BadgePill tone="info">{rulesIntro.eyebrow}</BadgePill>
         </div>
-        <h1 className={styles.title}>{RULES_INTRO.title}</h1>
-        <p className={styles.lead}>{RULES_INTRO.lead}</p>
+        <h1 className={styles.title}>{rulesIntro.title}</h1>
+        <p className={styles.lead}>{rulesIntro.lead}</p>
 
         <nav className={styles.toc} aria-label="Rules sections">
-          {RULES_INTRO.quickLinks.map((item) => (
+          {rulesIntro.quickLinks.map((item) => (
             <a key={item.id} href={`#${item.id}`} className={styles.tocLink}>
               {item.label}
             </a>
@@ -70,27 +73,27 @@ export function RulesView() {
 
       <ComicPanelCard>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-          <RuleSectionBlock spec={RULES_SECTIONS.quest} isFirst />
-          <RuleSectionBlock spec={RULES_SECTIONS.levels} />
+          <RuleSectionBlock spec={rulesSections.quest} isFirst />
+          <RuleSectionBlock spec={rulesSections.levels} />
 
           <section
-            id={RULES_POINT_SYSTEMS.sectionId}
-            aria-labelledby={`heading-${RULES_POINT_SYSTEMS.sectionId}`}
+            id={rulesPointSystems.sectionId}
+            aria-labelledby={`heading-${rulesPointSystems.sectionId}`}
             className={styles.section}
           >
             <div className={styles.sectionHeadingRow}>
-              <span className={styles.sectionNum}>{RULES_POINT_SYSTEMS.number}</span>
+              <span className={styles.sectionNum}>{rulesPointSystems.number}</span>
               <h2
-                id={`heading-${RULES_POINT_SYSTEMS.sectionId}`}
+                id={`heading-${rulesPointSystems.sectionId}`}
                 className={styles.sectionTitle}
               >
-                {RULES_POINT_SYSTEMS.title}
+                {rulesPointSystems.title}
               </h2>
             </div>
-            <p className={styles.summary}>{RULES_POINT_SYSTEMS.summary}</p>
+            <p className={styles.summary}>{rulesPointSystems.summary}</p>
 
             <div className={styles.currencyGrid}>
-              {RULES_POINT_SYSTEMS.systems.map((sys) => {
+              {rulesPointSystems.systems.map((sys) => {
                 const isOfficial = sys.id === "official";
                 return (
                   <div
@@ -122,12 +125,12 @@ export function RulesView() {
             </div>
 
             <p className={styles.openNote}>
-              <strong>Pending Decision:</strong> {RULES_POINT_SYSTEMS.openDecisionNote}
+              <strong>Pending Decision:</strong> {rulesPointSystems.openDecisionNote}
             </p>
           </section>
 
-          <RuleSectionBlock spec={RULES_SECTIONS.competition} />
-          <RuleSectionBlock spec={RULES_SECTIONS.store} />
+          <RuleSectionBlock spec={rulesSections.competition} />
+          <RuleSectionBlock spec={rulesSections.store} />
 
           <div className={styles.footerActions}>
             <ButtonLink href="/arena" variant="primary">

@@ -7,27 +7,20 @@ import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { CalendarIcon, TicketIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import {
-  EVENTS_COPY,
-  findStudentTicketById,
-} from "@/mock-data/fixtures/events.fixture";
+  getEventsCopy,
+  getStudentTicket,
+  getTicketEntryStatusTone,
+} from "@/services/eventsService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
-import type { TicketEntryStatus } from "@/types/platform";
 import styles from "./TicketDetailView.module.css";
 
 interface TicketDetailViewProps {
   ticketId: string;
 }
 
-function getEntryStatusTone(
-  status: TicketEntryStatus
-): "info" | "warning" | "success" {
-  if (status === "checked-in") return "success";
-  if (status === "entry-pending") return "warning";
-  return "info";
-}
-
 export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
   const { snapshot, inventoryItems, isLoading } = useMockSession();
+  const eventsCopy = getEventsCopy();
 
   if (isLoading) {
     return (
@@ -44,7 +37,7 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
       <div className={styles.stack}>
         <header className={styles.header}>
           <div className={styles.eyebrowRow}>
-            <span className={styles.eyebrow}>{EVENTS_COPY.ticketsEyebrow}</span>
+            <span className={styles.eyebrow}>{eventsCopy.ticketsEyebrow}</span>
             <Link href="/events" className={styles.backLink}>
               Browse Events
             </Link>
@@ -74,14 +67,14 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
     );
   }
 
-  const ticket = findStudentTicketById(ticketId, inventoryItems, snapshot);
+  const ticket = getStudentTicket(ticketId, inventoryItems, snapshot);
 
   if (!ticket) {
     return (
       <div className={styles.stack}>
         <header className={styles.header}>
           <div className={styles.eyebrowRow}>
-            <span className={styles.eyebrow}>{EVENTS_COPY.ticketsEyebrow}</span>
+            <span className={styles.eyebrow}>{eventsCopy.ticketsEyebrow}</span>
             <Link href="/tickets" className={styles.backLink}>
               Back to My Tickets
             </Link>
@@ -114,7 +107,7 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
     <div className={styles.stack}>
       <header className={styles.header}>
         <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>{EVENTS_COPY.ticketsEyebrow}</span>
+          <span className={styles.eyebrow}>{eventsCopy.ticketsEyebrow}</span>
           <Link href="/tickets" className={styles.backLink}>
             Back to My Tickets
           </Link>
@@ -123,7 +116,7 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{ticket.ticketTitle}</h1>
           <div className={styles.badgesRow}>
-            <BadgePill tone={getEntryStatusTone(ticket.entryStatus)}>
+            <BadgePill tone={getTicketEntryStatusTone(ticket.entryStatus)}>
               Status: {ticket.entryStatusLabel}
             </BadgePill>
             <BadgePill tone="default">{ticket.ticketRef}</BadgePill>
@@ -233,9 +226,9 @@ export function TicketDetailView({ ticketId }: TicketDetailViewProps) {
       <ComicPanelCard compact>
         <div className={styles.distinctionBox}>
           <span className={styles.distinctionTitle}>
-            {EVENTS_COPY.venueQrDistinctionTitle}
+            {eventsCopy.venueQrDistinctionTitle}
           </span>
-          <p className={styles.mutedBody}>{EVENTS_COPY.venueQrDistinctionBody}</p>
+          <p className={styles.mutedBody}>{eventsCopy.venueQrDistinctionBody}</p>
         </div>
       </ComicPanelCard>
     </div>

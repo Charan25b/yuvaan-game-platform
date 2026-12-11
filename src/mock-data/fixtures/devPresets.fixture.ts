@@ -2,10 +2,53 @@ import type {
   ActivityNotification,
   DevPresetEntry,
   DevPresetId,
+  GameRunStatEntry,
   RecentActivityItem,
 } from "@/types/platform";
 
 export type { DevPresetEntry };
+
+const SEEDED_ACTIVE_GAME_STATS: Record<string, GameRunStatEntry> = {
+  "tower-stack": {
+    personalBestScore: 760,
+    runsLogged: 5,
+    creditedRuns: 4,
+    decorativeRuns: 1,
+  },
+  "quick-tap": {
+    personalBestScore: 540,
+    runsLogged: 4,
+    creditedRuns: 3,
+    decorativeRuns: 1,
+  },
+  "sky-dash": {
+    personalBestScore: 410,
+    runsLogged: 3,
+    creditedRuns: 3,
+    decorativeRuns: 0,
+  },
+};
+
+const SEEDED_LEVEL6_GAME_STATS: Record<string, GameRunStatEntry> = {
+  "tower-stack": {
+    personalBestScore: 980,
+    runsLogged: 14,
+    creditedRuns: 12,
+    decorativeRuns: 2,
+  },
+  "quick-tap": {
+    personalBestScore: 730,
+    runsLogged: 11,
+    creditedRuns: 9,
+    decorativeRuns: 2,
+  },
+  "sky-dash": {
+    personalBestScore: 625,
+    runsLogged: 9,
+    creditedRuns: 8,
+    decorativeRuns: 1,
+  },
+};
 
 const DEFAULT_NOTIFICATIONS: ActivityNotification[] = [
   {
@@ -152,6 +195,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     label: "Level 3 Active",
     description: "Active competitor with partial Official Score Cap headroom remaining.",
     simulateNetworkFailure: false,
+    initialGameStats: SEEDED_ACTIVE_GAME_STATS,
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -190,6 +234,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     description:
       "Authenticated Level 3 player with 0 Game Credits (Decorative Mode only).",
     simulateNetworkFailure: false,
+    initialGameStats: SEEDED_ACTIVE_GAME_STATS,
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -236,6 +281,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     label: "Level 3 Cap Reached",
     description: "100% of illustrative Level 3 Official Cap reached; Redeemable Points unaffected.",
     simulateNetworkFailure: false,
+    initialGameStats: SEEDED_ACTIVE_GAME_STATS,
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -297,6 +343,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     label: "Level 6 Uncapped",
     description: "All campus QRs unlocked; Official Competition Points have no upper cap.",
     simulateNetworkFailure: false,
+    initialGameStats: SEEDED_LEVEL6_GAME_STATS,
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,
@@ -392,6 +439,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     label: "Spotty Connectivity",
     description: "Simulates campus network latency & failed requests for retry UI testing.",
     simulateNetworkFailure: true,
+    initialGameStats: SEEDED_ACTIVE_GAME_STATS,
     snapshot: {
       isAuthenticated: true,
       hasCompletedOnboarding: true,

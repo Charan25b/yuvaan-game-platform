@@ -7,8 +7,11 @@ import { BadgePill, type BadgeTone } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CloseIcon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
-import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
-import { simulateMockQrProbe } from "@/mock-data/mockClient";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import {
+  getLevelTierMetadata,
+  probeCampusQrCode,
+} from "@/services/sessionService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { GlobalLevel, QrScanResult } from "@/types/platform";
 import styles from "./QrScannerModal.module.css";
@@ -60,16 +63,12 @@ function QrScannerDialog() {
     closeQrModal();
   }, [closeQrModal]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        handleClose();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleClose]);
+  useModalAccessibility({
+    isOpen: true,
+    containerRef: dialogRef,
+    onClose: handleClose,
+    disableEscape: isScanning,
+  });
 
   useEffect(() => {
     if (reducedMotion || !dialogRef.current) {
@@ -97,7 +96,7 @@ function QrScannerDialog() {
     setFeedback(null);
 
     try {
-      const outcome = await simulateMockQrProbe(
+      const outcome = await probeCampusQrCode(
         payload,
         snapshot,
         forceError || Boolean(networkError)
@@ -143,7 +142,7 @@ function QrScannerDialog() {
 
   const { isAuthenticated, levelInfo } = snapshot;
   const nextLevel = Math.min(6, levelInfo.currentLevel + 1) as GlobalLevel;
-  const nextTier = getIllustrativeLevelTier(nextLevel);
+  const nextTier = getLevelTierMetadata(nextLevel);
 
   let readinessNote = "";
   if (levelInfo.officialScoreCap === null) {

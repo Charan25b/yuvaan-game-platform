@@ -8,16 +8,16 @@ import { QrScanIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { formatNumber } from "@/lib/format";
 import {
-  getIllustrativeLevelTier,
-  ILLUSTRATIVE_LEVEL_TIERS,
-  LEVELS_QUEST_COPY,
-} from "@/mock-data/fixtures/levels.fixture";
+  getLevelQuestData,
+  getLevelTierMetadata,
+} from "@/services/sessionService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { GlobalLevel } from "@/types/platform";
 import styles from "./LevelsQuestView.module.css";
 
 export function LevelsQuestView() {
   const { snapshot, isLoading, openQrModal } = useMockSession();
+  const { tiers: levelTiers, copy: levelsCopy } = getLevelQuestData();
 
   if (isLoading) {
     return (
@@ -32,19 +32,19 @@ export function LevelsQuestView() {
   const { isAuthenticated, levelInfo, balances } = snapshot;
   const { currentLevel, isCapReached, officialScoreCap, remainingCapRoom } = levelInfo;
 
-  let nextUnlockMessage: string = LEVELS_QUEST_COPY.capGateRule;
+  let nextUnlockMessage: string = levelsCopy.capGateRule;
   if (!isAuthenticated) {
     nextUnlockMessage =
       "Sign in to your student profile to track unlocked levels and scan physical campus QR codes.";
   } else if (currentLevel === 0) {
-    const lvl1 = getIllustrativeLevelTier(1);
+    const lvl1 = getLevelTierMetadata(1);
     nextUnlockMessage = `Ready for Level 1 QR: Scan Level 1 (${lvl1.title}) on campus to unlock Official Competition Points.`;
   } else if (officialScoreCap === null) {
     nextUnlockMessage =
       "Maximum tier unlocked: Level 6 removes the Official Competition Points cap across all mini-games.";
   } else if (isCapReached) {
     const nextLvl = Math.min(6, currentLevel + 1) as GlobalLevel;
-    const nextTier = getIllustrativeLevelTier(nextLvl);
+    const nextTier = getLevelTierMetadata(nextLvl);
     nextUnlockMessage = `LVL ${currentLevel} cap reached! Ready to unlock Level ${nextLvl} (${nextTier.title}) via campus QR.`;
   } else {
     nextUnlockMessage = `Next QR locked until cap reached: Earn ${formatNumber(remainingCapRoom ?? 0)} more Official Competition Points (reach ${formatNumber(officialScoreCap)}) before scanning Level ${currentLevel + 1} QR.`;
@@ -53,9 +53,9 @@ export function LevelsQuestView() {
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{LEVELS_QUEST_COPY.eyebrow}</span>
-        <h1 className={styles.title}>{LEVELS_QUEST_COPY.pageTitle}</h1>
-        <p className={styles.subtitle}>{LEVELS_QUEST_COPY.pageSubtitle}</p>
+        <span className={styles.eyebrow}>{levelsCopy.eyebrow}</span>
+        <h1 className={styles.title}>{levelsCopy.pageTitle}</h1>
+        <p className={styles.subtitle}>{levelsCopy.pageSubtitle}</p>
       </header>
 
       <ComicPanelCard variant="elevated">
@@ -96,7 +96,7 @@ export function LevelsQuestView() {
 
       <section className={styles.ruleStrip} aria-label="Progression and open access rules">
         <BadgePill tone="redeemable">Open Access &amp; Redeemable Active</BadgePill>
-        <p className={styles.ruleText}>{LEVELS_QUEST_COPY.openAccessReminder}</p>
+        <p className={styles.ruleText}>{levelsCopy.openAccessReminder}</p>
       </section>
 
       <section className={styles.ladderSection} aria-label="Global levels 0 to 6">
@@ -106,7 +106,7 @@ export function LevelsQuestView() {
         </div>
 
         <ol className={styles.ladderList}>
-          {ILLUSTRATIVE_LEVEL_TIERS.map((tier) => {
+          {levelTiers.map((tier) => {
             const isUnlocked = isAuthenticated && tier.level < currentLevel;
             const isCurrent = isAuthenticated && tier.level === currentLevel;
             const isNextLevel = isAuthenticated && tier.level === currentLevel + 1;
@@ -212,7 +212,7 @@ export function LevelsQuestView() {
         </ol>
       </section>
 
-      <footer className={styles.disclaimer}>{LEVELS_QUEST_COPY.illustrativeDisclaimer}</footer>
+      <footer className={styles.disclaimer}>{levelsCopy.illustrativeDisclaimer}</footer>
     </div>
   );
 }

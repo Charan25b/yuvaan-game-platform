@@ -7,18 +7,18 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { listGamesForSession } from "@/games/registry";
+import { getArenaGamesForPlayer } from "@/services/gamesService";
 import { formatNumber } from "@/lib/format";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { MiniGameCatalogItem } from "@/types/platform";
 import styles from "./ArenaView.module.css";
 
 export function ArenaView() {
-  const { presetId, snapshot, isLoading, reducedMotion, openQrModal } =
+  const { snapshot, gameStatsBySlug, isLoading, reducedMotion, openQrModal } =
     useMockSession();
   const [selectedGame, setSelectedGame] = useState<MiniGameCatalogItem | null>(null);
 
-  const games = listGamesForSession(snapshot.isAuthenticated, presetId);
+  const games = getArenaGamesForPlayer(snapshot.isAuthenticated, gameStatsBySlug);
 
   if (isLoading) {
     return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { LEVELS_QUEST_COPY } from "@/mock-data/fixtures/levels.fixture";
+import { getLevelQuestData } from "@/services/sessionService";
 import type { GlobalLevel, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./QrSimControls.module.css";
 
@@ -23,7 +23,7 @@ export function QrSimControls({
   onSimulateCameraDenied,
 }: QrSimControlsProps) {
   const { currentLevel, isCapReached } = snapshot.levelInfo;
-  const prefix = LEVELS_QUEST_COPY.qrCodePrefix;
+  const prefix = getLevelQuestData().copy.qrCodePrefix;
   const nextLevel = Math.min(6, currentLevel + 1) as GlobalLevel;
 
   const validActionLabel =

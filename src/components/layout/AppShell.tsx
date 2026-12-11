@@ -36,11 +36,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className={`${styles.banner} ${styles.guestBanner}`}>
             <div className={styles.bannerContent}>
               <span>
-                Viewing platform shell in <strong>Logged Out</strong> mock preset.
+                Browsing in <strong>Guest Preview</strong> — sign in to save balances,
+                game stats, and tickets.
               </span>
             </div>
             <ButtonLink href="/auth" size="sm" variant="primary">
-              Go to Auth Entry
+              Sign In
             </ButtonLink>
           </div>
         ) : null}

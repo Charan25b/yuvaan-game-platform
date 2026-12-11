@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { LevelCapMeter } from "@/components/economy/LevelCapMeter";
+import { LevelProgressionRail } from "@/components/economy/LevelProgressionRail";
 import { RecentActivityList } from "@/components/home/RecentActivityList";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -17,30 +18,29 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
-import { ILLUSTRATIVE_LEVEL_TIERS } from "@/mock-data/fixtures/levels.fixture";
+import { formatNumber, formatSharePercent } from "@/lib/format";
 import {
-  PROFILE_COPY,
-  resolveMyProfileData,
-} from "@/mock-data/fixtures/profile.fixture";
+  getOwnerProfile,
+  getProfileCopy,
+  getProfileLevelTiers,
+} from "@/services/profileService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./MyProfileView.module.css";
 
-function formatSharePercent(percent: number): string {
-  return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
-}
-
 export function MyProfileView() {
   const {
-    presetId,
     snapshot,
     inventoryItems,
+    gameStatsBySlug,
     recentActivity,
     isLoading,
     isLeaderboardEmpty,
     openQrModal,
     logoutMockSession,
   } = useMockSession();
+
+  const profileCopy = getProfileCopy();
+  const levelTiers = getProfileLevelTiers();
 
   if (isLoading) {
     return (
@@ -53,18 +53,18 @@ export function MyProfileView() {
     );
   }
 
-  const myProfile = resolveMyProfileData(
+  const myProfile = getOwnerProfile(
     snapshot,
-    presetId,
     isLeaderboardEmpty,
-    inventoryItems
+    inventoryItems,
+    gameStatsBySlug
   );
 
   if (!myProfile) {
     return (
       <div className={styles.stack}>
         <header className={styles.header}>
-          <span className={styles.eyebrow}>{PROFILE_COPY.myEyebrow}</span>
+          <span className={styles.eyebrow}>{profileCopy.myEyebrow}</span>
           <h1 className={styles.title}>My Profile</h1>
         </header>
 
@@ -98,7 +98,7 @@ export function MyProfileView() {
     <div className={styles.stack}>
       <header className={styles.header}>
         <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>{PROFILE_COPY.myEyebrow}</span>
+          <span className={styles.eyebrow}>{profileCopy.myEyebrow}</span>
           <BadgePill tone="info">Private Owner View</BadgePill>
         </div>
 
@@ -354,29 +354,10 @@ export function MyProfileView() {
               <span>LVL {pub.unlockedLevel} / 6</span>
             </BadgePill>
           </div>
-          <div className={styles.levelRail}>
-            {ILLUSTRATIVE_LEVEL_TIERS.map((tier) => {
-              const isUnlocked = tier.level <= pub.unlockedLevel;
-              const isCurrent = tier.level === pub.unlockedLevel;
-              return (
-                <div
-                  key={tier.level}
-                  className={`${styles.levelChip} ${
-                    isUnlocked ? styles.levelChipUnlocked : ""
-                  } ${isCurrent ? styles.levelChipCurrent : ""}`.trim()}
-                >
-                  <span className={styles.levelChipNum}>LVL {tier.level}</span>
-                  <span className={styles.levelChipState}>
-                    {isCurrent
-                      ? "Current Tier"
-                      : isUnlocked
-                        ? "Unlocked"
-                        : "Locked"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <LevelProgressionRail
+            currentLevel={pub.unlockedLevel}
+            tiers={levelTiers}
+          />
           <Link href="/levels" className={styles.boxLink}>
             Open Levels &amp; Campus QR Quest
           </Link>
@@ -412,13 +393,14 @@ export function MyProfileView() {
                   <div className={styles.gameCopy}>
                     <span className={styles.gameTitle}>{stat.title}</span>
                     <span className={styles.gameStatLine}>
-                      Personal Best:{" "}
+                      Best (Credited):{" "}
                       {stat.personalBestScore !== null
                         ? formatNumber(stat.personalBestScore)
                         : "None"}
                     </span>
                     <span className={styles.gameStatLine}>
-                      Runs Logged: {stat.runsLogged}
+                      Runs: {stat.runsLogged} ({stat.creditedRuns ?? 0} credited ·{" "}
+                      {stat.decorativeRuns ?? 0} decorative)
                     </span>
                   </div>
                 </div>
@@ -464,7 +446,7 @@ export function MyProfileView() {
             ))}
           </div>
           <p className={styles.disclaimer}>
-            {PROFILE_COPY.statsAchievementDisclaimer}
+            {profileCopy.statsAchievementDisclaimer}
           </p>
         </div>
       </ComicPanelCard>
@@ -521,7 +503,7 @@ export function MyProfileView() {
                 Browse Events
               </Link>
             </div>
-            <p className={styles.disclaimer}>{PROFILE_COPY.inventoryDisclaimer}</p>
+            <p className={styles.disclaimer}>{profileCopy.inventoryDisclaimer}</p>
           </div>
         </ComicPanelCard>
 

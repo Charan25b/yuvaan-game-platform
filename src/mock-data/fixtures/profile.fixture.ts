@@ -1,4 +1,4 @@
-import { listGamesForSession } from "@/games/registry";
+import { ILLUSTRATIVE_GAMES } from "@/mock-data/fixtures/games.fixture";
 import { ILLUSTRATIVE_FACTIONS } from "@/mock-data/fixtures/factions.fixture";
 import {
   buildMergedLeaderboardRoster,
@@ -10,8 +10,8 @@ import {
 } from "@/mock-data/fixtures/levels.fixture";
 import { MOCK_CHARACTER_OPTIONS } from "@/mock-data/fixtures/onboarding.fixture";
 import type {
-  DevPresetId,
   FantasyCharacterOption,
+  GameRunStatEntry,
   GlobalLevel,
   MyProfileData,
   OwnerInventoryItem,
@@ -114,38 +114,66 @@ function deriveIllustrativeLevelFromPoints(officialPoints: number): GlobalLevel 
   return 1;
 }
 
-function buildMockGameStats(
-  officialPoints: number,
-  isEmptyExtras: boolean,
-  isAuthenticated: boolean,
-  presetId: DevPresetId,
-  isCurrentUser: boolean
+/**
+ * Explicit illustrative public roster statistics for mock non-current contenders.
+ * Kept strictly independent from Official Competition Points (no points-derived scaling).
+ */
+const ILLUSTRATIVE_ROSTER_GAME_STATS: Record<
+  string,
+  Record<string, GameRunStatEntry>
+> = {
+  blaze_sovereign: {
+    "tower-stack": { personalBestScore: 1040, runsLogged: 16, creditedRuns: 14, decorativeRuns: 2 },
+    "quick-tap": { personalBestScore: 790, runsLogged: 12, creditedRuns: 11, decorativeRuns: 1 },
+    "sky-dash": { personalBestScore: 680, runsLogged: 11, creditedRuns: 9, decorativeRuns: 2 },
+  },
+  apex_warden: {
+    "tower-stack": { personalBestScore: 980, runsLogged: 14, creditedRuns: 12, decorativeRuns: 2 },
+    "quick-tap": { personalBestScore: 730, runsLogged: 11, creditedRuns: 9, decorativeRuns: 2 },
+    "sky-dash": { personalBestScore: 625, runsLogged: 9, creditedRuns: 8, decorativeRuns: 1 },
+  },
+  cipher_knight: {
+    "tower-stack": { personalBestScore: 760, runsLogged: 5, creditedRuns: 4, decorativeRuns: 1 },
+    "quick-tap": { personalBestScore: 540, runsLogged: 4, creditedRuns: 3, decorativeRuns: 1 },
+    "sky-dash": { personalBestScore: 410, runsLogged: 3, creditedRuns: 3, decorativeRuns: 0 },
+  },
+};
+
+function buildGameStatsFromMap(
+  statsMap: Record<string, GameRunStatEntry>
 ): PlayerGameStatEntry[] {
-  if (isEmptyExtras || officialPoints <= 0) {
-    return [];
+  return ILLUSTRATIVE_GAMES
+    .filter((game) => {
+      const entry = statsMap[game.slug];
+      return Boolean(entry && (entry.runsLogged > 0 || entry.personalBestScore !== null));
+    })
+    .map((game) => {
+      const entry = statsMap[game.slug]!;
+      return {
+        slug: game.slug,
+        title: game.title,
+        thumbnailSrc: game.thumbnailSrc,
+        personalBestScore: entry.personalBestScore,
+        runsLogged: entry.runsLogged,
+        creditedRuns: entry.creditedRuns,
+        decorativeRuns: entry.decorativeRuns,
+      };
+    });
+}
+
+function resolveProfileGameStats(
+  handle: string,
+  isCurrentUser: boolean,
+  isAuthenticated: boolean,
+  sessionGameStats: Record<string, GameRunStatEntry>
+): PlayerGameStatEntry[] {
+  if (isCurrentUser) {
+    return isAuthenticated ? buildGameStatsFromMap(sessionGameStats) : [];
   }
 
-  const catalog = listGamesForSession(
-    isCurrentUser ? isAuthenticated : true,
-    isCurrentUser ? presetId : "level-3-active"
-  );
-
-  // Deterministic illustrative variation scaled safely without implying scoring formulas
-  const scaleFactor = officialPoints >= 4000 ? 1.35 : officialPoints >= 1500 ? 1.15 : officialPoints >= 1000 ? 1 : 0.45;
-  const baseRuns = officialPoints >= 4000 ? 18 : officialPoints >= 1500 ? 12 : officialPoints >= 1000 ? 8 : 3;
-
-  return catalog.map((game, idx) => ({
-    slug: game.slug,
-    title: game.title,
-    thumbnailSrc: game.thumbnailSrc,
-    personalBestScore:
-      game.personalBestScore !== null
-        ? isCurrentUser && presetId === "level-3-active"
-          ? game.personalBestScore
-          : Math.max(40, Math.round((game.personalBestScore * scaleFactor) / 5) * 5)
-        : null,
-    runsLogged: Math.max(1, baseRuns - idx * 2),
-  }));
+  const staticRosterMap =
+    ILLUSTRATIVE_ROSTER_GAME_STATS[handle.trim().toLowerCase()];
+  return staticRosterMap ? buildGameStatsFromMap(staticRosterMap) : [];
 }
 
 function buildAchievements(
@@ -192,8 +220,8 @@ function normalizeLookupKey(rawParam: string): string {
 export function resolvePublicPlayerProfile(
   playerParam: string,
   snapshot: PlayerSessionSnapshot,
-  presetId: DevPresetId,
-  isLeaderboardEmpty: boolean
+  isLeaderboardEmpty: boolean,
+  sessionGameStats: Record<string, GameRunStatEntry>
 ): PublicPlayerProfileData | null {
   const lookupKey = normalizeLookupKey(playerParam);
   if (!lookupKey) {
@@ -233,9 +261,8 @@ export function resolvePublicPlayerProfile(
 
   const isEmptyExtras =
     isCurrentUser &&
-    (presetId === "empty-zero-state" ||
-      (snapshot.levelInfo.currentLevel === 0 &&
-        snapshot.balances.officialPoints === 0));
+    snapshot.levelInfo.currentLevel === 0 &&
+    snapshot.balances.officialPoints === 0;
 
   const character = findCharacterByNameOrId(
     isCurrentUser ? snapshot.player?.characterId : undefined,
@@ -284,12 +311,11 @@ export function resolvePublicPlayerProfile(
     overallRank: rankedEntry?.rank ?? null,
     unlockedLevel,
     levelTitle: levelTier.title,
-    gameStats: buildMockGameStats(
-      rosterMember.officialPoints,
-      isEmptyExtras,
+    gameStats: resolveProfileGameStats(
+      rosterMember.handle,
+      isCurrentUser,
       snapshot.isAuthenticated,
-      presetId,
-      isCurrentUser
+      sessionGameStats
     ),
     achievements: allAchievements.filter((a) => a.unlocked),
   };
@@ -300,9 +326,9 @@ export function resolvePublicPlayerProfile(
  */
 export function resolveMyProfileData(
   snapshot: PlayerSessionSnapshot,
-  presetId: DevPresetId,
   isLeaderboardEmpty: boolean,
-  sessionInventoryItems: OwnerInventoryItem[]
+  sessionInventoryItems: OwnerInventoryItem[],
+  sessionGameStats: Record<string, GameRunStatEntry>
 ): MyProfileData | null {
   if (!snapshot.isAuthenticated || !snapshot.player) {
     return null;
@@ -311,8 +337,8 @@ export function resolveMyProfileData(
   const publicProfile = resolvePublicPlayerProfile(
     snapshot.player.handle,
     snapshot,
-    presetId,
-    isLeaderboardEmpty
+    isLeaderboardEmpty,
+    sessionGameStats
   );
 
   if (!publicProfile) {
@@ -323,9 +349,8 @@ export function resolveMyProfileData(
     snapshot.balances.officialPoints,
     snapshot.levelInfo.currentLevel,
     Boolean(snapshot.player.factionId),
-    presetId === "empty-zero-state" ||
-      (snapshot.levelInfo.currentLevel === 0 &&
-        snapshot.balances.officialPoints === 0)
+    snapshot.levelInfo.currentLevel === 0 &&
+      snapshot.balances.officialPoints === 0
   );
 
   return {

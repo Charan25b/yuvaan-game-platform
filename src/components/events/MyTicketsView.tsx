@@ -6,23 +6,16 @@ import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { CalendarIcon, StoreIcon, TicketIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import {
-  deriveStudentTickets,
-  EVENTS_COPY,
-} from "@/mock-data/fixtures/events.fixture";
+  getEventsCopy,
+  getTicketEntryStatusTone,
+  listStudentTickets,
+} from "@/services/eventsService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
-import type { TicketEntryStatus } from "@/types/platform";
 import styles from "./MyTicketsView.module.css";
-
-function getEntryStatusTone(
-  status: TicketEntryStatus
-): "info" | "warning" | "success" {
-  if (status === "checked-in") return "success";
-  if (status === "entry-pending") return "warning";
-  return "info";
-}
 
 export function MyTicketsView() {
   const { snapshot, inventoryItems, isLoading } = useMockSession();
+  const eventsCopy = getEventsCopy();
 
   if (isLoading) {
     return (
@@ -38,8 +31,8 @@ export function MyTicketsView() {
     return (
       <div className={styles.stack}>
         <header className={styles.header}>
-          <span className={styles.eyebrow}>{EVENTS_COPY.ticketsEyebrow}</span>
-          <h1 className={styles.title}>{EVENTS_COPY.ticketsTitle}</h1>
+          <span className={styles.eyebrow}>{eventsCopy.ticketsEyebrow}</span>
+          <h1 className={styles.title}>{eventsCopy.ticketsTitle}</h1>
         </header>
 
         <ComicPanelCard>
@@ -64,14 +57,14 @@ export function MyTicketsView() {
     );
   }
 
-  const tickets = deriveStudentTickets(inventoryItems, snapshot);
+  const tickets = listStudentTickets(inventoryItems, snapshot);
 
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{EVENTS_COPY.ticketsEyebrow}</span>
+        <span className={styles.eyebrow}>{eventsCopy.ticketsEyebrow}</span>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{EVENTS_COPY.ticketsTitle}</h1>
+          <h1 className={styles.title}>{eventsCopy.ticketsTitle}</h1>
           <div className={styles.headerActions}>
             <ButtonLink href="/events" variant="secondary" size="sm">
               <CalendarIcon style={{ width: 15, height: 15 }} />
@@ -83,7 +76,7 @@ export function MyTicketsView() {
             </ButtonLink>
           </div>
         </div>
-        <p className={styles.subtitle}>{EVENTS_COPY.ticketsSubtitle}</p>
+        <p className={styles.subtitle}>{eventsCopy.ticketsSubtitle}</p>
       </header>
 
       {tickets.length === 0 ? (
@@ -113,7 +106,7 @@ export function MyTicketsView() {
               <div className={styles.ticketInner}>
                 <div className={styles.ticketTop}>
                   <div className={styles.badgesRow}>
-                    <BadgePill tone={getEntryStatusTone(ticket.entryStatus)}>
+                    <BadgePill tone={getTicketEntryStatusTone(ticket.entryStatus)}>
                       {ticket.entryStatusLabel}
                     </BadgePill>
                     <span className={styles.refCode}>{ticket.ticketRef}</span>
@@ -173,9 +166,9 @@ export function MyTicketsView() {
       <ComicPanelCard compact>
         <div className={styles.disclaimerBox}>
           <span className={styles.disclaimerTitle}>
-            {EVENTS_COPY.venueQrDistinctionTitle}
+            {eventsCopy.venueQrDistinctionTitle}
           </span>
-          <p className={styles.disclaimer}>{EVENTS_COPY.venueQrDistinctionBody}</p>
+          <p className={styles.disclaimer}>{eventsCopy.venueQrDistinctionBody}</p>
         </div>
       </ComicPanelCard>
     </div>

@@ -6,7 +6,10 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { StageRenderer } from "@/games/StageRenderer";
 import { formatNumber } from "@/lib/format";
-import { buildMockRunOutcome } from "@/mock-data/mockClient";
+import {
+  buildRunOutcomeView,
+  DEFAULT_STAGE_INIT_TIMEOUT_MS,
+} from "@/services/gamesService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type {
   GameAdapterSpec,
@@ -26,7 +29,11 @@ interface GameplayShellProps {
   urlMode?: string;
 }
 
-export function GameplayShell({ game, adapterSpec, urlMode }: GameplayShellProps) {
+export function GameplayShell({
+  game,
+  adapterSpec,
+  urlMode,
+}: GameplayShellProps) {
   const {
     presetId,
     snapshot,
@@ -70,6 +77,36 @@ export function GameplayShell({ game, adapterSpec, urlMode }: GameplayShellProps
     }
   }, [presetId]);
 
+  let initTimeoutMs =
+    adapterSpec.initTimeoutMs ?? DEFAULT_STAGE_INIT_TIMEOUT_MS;
+  if (
+    process.env.NODE_ENV === "development" &&
+    retryToken === 0 &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("simulateInitHang") === "1"
+  ) {
+    initTimeoutMs = 1200;
+  }
+
+  // Initialization timeout guard: prevents infinite loading if an external adapter stalls.
+  useEffect(() => {
+    if (shellPhase !== "loading") {
+      return;
+    }
+
+    const timeoutHandle = window.setTimeout(() => {
+      setConfirmAction(null);
+      setErrorMessage(
+        `Game stage took longer than ${Math.max(1, Math.round(initTimeoutMs / 1000))}s to initialize. No extra credit was used—retry loading the stage or return to the Arena.`
+      );
+      setShellPhase("error");
+    }, initTimeoutMs);
+
+    return () => {
+      window.clearTimeout(timeoutHandle);
+    };
+  }, [initTimeoutMs, retryToken, runId, shellPhase]);
+
   const canStartCredited =
     isAuthenticated && !urlForcedDecorative && availableCredits > 0;
   const defaultLaunchMode: GameRunMode = canStartCredited ? "credited" : "decorative";
@@ -88,6 +125,9 @@ export function GameplayShell({ game, adapterSpec, urlMode }: GameplayShellProps
       setErrorMessage(null);
 
       try {
+        if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
+          window.sessionStorage.removeItem("__yuvaan_init_hang_retried");
+        }
         const allowCredited =
           snapshot.isAuthenticated &&
           !urlForcedDecorative &&
@@ -151,11 +191,11 @@ export function GameplayShell({ game, adapterSpec, urlMode }: GameplayShellProps
       completedRunsRef.current.add(runId);
       setLiveScore(rawRunScore);
       setConfirmAction(null);
-      recordMockGameRun(game.title, rawRunScore, activeRunMode);
-      setRunOutcome(buildMockRunOutcome(snapshot, rawRunScore, activeRunMode));
+      recordMockGameRun(game.slug, game.title, rawRunScore, activeRunMode);
+      setRunOutcome(buildRunOutcomeView(snapshot, rawRunScore, activeRunMode));
       setShellPhase("results");
     },
-    [activeRunMode, game.title, recordMockGameRun, runId, snapshot]
+    [activeRunMode, game.slug, game.title, recordMockGameRun, runId, snapshot]
   );
 
   const handleStageError = useCallback((message: string) => {
@@ -165,6 +205,9 @@ export function GameplayShell({ game, adapterSpec, urlMode }: GameplayShellProps
   }, []);
 
   const handleRetryStage = useCallback(() => {
+    if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
+      window.sessionStorage.setItem("__yuvaan_init_hang_retried", "1");
+    }
     setErrorMessage(null);
     setProgress(null);
     setLiveScore(0);

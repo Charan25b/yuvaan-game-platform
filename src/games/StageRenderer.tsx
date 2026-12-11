@@ -21,7 +21,10 @@ interface StageRendererProps extends GameStageProps {
  * Currently loads the isolated temporary mock test adapter via next/dynamic ({ ssr: false }),
  * while keeping the extension branch open for future dynamic modules or iframe bundles.
  */
-export function StageRenderer({ adapterSpec, ...stageProps }: StageRendererProps) {
+export function StageRenderer({
+  adapterSpec,
+  ...stageProps
+}: StageRendererProps) {
   const onErrorRef = useRef(stageProps.onError);
 
   useEffect(() => {

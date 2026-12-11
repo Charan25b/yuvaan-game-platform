@@ -1,12 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 import { DEV_LEADERBOARD_PRESETS } from "@/mock-data/fixtures/devLeaderboardPresets.fixture";
 import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import { useMockSession } from "@/mock-data/MockSessionContext";
-import type { DevLeaderboardPresetEntry, DevPresetId } from "@/types/platform";
+import type {
+  DevLeaderboardPresetEntry,
+  DevPresetEntry,
+} from "@/types/platform";
 import styles from "./DevStateSwitcher.module.css";
 
 interface UnifiedDevPresetItem {
@@ -14,7 +18,7 @@ interface UnifiedDevPresetItem {
   label: string;
   description: string;
   kind: "core" | "leaderboard";
-  coreId?: DevPresetId;
+  coreEntry?: DevPresetEntry;
   leaderboardEntry?: DevLeaderboardPresetEntry;
 }
 
@@ -24,7 +28,7 @@ const PRESET_LIST: UnifiedDevPresetItem[] = [
     label: preset.label,
     description: preset.description,
     kind: "core" as const,
-    coreId: preset.id,
+    coreEntry: preset,
   })),
   ...DEV_LEADERBOARD_PRESETS.map((entry) => ({
     key: entry.key,
@@ -42,29 +46,21 @@ const PRESET_LIST: UnifiedDevPresetItem[] = [
 export function DevStateSwitcher() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const {
     activeDevPresetKey,
-    selectPreset,
+    applyDevCorePreset,
     applyDevLeaderboardPreset,
     reducedMotion,
     toggleReducedMotion,
     isLoading,
   } = useMockSession();
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  useModalAccessibility({
+    isOpen,
+    containerRef: panelRef,
+    onClose: () => setIsOpen(false),
+  });
 
   const hasNoPlatformChrome =
     pathname.startsWith("/auth") ||
@@ -105,7 +101,7 @@ export function DevStateSwitcher() {
             }
           }}
         >
-          <div className={styles.panel}>
+          <div className={styles.panel} ref={panelRef}>
             <div className={styles.panelHead}>
               <span className={styles.panelTitle}>DEV STATE SWITCHER</span>
               <Button size="sm" variant="ghost" onClick={() => setIsOpen(false)}>
@@ -123,8 +119,8 @@ export function DevStateSwitcher() {
                     disabled={isLoading}
                     className={`${styles.presetBtn} ${active ? styles.presetBtnActive : ""}`}
                     onClick={() => {
-                      if (preset.kind === "core" && preset.coreId) {
-                        selectPreset(preset.coreId);
+                      if (preset.kind === "core" && preset.coreEntry) {
+                        void applyDevCorePreset(preset.coreEntry);
                       } else if (preset.leaderboardEntry) {
                         void applyDevLeaderboardPreset(preset.leaderboardEntry);
                       }

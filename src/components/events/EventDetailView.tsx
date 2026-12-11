@@ -9,12 +9,13 @@ import { StoreIcon, TicketIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { formatNumber } from "@/lib/format";
 import {
-  deriveStudentTickets,
-  EVENTS_COPY,
-  formatEventStatusLabel,
-  getEventById,
-  getLinkedStoreRewardsForEvent,
-} from "@/mock-data/fixtures/events.fixture";
+  getEventDetails,
+  getEventDisplayStatus,
+  getEventsCopy,
+  getEventStatusTone,
+  getEventStorePassOptions,
+  listStudentTickets,
+} from "@/services/eventsService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./EventDetailView.module.css";
 
@@ -25,6 +26,7 @@ interface EventDetailViewProps {
 export function EventDetailView({ eventId }: EventDetailViewProps) {
   const { snapshot, inventoryItems, isLoading, isEventsEmpty } =
     useMockSession();
+  const eventsCopy = getEventsCopy();
 
   if (isLoading) {
     return (
@@ -36,14 +38,14 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     );
   }
 
-  const event = isEventsEmpty ? null : getEventById(eventId);
+  const event = getEventDetails(eventId, isEventsEmpty);
 
   if (!event) {
     return (
       <div className={styles.stack}>
         <header className={styles.header}>
           <div className={styles.eyebrowRow}>
-            <span className={styles.eyebrow}>{EVENTS_COPY.eyebrow}</span>
+            <span className={styles.eyebrow}>{eventsCopy.eyebrow}</span>
             <Link href="/events" className={styles.backLink}>
               Back to Events
             </Link>
@@ -71,24 +73,18 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     );
   }
 
-  const studentTickets = deriveStudentTickets(inventoryItems, snapshot);
+  const studentTickets = listStudentTickets(inventoryItems, snapshot);
   const ownedEventTickets = studentTickets.filter(
     (ticket) => ticket.event?.id === event.id
   );
-  const linkedRewards = getLinkedStoreRewardsForEvent(event);
-
-  const statusTone =
-    event.status === "live"
-      ? "success"
-      : event.status === "upcoming"
-        ? "info"
-        : "default";
+  const linkedRewards = getEventStorePassOptions(event);
+  const statusTone = getEventStatusTone(event.status);
 
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
         <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>{EVENTS_COPY.eyebrow}</span>
+          <span className={styles.eyebrow}>{eventsCopy.eyebrow}</span>
           <Link href="/events" className={styles.backLink}>
             Back to Events
           </Link>
@@ -97,7 +93,7 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
         <div className={styles.badgesRow}>
           <BadgePill tone="default">{event.category}</BadgePill>
           <BadgePill tone={statusTone}>
-            {formatEventStatusLabel(event.status)}
+            {getEventDisplayStatus(event.status)}
           </BadgePill>
           {event.isFeatured ? <BadgePill tone="official">Featured</BadgePill> : null}
         </div>
@@ -250,11 +246,11 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
             </div>
           )}
 
-          <p className={styles.disclaimer}>{EVENTS_COPY.storeAcquisitionNote}</p>
+          <p className={styles.disclaimer}>{eventsCopy.storeAcquisitionNote}</p>
         </div>
       </ComicPanelCard>
 
-      <p className={styles.disclaimer}>{EVENTS_COPY.illustrativeDisclaimer}</p>
+      <p className={styles.disclaimer}>{eventsCopy.illustrativeDisclaimer}</p>
     </div>
   );
 }

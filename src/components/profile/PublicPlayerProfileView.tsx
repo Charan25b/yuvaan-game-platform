@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { LevelProgressionRail } from "@/components/economy/LevelProgressionRail";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
@@ -13,12 +14,12 @@ import {
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
-import { ILLUSTRATIVE_LEVEL_TIERS } from "@/mock-data/fixtures/levels.fixture";
+import { formatNumber, formatSharePercent } from "@/lib/format";
 import {
-  PROFILE_COPY,
-  resolvePublicPlayerProfile,
-} from "@/mock-data/fixtures/profile.fixture";
+  getProfileCopy,
+  getProfileLevelTiers,
+  getPublicProfile,
+} from "@/services/profileService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./PublicPlayerProfileView.module.css";
 
@@ -26,19 +27,18 @@ interface PublicPlayerProfileViewProps {
   playerId: string;
 }
 
-function formatSharePercent(percent: number): string {
-  return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
-}
-
 export function PublicPlayerProfileView({
   playerId,
 }: PublicPlayerProfileViewProps) {
   const {
-    presetId,
     snapshot,
+    gameStatsBySlug,
     isLoading,
     isLeaderboardEmpty,
   } = useMockSession();
+
+  const profileCopy = getProfileCopy();
+  const levelTiers = getProfileLevelTiers();
 
   if (isLoading) {
     return (
@@ -51,11 +51,11 @@ export function PublicPlayerProfileView({
     );
   }
 
-  const profile = resolvePublicPlayerProfile(
+  const profile = getPublicProfile(
     playerId,
     snapshot,
-    presetId,
-    isLeaderboardEmpty
+    isLeaderboardEmpty,
+    gameStatsBySlug
   );
 
   if (!profile) {
@@ -63,7 +63,7 @@ export function PublicPlayerProfileView({
       <div className={styles.stack}>
         <header className={styles.header}>
           <div className={styles.eyebrowRow}>
-            <span className={styles.eyebrow}>{PROFILE_COPY.publicEyebrow}</span>
+            <span className={styles.eyebrow}>{profileCopy.publicEyebrow}</span>
             <Link href="/leaderboards" className={styles.backLink}>
               Back to Leaderboards
             </Link>
@@ -98,7 +98,7 @@ export function PublicPlayerProfileView({
     <div className={styles.stack}>
       <header className={styles.header}>
         <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>{PROFILE_COPY.publicEyebrow}</span>
+          <span className={styles.eyebrow}>{profileCopy.publicEyebrow}</span>
           <Link href="/leaderboards" className={styles.backLink}>
             Back to Leaderboards
           </Link>
@@ -318,31 +318,10 @@ export function PublicPlayerProfileView({
               <span>LVL {profile.unlockedLevel} / 6</span>
             </BadgePill>
           </div>
-          <div className={styles.levelRail}>
-            {ILLUSTRATIVE_LEVEL_TIERS.map((tier) => {
-              const isUnlocked = tier.level <= profile.unlockedLevel;
-              const isCurrent = tier.level === profile.unlockedLevel;
-              return (
-                <div
-                  key={tier.level}
-                  className={`${styles.levelChip} ${
-                    isUnlocked ? styles.levelChipUnlocked : ""
-                  } ${isCurrent ? styles.levelChipCurrent : ""}`.trim()}
-                >
-                  <span className={styles.levelChipNum}>
-                    LVL {tier.level}
-                  </span>
-                  <span className={styles.levelChipState}>
-                    {isCurrent
-                      ? "Current Tier"
-                      : isUnlocked
-                        ? "Unlocked"
-                        : "Locked"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <LevelProgressionRail
+            currentLevel={profile.unlockedLevel}
+            tiers={levelTiers}
+          />
         </div>
       </ComicPanelCard>
 
@@ -422,7 +401,7 @@ export function PublicPlayerProfileView({
       </ComicPanelCard>
 
       <p className={styles.disclaimer}>
-        {PROFILE_COPY.statsAchievementDisclaimer} {PROFILE_COPY.publicVisibilityNote}
+        {profileCopy.statsAchievementDisclaimer} {profileCopy.publicVisibilityNote}
       </p>
     </div>
   );

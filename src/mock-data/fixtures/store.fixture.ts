@@ -1,5 +1,4 @@
 import type {
-  DevPresetId,
   OwnerInventoryItem,
   PlayerSessionSnapshot,
   StoreCategoryId,
@@ -56,7 +55,7 @@ export const STORE_REWARD_CATALOGUE: StoreRewardItem[] = [
     category: "merchandise",
     categoryLabel: "Yuvaan Merchandise",
     shortDescription:
-      "Collector metallic crest pin inspired by early Yuvaan faction insignia.",
+      "Collector metallic crest pin inspired by early Yuvaan team insignia.",
     details: [
       "Currently marked Out of Stock in this mock store fixture for availability state testing.",
       "Neither Redeemable Game Points nor placeholder orders can claim out-of-stock rewards.",
@@ -214,14 +213,11 @@ const SEEDED_ACTIVE_INVENTORY: OwnerInventoryItem[] = [
  * Returns deterministic illustrative initial inventory for a mock session snapshot.
  */
 export function getInitialInventoryForSnapshot(
-  snapshot: PlayerSessionSnapshot,
-  presetId: DevPresetId
+  snapshot: PlayerSessionSnapshot
 ): OwnerInventoryItem[] {
   if (
     !snapshot.isAuthenticated ||
     !snapshot.player ||
-    presetId === "empty-zero-state" ||
-    presetId === "level-0-explorer" ||
     (snapshot.levelInfo.currentLevel === 0 &&
       snapshot.balances.officialPoints === 0) ||
     snapshot.balances.redeemablePoints === 0

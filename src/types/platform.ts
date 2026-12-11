@@ -22,6 +22,8 @@ export interface DevPresetEntry {
   label: string;
   description: string;
   simulateNetworkFailure: boolean;
+  initialGameStats?: Record<string, GameRunStatEntry>;
+  initialInventory?: OwnerInventoryItem[];
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
   recentActivity: RecentActivityItem[];
@@ -35,6 +37,7 @@ export interface DevLeaderboardPresetEntry {
   simulateEmptyLeaderboard?: boolean;
   simulateEmptyEvents?: boolean;
   initialInventoryOverride?: OwnerInventoryItem[];
+  initialGameStatsOverride?: Record<string, GameRunStatEntry>;
   snapshot: PlayerSessionSnapshot;
   notifications: ActivityNotification[];
   recentActivity: RecentActivityItem[];
@@ -202,6 +205,8 @@ export interface GameAdapterSpec {
   adapterLabel: string;
   isTemporaryMockAdapter: boolean;
   capabilities: GameAdapterCapabilities;
+  /** Optional stage initialization timeout override in milliseconds */
+  initTimeoutMs?: number;
   /** Reserved for future iframe-isolated bundles (not wired in Phase 3.4A) */
   iframeSrc?: string;
 }
@@ -290,12 +295,21 @@ export interface TeamHubProfile {
   playstyleTag: string;
 }
 
+export interface GameRunStatEntry {
+  personalBestScore: number | null;
+  runsLogged: number;
+  creditedRuns: number;
+  decorativeRuns: number;
+}
+
 export interface PlayerGameStatEntry {
   slug: string;
   title: string;
   thumbnailSrc: string;
   personalBestScore: number | null;
   runsLogged: number;
+  creditedRuns?: number;
+  decorativeRuns?: number;
 }
 
 export interface ProfileAchievementItem {

@@ -24,8 +24,8 @@ export function TopHud() {
           <Image
             src="/assets/emblem-yuvaan.svg"
             alt="Yuvaan Emblem"
-            width={26}
-            height={26}
+            width={22}
+            height={22}
             loading="eager"
           />
         </Link>
@@ -56,9 +56,10 @@ export function TopHud() {
 
         <button
           type="button"
-          className={`${styles.iconBtn} ${styles.desktopOnly}`}
+          className={`${styles.iconBtn} ${styles.compactIconBtn}`}
           onClick={toggleNotifications}
           aria-label="Toggle activity notifications"
+          title="Activity & Alerts"
         >
           <BellIcon className={styles.iconSvg} />
           {notifications.length > 0 ? <span className={styles.dot} /> : null}
@@ -98,7 +99,12 @@ export function TopHud() {
             <span className={styles.handleText}>@{snapshot.player.handle}</span>
           </Link>
         ) : (
-          <ButtonLink href="/auth" size="sm" variant="primary">
+          <ButtonLink
+            href="/auth"
+            size="sm"
+            variant="primary"
+            className={styles.loginBtn}
+          >
             Log In
           </ButtonLink>
         )}

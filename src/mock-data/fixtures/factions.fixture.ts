@@ -62,7 +62,7 @@ export const ILLUSTRATIVE_TEAM_HUB_PROFILES: Record<FactionId, TeamHubProfile> =
 };
 
 export const TEAM_HUB_COPY = {
-  eyebrow: "Campus Factions & Teams",
+  eyebrow: "Campus Teams",
   title: "Team Hub",
   subtitle:
     "Explore Yuvaan teams, provisional character pairings, combined Official Competition Points, and team-member contributions.",

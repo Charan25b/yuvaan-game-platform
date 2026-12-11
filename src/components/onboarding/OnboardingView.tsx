@@ -9,17 +9,12 @@ import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { AlertIcon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
-import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import {
-  MOCK_AVATAR_OPTIONS,
-  MOCK_CHARACTER_OPTIONS,
-  ONBOARDING_FACTION_NOTE,
-} from "@/mock-data/fixtures/onboarding.fixture";
-import {
-  simulateMockCompleteOnboarding,
-  simulateMockHandleAvailability,
-  validateMockHandleFormat,
-} from "@/mock-data/mockClient";
+  checkPlayerHandleAvailability,
+  completeStudentOnboarding,
+  getOnboardingCatalog,
+  validateHandleFormat,
+} from "@/services/authService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./OnboardingView.module.css";
 
@@ -27,7 +22,13 @@ type OnboardingStep = 1 | 2 | 3;
 
 export function OnboardingView() {
   const router = useRouter();
-  const { presetId, snapshot, completeMockOnboarding } = useMockSession();
+  const {
+    snapshot,
+    isSimulatedNetworkFailure,
+    completeMockOnboarding,
+  } = useMockSession();
+
+  const { avatars, characters, teamPendingNote } = getOnboardingCatalog();
 
   const initialName =
     snapshot.player && !snapshot.hasCompletedOnboarding ? snapshot.player.displayName : "";
@@ -37,8 +38,8 @@ export function OnboardingView() {
   const [step, setStep] = useState<OnboardingStep>(1);
   const [displayName, setDisplayName] = useState(initialName);
   const [handle, setHandle] = useState(initialHandle);
-  const [avatarId, setAvatarId] = useState<string>(MOCK_AVATAR_OPTIONS[0].id);
-  const [characterId, setCharacterId] = useState<string>(MOCK_CHARACTER_OPTIONS[0].id);
+  const [avatarId, setAvatarId] = useState<string>(avatars[0].id);
+  const [characterId, setCharacterId] = useState<string>(characters[0].id);
 
   const [isCheckingHandle, setIsCheckingHandle] = useState(false);
   const [handleStatus, setHandleStatus] = useState<{
@@ -48,20 +49,19 @@ export function OnboardingView() {
   const [stepError, setStepError] = useState<string | null>(null);
   const [isCompleting, setIsCompleting] = useState(false);
 
-  const forceNetworkFail = DEV_PRESETS[presetId].simulateNetworkFailure;
+  const forceNetworkFail = isSimulatedNetworkFailure;
 
   const selectedAvatar =
-    MOCK_AVATAR_OPTIONS.find((item) => item.id === avatarId) ?? MOCK_AVATAR_OPTIONS[0];
+    avatars.find((item) => item.id === avatarId) ?? avatars[0];
   const selectedCharacter =
-    MOCK_CHARACTER_OPTIONS.find((item) => item.id === characterId) ??
-    MOCK_CHARACTER_OPTIONS[0];
+    characters.find((item) => item.id === characterId) ?? characters[0];
 
   const handleCheckAvailability = async (): Promise<boolean> => {
     if (isCheckingHandle) {
       return false;
     }
 
-    const formatError = validateMockHandleFormat(handle);
+    const formatError = validateHandleFormat(handle);
     if (formatError) {
       setHandleStatus({ available: false, message: formatError });
       return false;
@@ -71,7 +71,7 @@ export function OnboardingView() {
     setStepError(null);
 
     try {
-      const result = await simulateMockHandleAvailability(handle, forceNetworkFail);
+      const result = await checkPlayerHandleAvailability(handle, forceNetworkFail);
       setHandle(result.normalizedHandle);
       setHandleStatus({ available: result.available, message: result.message });
       return result.available;
@@ -111,12 +111,13 @@ export function OnboardingView() {
     setStepError(null);
 
     try {
-      const nextSnapshot = await simulateMockCompleteOnboarding(
+      const nextSnapshot = await completeStudentOnboarding(
         {
           displayName,
           handle,
           avatarId,
           characterId,
+          email: snapshot.player?.email,
         },
         forceNetworkFail
       );
@@ -246,7 +247,7 @@ export function OnboardingView() {
               <div className={styles.field}>
                 <span className={styles.label}>Select Avatar</span>
                 <div className={styles.avatarGrid} role="radiogroup" aria-label="Avatar choices">
-                  {MOCK_AVATAR_OPTIONS.map((avatar) => {
+                  {avatars.map((avatar) => {
                     const selected = avatar.id === avatarId;
                     return (
                       <button
@@ -284,7 +285,7 @@ export function OnboardingView() {
                 role="radiogroup"
                 aria-label="Yuvaan character choices"
               >
-                {MOCK_CHARACTER_OPTIONS.map((char) => {
+                {characters.map((char) => {
                   const selected = char.id === characterId;
                   return (
                     <button
@@ -323,7 +324,7 @@ export function OnboardingView() {
                 </div>
               </div>
 
-              <p className={styles.factionNote}>{ONBOARDING_FACTION_NOTE}</p>
+              <p className={styles.factionNote}>{teamPendingNote}</p>
 
               <div className={styles.actionsRow}>
                 <Button
@@ -409,7 +410,7 @@ export function OnboardingView() {
                     <strong>LVL 0 — Campus Drifter</strong>
                   </div>
                   <div className={styles.standingCell}>
-                    <span className={styles.standingLabel}>Faction</span>
+                    <span className={styles.standingLabel}>Team</span>
                     <strong>Pending (TBD)</strong>
                   </div>
                   <div className={styles.standingCell}>

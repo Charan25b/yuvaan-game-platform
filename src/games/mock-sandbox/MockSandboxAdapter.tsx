@@ -39,8 +39,17 @@ export function MockSandboxAdapter({
     onProgressUpdateRef.current = onProgressUpdate;
   }, [onReady, onScoreUpdate, onProgressUpdate]);
 
-  // Simulate async stage setup and notify shell once ready.
+  // Simulate async stage setup and notify shell once ready (supports dev-only timeout simulation).
   useEffect(() => {
+    if (
+      process.env.NODE_ENV === "development" &&
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("simulateInitHang") === "1" &&
+      window.sessionStorage.getItem("__yuvaan_init_hang_retried") !== "1"
+    ) {
+      return;
+    }
+
     const readyTimer = window.setTimeout(() => {
       setIsReady(true);
       onScoreUpdateRef.current(0);

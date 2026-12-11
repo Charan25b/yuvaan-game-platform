@@ -11,19 +11,21 @@ import {
   type ReactNode,
 } from "react";
 import { formatNumber } from "@/lib/format";
-import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
-import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
-import { getInitialInventoryForSnapshot } from "@/mock-data/fixtures/store.fixture";
 import {
-  fetchMockSessionSnapshot,
-  simulateMockAttemptLaunch,
-  simulateMockStoreRedemption,
-} from "@/mock-data/mockClient";
+  authorizeAttemptLaunch,
+  checkSessionConnectivity,
+  deriveInitialInventory,
+  getLevelTierMetadata,
+  probeCampusQrCode as _unusedProbeRef,
+  processStoreRedemption,
+  SESSION_DEFAULT_SNAPSHOT,
+} from "@/services/sessionService";
 import type {
   ActivityNotification,
   DevLeaderboardPresetEntry,
-  DevPresetId,
+  DevPresetEntry,
   GameRunMode,
+  GameRunStatEntry,
   GlobalLevel,
   OwnerInventoryItem,
   PlayerSessionSnapshot,
@@ -32,11 +34,16 @@ import type {
   StoreRewardItem,
 } from "@/types/platform";
 
+// Retain explicit service usage import reference cleanly
+void _unusedProbeRef;
+
 interface MockSessionContextValue {
-  presetId: DevPresetId;
+  presetId: string;
   activeDevPresetKey: string;
+  isSimulatedNetworkFailure: boolean;
   snapshot: PlayerSessionSnapshot;
   inventoryItems: OwnerInventoryItem[];
+  gameStatsBySlug: Record<string, GameRunStatEntry>;
   notifications: ActivityNotification[];
   recentActivity: RecentActivityItem[];
   isLoading: boolean;
@@ -46,16 +53,21 @@ interface MockSessionContextValue {
   isQrModalOpen: boolean;
   isNotificationsOpen: boolean;
   reducedMotion: boolean;
-  selectPreset: (nextPreset: DevPresetId) => void;
+  applyDevCorePreset: (entry: DevPresetEntry) => Promise<void>;
   applyDevLeaderboardPreset: (entry: DevLeaderboardPresetEntry) => Promise<void>;
   applyAuthSession: (
     nextSnapshot: PlayerSessionSnapshot,
-    nextPresetId?: DevPresetId
+    nextPresetId?: string
   ) => void;
   completeMockOnboarding: (nextSnapshot: PlayerSessionSnapshot) => void;
   logoutMockSession: () => void;
   consumeMockCreditForAttempt: (attemptKey: string) => Promise<boolean>;
-  recordMockGameRun: (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => void;
+  recordMockGameRun: (
+    gameSlug: string,
+    gameTitle: string,
+    rawRunScore: number,
+    runMode: GameRunMode
+  ) => void;
   applyMockLevelUnlock: (targetLevel: GlobalLevel) => boolean;
   redeemStoreReward: (
     reward: StoreRewardItem,
@@ -69,25 +81,21 @@ interface MockSessionContextValue {
   toggleReducedMotion: () => void;
 }
 
-const DEFAULT_PRESET: DevPresetId = "level-3-active";
-
 const MockSessionContext = createContext<MockSessionContextValue | null>(null);
 
 export function MockSessionProvider({ children }: { children: ReactNode }) {
-  const [presetId, setPresetId] = useState<DevPresetId>(DEFAULT_PRESET);
-  const [activeDevPresetKey, setActiveDevPresetKey] = useState<string>(DEFAULT_PRESET);
+  const [presetId, setPresetId] = useState<string>("guest");
+  const [activeDevPresetKey, setActiveDevPresetKey] = useState<string>("guest");
+  const [isSimulatedNetworkFailure, setIsSimulatedNetworkFailure] = useState(false);
   const [snapshot, setSnapshot] = useState<PlayerSessionSnapshot>(
-    DEV_PRESETS[DEFAULT_PRESET].snapshot
+    SESSION_DEFAULT_SNAPSHOT
   );
-  const [inventoryItems, setInventoryItems] = useState<OwnerInventoryItem[]>(() =>
-    getInitialInventoryForSnapshot(DEV_PRESETS[DEFAULT_PRESET].snapshot, DEFAULT_PRESET)
-  );
-  const [notifications, setNotifications] = useState<ActivityNotification[]>(
-    DEV_PRESETS[DEFAULT_PRESET].notifications
-  );
-  const [recentActivity, setRecentActivity] = useState<RecentActivityItem[]>(
-    DEV_PRESETS[DEFAULT_PRESET].recentActivity
-  );
+  const [inventoryItems, setInventoryItems] = useState<OwnerInventoryItem[]>([]);
+  const [gameStatsBySlug, setGameStatsBySlug] = useState<
+    Record<string, GameRunStatEntry>
+  >({});
+  const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
+  const [recentActivity, setRecentActivity] = useState<RecentActivityItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLeaderboardEmpty, setIsLeaderboardEmpty] = useState(false);
   const [isEventsEmpty, setIsEventsEmpty] = useState(false);
@@ -95,8 +103,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
   const consumedAttemptsRef = useRef<Set<string>>(new Set());
   const storePurchaseLockRef = useRef<boolean>(false);
+  const hasUserInteractedRef = useRef<boolean>(false);
   const snapshotRef = useRef<PlayerSessionSnapshot>(snapshot);
 
   useEffect(() => {
@@ -107,29 +117,62 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
   }, [reducedMotion]);
 
-  const loadPreset = useCallback(async (targetId: DevPresetId, bypassSimulatedFail = false) => {
+  // Development-only preset hydration: completely eliminated from production bundles.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") {
+      return;
+    }
+
+    let cancelled = false;
+    void import("@/mock-data/fixtures/devPresets.fixture").then((mod) => {
+      if (cancelled || hasUserInteractedRef.current) {
+        return;
+      }
+      const initialDevEntry = mod.DEV_PRESETS["level-3-active"];
+      setPresetId(initialDevEntry.id);
+      setActiveDevPresetKey(initialDevEntry.id);
+      setIsSimulatedNetworkFailure(initialDevEntry.simulateNetworkFailure);
+      setSnapshot(initialDevEntry.snapshot);
+      setInventoryItems(
+        initialDevEntry.initialInventory ??
+          deriveInitialInventory(initialDevEntry.snapshot)
+      );
+      setGameStatsBySlug(initialDevEntry.initialGameStats ?? {});
+      setNotifications(initialDevEntry.notifications);
+      setRecentActivity(initialDevEntry.recentActivity);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const applyDevCorePreset = useCallback(async (entry: DevPresetEntry) => {
+    hasUserInteractedRef.current = true;
     consumedAttemptsRef.current.clear();
-    setPresetId(targetId);
-    setActiveDevPresetKey(targetId);
-    setNotifications(DEV_PRESETS[targetId].notifications);
-    setRecentActivity(DEV_PRESETS[targetId].recentActivity);
+    setPresetId(entry.id);
+    setActiveDevPresetKey(entry.id);
+    setIsSimulatedNetworkFailure(entry.simulateNetworkFailure);
+    setNotifications(entry.notifications);
+    setRecentActivity(entry.recentActivity);
     setIsLeaderboardEmpty(false);
     setIsEventsEmpty(false);
     setIsLoading(true);
     setNetworkError(null);
 
     try {
-      const nextSnapshot = await fetchMockSessionSnapshot(
-        targetId,
-        bypassSimulatedFail ? false : DEV_PRESETS[targetId].simulateNetworkFailure
-      );
-      setSnapshot(nextSnapshot);
-      setInventoryItems(getInitialInventoryForSnapshot(nextSnapshot, targetId));
-    } catch (error) {
-      setSnapshot(DEV_PRESETS[targetId].snapshot);
+      await checkSessionConnectivity(entry.simulateNetworkFailure);
+      setSnapshot(entry.snapshot);
       setInventoryItems(
-        getInitialInventoryForSnapshot(DEV_PRESETS[targetId].snapshot, targetId)
+        entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
       );
+      setGameStatsBySlug(entry.initialGameStats ?? {});
+    } catch (error) {
+      setSnapshot(entry.snapshot);
+      setInventoryItems(
+        entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
+      );
+      setGameStatsBySlug(entry.initialGameStats ?? {});
       setNetworkError(
         error instanceof Error ? error.message : "Simulated connection failure."
       );
@@ -138,51 +181,50 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const selectPreset = useCallback(
-    (nextPreset: DevPresetId) => {
-      void loadPreset(nextPreset);
+  const applyDevLeaderboardPreset = useCallback(
+    async (entry: DevLeaderboardPresetEntry) => {
+      hasUserInteractedRef.current = true;
+      consumedAttemptsRef.current.clear();
+      setPresetId(entry.basePresetId);
+      setActiveDevPresetKey(entry.key);
+      setIsSimulatedNetworkFailure(false);
+      setNotifications(entry.notifications);
+      setRecentActivity(entry.recentActivity);
+      setIsLeaderboardEmpty(Boolean(entry.simulateEmptyLeaderboard));
+      setIsEventsEmpty(Boolean(entry.simulateEmptyEvents));
+      setIsLoading(true);
+      setNetworkError(null);
+
+      try {
+        await checkSessionConnectivity(false);
+        setSnapshot(entry.snapshot);
+        setInventoryItems(
+          entry.initialInventoryOverride ??
+            deriveInitialInventory(entry.snapshot)
+        );
+        setGameStatsBySlug(entry.initialGameStatsOverride ?? {});
+      } finally {
+        setIsLoading(false);
+      }
     },
-    [loadPreset]
+    []
   );
 
-  const applyDevLeaderboardPreset = useCallback(async (entry: DevLeaderboardPresetEntry) => {
-    consumedAttemptsRef.current.clear();
-    setPresetId(entry.basePresetId);
-    setActiveDevPresetKey(entry.key);
-    setNotifications(entry.notifications);
-    setRecentActivity(entry.recentActivity);
-    setIsLeaderboardEmpty(Boolean(entry.simulateEmptyLeaderboard));
-    setIsEventsEmpty(Boolean(entry.simulateEmptyEvents));
-    setIsLoading(true);
-    setNetworkError(null);
-
-    try {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 240);
-      });
-      setSnapshot(entry.snapshot);
-      setInventoryItems(
-        entry.initialInventoryOverride ??
-          getInitialInventoryForSnapshot(entry.snapshot, entry.basePresetId)
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   const applyAuthSession = useCallback(
-    (nextSnapshot: PlayerSessionSnapshot, nextPresetId: DevPresetId = "level-3-active") => {
+    (
+      nextSnapshot: PlayerSessionSnapshot,
+      nextPresetId: string = "authenticated"
+    ) => {
+      hasUserInteractedRef.current = true;
       consumedAttemptsRef.current.clear();
       setPresetId(nextPresetId);
       setActiveDevPresetKey(nextPresetId);
+      setIsSimulatedNetworkFailure(false);
       setSnapshot(nextSnapshot);
-      setInventoryItems(getInitialInventoryForSnapshot(nextSnapshot, nextPresetId));
-      setNotifications(DEV_PRESETS[nextPresetId].notifications);
-      setRecentActivity(
-        nextSnapshot.hasCompletedOnboarding
-          ? DEV_PRESETS[nextPresetId].recentActivity
-          : []
-      );
+      setInventoryItems(deriveInitialInventory(nextSnapshot));
+      setGameStatsBySlug({});
+      setNotifications([]);
+      setRecentActivity([]);
       setIsLeaderboardEmpty(false);
       setIsEventsEmpty(false);
       setNetworkError(null);
@@ -191,11 +233,14 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 
   const completeMockOnboarding = useCallback((nextSnapshot: PlayerSessionSnapshot) => {
+    hasUserInteractedRef.current = true;
     consumedAttemptsRef.current.clear();
-    setPresetId("level-0-explorer");
-    setActiveDevPresetKey("level-0-explorer");
+    setPresetId("authenticated");
+    setActiveDevPresetKey("authenticated");
+    setIsSimulatedNetworkFailure(false);
     setSnapshot(nextSnapshot);
     setInventoryItems([]);
+    setGameStatsBySlug({});
     setNotifications([
       {
         id: "notif-onboarded",
@@ -221,11 +266,14 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logoutMockSession = useCallback(() => {
+    hasUserInteractedRef.current = true;
     consumedAttemptsRef.current.clear();
-    setPresetId("logged-out");
-    setActiveDevPresetKey("logged-out");
-    setSnapshot(DEV_PRESETS["logged-out"].snapshot);
+    setPresetId("guest");
+    setActiveDevPresetKey("guest");
+    setIsSimulatedNetworkFailure(false);
+    setSnapshot(SESSION_DEFAULT_SNAPSHOT);
     setInventoryItems([]);
+    setGameStatsBySlug({});
     setNotifications([]);
     setRecentActivity([]);
     setIsLeaderboardEmpty(false);
@@ -233,43 +281,90 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     setNetworkError(null);
   }, []);
 
-  const consumeMockCreditForAttempt = useCallback(async (attemptKey: string): Promise<boolean> => {
-    if (consumedAttemptsRef.current.has(attemptKey)) {
-      return false;
-    }
+  const consumeMockCreditForAttempt = useCallback(
+    async (attemptKey: string): Promise<boolean> => {
+      hasUserInteractedRef.current = true;
+      if (consumedAttemptsRef.current.has(attemptKey)) {
+        return false;
+      }
 
-    const currentSnapshot = snapshotRef.current;
-    if (!currentSnapshot.isAuthenticated || currentSnapshot.availableCredits <= 0) {
-      return false;
-    }
+      const currentSnapshot = snapshotRef.current;
+      if (!currentSnapshot.isAuthenticated || currentSnapshot.availableCredits <= 0) {
+        return false;
+      }
 
-    consumedAttemptsRef.current.add(attemptKey);
+      consumedAttemptsRef.current.add(attemptKey);
 
-    try {
-      await simulateMockAttemptLaunch("credited", currentSnapshot);
-      setSnapshot((prev) => {
-        if (!prev.isAuthenticated || prev.availableCredits <= 0) {
-          return prev;
-        }
-        return {
-          ...prev,
-          availableCredits: prev.availableCredits - 1,
-        };
-      });
-      return true;
-    } catch {
-      consumedAttemptsRef.current.delete(attemptKey);
-      return false;
-    }
-  }, []);
+      try {
+        await authorizeAttemptLaunch("credited", currentSnapshot);
+        setSnapshot((prev) => {
+          if (!prev.isAuthenticated || prev.availableCredits <= 0) {
+            return prev;
+          }
+          return {
+            ...prev,
+            availableCredits: prev.availableCredits - 1,
+          };
+        });
+        return true;
+      } catch {
+        consumedAttemptsRef.current.delete(attemptKey);
+        return false;
+      }
+    },
+    []
+  );
 
   const recordMockGameRun = useCallback(
-    (gameTitle: string, rawRunScore: number, runMode: GameRunMode) => {
+    (
+      gameSlug: string,
+      gameTitle: string,
+      rawRunScore: number,
+      runMode: GameRunMode
+    ) => {
       if (!snapshotRef.current.isAuthenticated) {
         return;
       }
 
-      const modeLabel = runMode === "credited" ? "Credited Run (Mock)" : "Decorative Run";
+      setGameStatsBySlug((prev) => {
+        const existing = prev[gameSlug] ?? {
+          personalBestScore: null,
+          runsLogged: 0,
+          creditedRuns: 0,
+          decorativeRuns: 0,
+        };
+
+        if (runMode === "credited") {
+          const nextBest =
+            existing.personalBestScore === null
+              ? rawRunScore
+              : Math.max(existing.personalBestScore, rawRunScore);
+          return {
+            ...prev,
+            [gameSlug]: {
+              personalBestScore: nextBest,
+              runsLogged: existing.runsLogged + 1,
+              creditedRuns: existing.creditedRuns + 1,
+              decorativeRuns: existing.decorativeRuns,
+            },
+          };
+        }
+
+        // Preserve strict distinction: decorative runs increment run counters
+        // without altering credited personalBestScore.
+        return {
+          ...prev,
+          [gameSlug]: {
+            personalBestScore: existing.personalBestScore,
+            runsLogged: existing.runsLogged + 1,
+            creditedRuns: existing.creditedRuns,
+            decorativeRuns: existing.decorativeRuns + 1,
+          },
+        };
+      });
+
+      const modeLabel =
+        runMode === "credited" ? "Credited Run (Mock)" : "Decorative Run";
       setRecentActivity((prev) => [
         {
           id: `act-run-${Date.now()}`,
@@ -297,20 +392,26 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       return false;
     }
 
-    const nextTier = getIllustrativeLevelTier(targetLevel);
+    const nextTier = getLevelTierMetadata(targetLevel);
     const nextCap = nextTier.illustrativeCap;
     const nextRemaining =
-      nextCap === null ? null : Math.max(0, nextCap - current.balances.officialPoints);
+      nextCap === null
+        ? null
+        : Math.max(0, nextCap - current.balances.officialPoints);
 
     setSnapshot((prev) => {
-      if (!prev.isAuthenticated || targetLevel !== prev.levelInfo.currentLevel + 1) {
+      if (
+        !prev.isAuthenticated ||
+        targetLevel !== prev.levelInfo.currentLevel + 1
+      ) {
         return prev;
       }
       if (prev.levelInfo.currentLevel > 0 && !prev.levelInfo.isCapReached) {
         return prev;
       }
       const cap = nextTier.illustrativeCap;
-      const room = cap === null ? null : Math.max(0, cap - prev.balances.officialPoints);
+      const room =
+        cap === null ? null : Math.max(0, cap - prev.balances.officialPoints);
       return {
         ...prev,
         levelInfo: {
@@ -369,7 +470,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
 
       storePurchaseLockRef.current = true;
       try {
-        const result = await simulateMockStoreRedemption(
+        const result = await processStoreRedemption(
           reward,
           snapshotRef.current,
           method
@@ -432,10 +533,35 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 
   const retryLoad = useCallback(() => {
-    const recoveryTarget: DevPresetId =
-      presetId === "spotty-connectivity" ? "level-3-active" : presetId;
-    void loadPreset(recoveryTarget, true);
-  }, [loadPreset, presetId]);
+    const recoverDevFailure = isSimulatedNetworkFailure;
+    hasUserInteractedRef.current = true;
+    setIsLoading(true);
+    setNetworkError(null);
+    setIsSimulatedNetworkFailure(false);
+
+    void checkSessionConnectivity(false)
+      .then(() => {
+        if (process.env.NODE_ENV === "development" && recoverDevFailure) {
+          return import("@/mock-data/fixtures/devPresets.fixture").then((mod) => {
+            const recovered = mod.DEV_PRESETS["level-3-active"];
+            setPresetId(recovered.id);
+            setActiveDevPresetKey(recovered.id);
+            setSnapshot(recovered.snapshot);
+            setInventoryItems(
+              recovered.initialInventory ??
+                deriveInitialInventory(recovered.snapshot)
+            );
+            setGameStatsBySlug(recovered.initialGameStats ?? {});
+            setNotifications(recovered.notifications);
+            setRecentActivity(recovered.recentActivity);
+          });
+        }
+        return undefined;
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [isSimulatedNetworkFailure]);
 
   const openQrModal = useCallback(() => {
     setIsNotificationsOpen(false);
@@ -463,8 +589,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     () => ({
       presetId,
       activeDevPresetKey,
+      isSimulatedNetworkFailure,
       snapshot,
       inventoryItems,
+      gameStatsBySlug,
       notifications,
       recentActivity,
       isLoading,
@@ -476,7 +604,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       isQrModalOpen,
       isNotificationsOpen,
       reducedMotion,
-      selectPreset,
+      applyDevCorePreset,
       applyDevLeaderboardPreset,
       applyAuthSession,
       completeMockOnboarding,
@@ -495,8 +623,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
     [
       presetId,
       activeDevPresetKey,
+      isSimulatedNetworkFailure,
       snapshot,
       inventoryItems,
+      gameStatsBySlug,
       notifications,
       recentActivity,
       isLoading,
@@ -506,7 +636,7 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       isQrModalOpen,
       isNotificationsOpen,
       reducedMotion,
-      selectPreset,
+      applyDevCorePreset,
       applyDevLeaderboardPreset,
       applyAuthSession,
       completeMockOnboarding,
@@ -525,7 +655,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <MockSessionContext.Provider value={value}>{children}</MockSessionContext.Provider>
+    <MockSessionContext.Provider value={value}>
+      {children}
+    </MockSessionContext.Provider>
   );
 }
 

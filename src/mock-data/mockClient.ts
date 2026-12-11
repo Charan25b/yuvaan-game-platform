@@ -1,6 +1,5 @@
 import { formatNumber } from "@/lib/format";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
-import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import {
   getIllustrativeLevelTier,
   LEVELS_QUEST_COPY,
@@ -11,7 +10,6 @@ import {
   MOCK_TAKEN_HANDLES,
 } from "@/mock-data/fixtures/onboarding.fixture";
 import type {
-  DevPresetId,
   GameRunMode,
   GlobalLevel,
   MockRunOutcomeSummary,
@@ -66,22 +64,16 @@ export function validateMockHandleFormat(rawHandle: string): string | null {
 }
 
 /**
- * Simple async helper simulating frontend data loading & connectivity failures.
- * Intentionally avoids repository patterns or backend API contracts.
+ * Simulates async network/connectivity verification when refreshing session state.
  */
-export async function fetchMockSessionSnapshot(
-  presetId: DevPresetId,
-  forceFailure?: boolean
-): Promise<PlayerSessionSnapshot> {
-  const preset = DEV_PRESETS[presetId];
-  const shouldFail = forceFailure ?? preset.simulateNetworkFailure;
-  await wait(shouldFail ? 650 : 280);
+export async function simulateMockConnectivityCheck(
+  shouldFail = false
+): Promise<void> {
+  await wait(shouldFail ? 650 : 260);
 
   if (shouldFail) {
     throw new Error("Simulated campus network timeout. Please retry.");
   }
-
-  return preset.snapshot;
 }
 
 export async function simulateMockQrProbe(
@@ -192,7 +184,40 @@ export async function simulateMockLogin(
     throw new Error("Enter at least 4 characters for this mock credential check.");
   }
 
-  return DEV_PRESETS["level-3-active"].snapshot;
+  const trimmedEmail = email.trim().toLowerCase();
+  const localPart = (trimmedEmail.split("@")[0] ?? "student")
+    .replace(/[^a-z0-9_]/g, "_")
+    .slice(0, 18);
+  const displaySlug = localPart || "student";
+
+  return {
+    isAuthenticated: true,
+    hasCompletedOnboarding: true,
+    player: {
+      id: `stu-preview-${displaySlug}`,
+      handle: displaySlug,
+      displayName: `${displaySlug} (Preview)`,
+      avatarSrc: "/assets/avatar-adventurer.svg",
+      email: trimmedEmail,
+      factionId: null,
+      factionName: "Team Pending",
+      individualRank: null,
+      factionContributionPoints: 0,
+    },
+    balances: {
+      officialPoints: 0,
+      redeemablePoints: 0,
+    },
+    availableCredits: 3,
+    levelInfo: {
+      currentLevel: 0,
+      levelTitle: "Campus Drifter",
+      officialScoreCap: 0,
+      remainingCapRoom: 0,
+      isCapReached: false,
+      isOfficialScoringUnlocked: false,
+    },
+  };
 }
 
 export async function simulateMockRegister(
@@ -233,6 +258,7 @@ export async function simulateMockRegister(
       handle: localHandle || "new_player",
       displayName: localHandle || "New Student",
       avatarSrc: "/assets/avatar-adventurer.svg",
+      email: email.trim().toLowerCase(),
       factionId: null,
       factionName: "Team Pending",
       individualRank: null,
@@ -307,6 +333,7 @@ export async function simulateMockCompleteOnboarding(
     handle: string;
     avatarId: string;
     characterId: string;
+    email?: string;
   },
   forceFailure = false
 ): Promise<PlayerSessionSnapshot> {
@@ -343,6 +370,7 @@ export async function simulateMockCompleteOnboarding(
       avatarSrc: avatar.src,
       characterId: character.id,
       characterName: character.name,
+      email: input.email,
       factionId: null,
       factionName: "Team Pending",
       individualRank: null,

@@ -8,13 +8,12 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { AlertIcon } from "@/components/ui/Icons";
-import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
-import { DEV_PRESETS } from "@/mock-data/fixtures/devPresets.fixture";
 import {
-  simulateMockLogin,
-  simulateMockPasswordReset,
-  simulateMockRegister,
-} from "@/mock-data/mockClient";
+  getAuthGateConfig,
+  loginWithCredentials,
+  registerStudentAccount,
+  requestCredentialReset,
+} from "@/services/authService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./AuthGateView.module.css";
 
@@ -23,8 +22,14 @@ type AuthMode = "login" | "register" | "forgot";
 export function AuthGateView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { presetId, snapshot, applyAuthSession, reducedMotion } = useMockSession();
+  const {
+    snapshot,
+    isSimulatedNetworkFailure,
+    applyAuthSession,
+    reducedMotion,
+  } = useMockSession();
 
+  const authConfig = getAuthGateConfig();
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
   const [credential, setCredential] = useState("");
@@ -36,7 +41,7 @@ export function AuthGateView() {
 
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const sessionExpired = searchParams.get("reason") === "session-expired";
-  const forceNetworkFail = DEV_PRESETS[presetId].simulateNetworkFailure;
+  const forceNetworkFail = isSimulatedNetworkFailure;
 
   useEffect(() => {
     if (reducedMotion || !bodyRef.current) {
@@ -73,29 +78,29 @@ export function AuthGateView() {
 
     try {
       if (mode === "login") {
-        const nextSnapshot = await simulateMockLogin(
+        const nextSnapshot = await loginWithCredentials(
           email,
           credential,
           forceNetworkFail
         );
-        applyAuthSession(nextSnapshot, "level-3-active");
+        applyAuthSession(nextSnapshot);
         router.push(nextSnapshot.hasCompletedOnboarding ? "/" : "/onboarding");
         return;
       }
 
       if (mode === "register") {
-        const nextSnapshot = await simulateMockRegister(
+        const nextSnapshot = await registerStudentAccount(
           email,
           credential,
           confirmCredential,
           forceNetworkFail
         );
-        applyAuthSession(nextSnapshot, "level-0-explorer");
+        applyAuthSession(nextSnapshot);
         router.push("/onboarding");
         return;
       }
 
-      const result = await simulateMockPasswordReset(email, forceNetworkFail);
+      const result = await requestCredentialReset(email, forceNetworkFail);
       setResetMessage(result.message);
     } catch (error) {
       setErrorMessage(
@@ -187,13 +192,13 @@ export function AuthGateView() {
                   type="email"
                   autoComplete="email"
                   className={styles.input}
-                  placeholder={MOCK_AUTH_CONFIG.emailPlaceholder}
+                  placeholder={authConfig.emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isSubmitting}
                   required
                 />
-                <span className={styles.helperText}>{MOCK_AUTH_CONFIG.domainHint}</span>
+                <span className={styles.helperText}>{authConfig.domainHint}</span>
               </div>
 
               {mode !== "forgot" ? (
@@ -289,7 +294,7 @@ export function AuthGateView() {
               ) : null}
             </form>
 
-            <p className={styles.adaptableNote}>{MOCK_AUTH_CONFIG.authMethodNote}</p>
+            <p className={styles.adaptableNote}>{authConfig.authMethodNote}</p>
           </div>
         </div>
       </ComicPanelCard>

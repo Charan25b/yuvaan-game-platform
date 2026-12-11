@@ -64,7 +64,7 @@ export const ILLUSTRATIVE_EVENTS: YuvaanEventItem[] = [
       {
         id: "slot-showcase-2",
         timeLabel: "18:30 IST",
-        title: "Opening Character & Faction Showcase",
+        title: "Opening Character & Team Showcase",
         note: "Stage spotlight introducing student-voted Yuvaan characters and teams.",
       },
       {

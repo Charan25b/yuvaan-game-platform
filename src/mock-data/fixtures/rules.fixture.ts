@@ -62,16 +62,16 @@ export const RULES_SECTIONS: Record<
   competition: {
     id: "competition",
     number: "04",
-    title: "Individual & Faction Competition",
+    title: "Individual & Team Competition",
     summary:
-      "Compete on two fronts using your Official Competition Points: individual standings and faction pride.",
+      "Compete on two fronts using your Official Competition Points: individual standings and team pride.",
     bullets: [
       "Individual Leaderboards rank participating students directly by Official Competition Points.",
-      "Faction Competition tracks collective faction standings and each player's official contribution toward their faction.",
+      "Team Competition tracks collective team standings and each player's official contribution toward their team.",
       "Final live competition qualification and event phase timing will be announced alongside fest schedules.",
     ],
     openDecisionNote:
-      "Faction names, student assignment/selection rules, faction scoring aggregation formulas, tie-breakers, and live-final qualification rules remain open decisions.",
+      "Team names, student assignment/selection rules, team scoring aggregation formulas, tie-breakers, and live-final qualification rules remain open decisions.",
   },
   store: {
     id: "game-store",
@@ -105,9 +105,9 @@ export const RULES_POINT_SYSTEMS: {
     {
       id: "official",
       title: "Official Competition Points",
-      subtitle: "Rankings & Faction Standing",
+      subtitle: "Rankings & Team Standing",
       rules: [
-        "Used for individual competition rankings and faction competition.",
+        "Used for individual competition rankings and team competition.",
         "Subject to the cumulative score cap of your currently unlocked QR level.",
         "Runs played before unlocking the relevant level earn zero Official Competition Points.",
         "Each higher level unlock increases your cumulative cap; Level 6 is uncapped.",

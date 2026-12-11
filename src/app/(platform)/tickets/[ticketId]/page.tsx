@@ -1,12 +1,5 @@
 import { TicketDetailView } from "@/components/events/TicketDetailView";
-
-function decodeParam(raw: string): string {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
+import { decodeRouteParam } from "@/lib/routeParams";
 
 export default async function TicketDetailPage({
   params,
@@ -14,5 +7,5 @@ export default async function TicketDetailPage({
   params: Promise<{ ticketId: string }>;
 }) {
   const { ticketId } = await params;
-  return <TicketDetailView ticketId={decodeParam(ticketId)} />;
+  return <TicketDetailView ticketId={decodeRouteParam(ticketId)} />;
 }

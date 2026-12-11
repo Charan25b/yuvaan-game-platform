@@ -14,7 +14,7 @@ export const ILLUSTRATIVE_GAMES: MiniGameCatalogItem[] = [
     thumbnailSrc: "/assets/game-tower-stack.svg",
     tags: ["Timing", "Single-Tap"],
     estimatedPlaytime: "45–90s",
-    personalBestScore: 760,
+    personalBestScore: null,
     desktopControls: "Press Spacebar, Enter, or Left Click anywhere on the game stage.",
     mobileControls: "Tap anywhere on the game stage to drop the moving slab.",
     instructions: [
@@ -34,7 +34,7 @@ export const ILLUSTRATIVE_GAMES: MiniGameCatalogItem[] = [
     thumbnailSrc: "/assets/game-quick-tap.svg",
     tags: ["Reflex", "Touch / Mouse"],
     estimatedPlaytime: "30s",
-    personalBestScore: 540,
+    personalBestScore: null,
     desktopControls: "Left Click lit runes directly with your mouse or trackpad.",
     mobileControls: "Tap lit runes directly with your thumb or fingers.",
     instructions: [
@@ -54,7 +54,7 @@ export const ILLUSTRATIVE_GAMES: MiniGameCatalogItem[] = [
     thumbnailSrc: "/assets/game-sky-dash.svg",
     tags: ["Arcade", "Endless"],
     estimatedPlaytime: "60s",
-    personalBestScore: 410,
+    personalBestScore: null,
     desktopControls: "Press Spacebar, Up Arrow, or Left Click to pulse upward.",
     mobileControls: "Tap the screen rhythmically to maintain altitude.",
     instructions: [

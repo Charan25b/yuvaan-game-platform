@@ -7,7 +7,11 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CloseIcon, RedeemableGemIcon } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
-import { STORE_COPY } from "@/mock-data/fixtures/store.fixture";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import {
+  getStoreAvailabilityTone,
+  getStoreCopy,
+} from "@/services/storeService";
 import type {
   PlayerSessionSnapshot,
   StorePurchaseResult,
@@ -27,14 +31,6 @@ interface RewardDetailDrawerProps {
   onSimulateCashOrder: (reward: StoreRewardItem) => void;
 }
 
-function getAvailabilityTone(
-  availability: StoreRewardItem["availability"]
-): "success" | "warning" | "default" {
-  if (availability === "available") return "success";
-  if (availability === "low-stock") return "warning";
-  return "default";
-}
-
 export function RewardDetailDrawer({
   reward,
   snapshot,
@@ -47,21 +43,14 @@ export function RewardDetailDrawer({
   onSimulateCashOrder,
 }: RewardDetailDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const storeCopy = getStoreCopy();
 
-  useEffect(() => {
-    if (!reward) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [reward, onClose]);
+  useModalAccessibility({
+    isOpen: Boolean(reward),
+    containerRef: sheetRef,
+    onClose,
+    disableEscape: isSubmitting,
+  });
 
   useEffect(() => {
     if (!reward || reducedMotion || !sheetRef.current) {
@@ -113,7 +102,7 @@ export function RewardDetailDrawer({
           <div className={styles.headerCopy}>
             <div className={styles.badgesRow}>
               <BadgePill tone="info">{reward.categoryLabel}</BadgePill>
-              <BadgePill tone={getAvailabilityTone(reward.availability)}>
+              <BadgePill tone={getStoreAvailabilityTone(reward.availability)}>
                 {reward.availabilityNote}
               </BadgePill>
               {ownedCount > 0 ? (
@@ -193,7 +182,7 @@ export function RewardDetailDrawer({
               Sign in with your student account to check balance and redeem rewards.
             </p>
           )}
-          <p className={styles.disclaimer}>{STORE_COPY.officialExclusionNote}</p>
+          <p className={styles.disclaimer}>{storeCopy.officialExclusionNote}</p>
         </div>
 
         <div className={styles.sectionBox}>
@@ -297,7 +286,7 @@ export function RewardDetailDrawer({
           )}
 
           {reward.illustrativeCashPriceInr !== null ? (
-            <p className={styles.disclaimer}>{STORE_COPY.realMoneyDisclaimer}</p>
+            <p className={styles.disclaimer}>{storeCopy.realMoneyDisclaimer}</p>
           ) : null}
         </div>
       </div>

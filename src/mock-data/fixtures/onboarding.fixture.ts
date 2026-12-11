@@ -68,10 +68,10 @@ export const MOCK_TAKEN_HANDLES = [
   "cipher_knight",
   "apex_warden",
   "spark_runner",
-  "novice_iiitg",
+  "nova_runner",
   "admin",
   "yuvaan",
 ] as const;
 
 export const ONBOARDING_FACTION_NOTE =
-  "Faction selection is paused pending final Yuvaan faction rules. You will join as Faction Pending without losing Level 0 progress.";
+  "Team assignment is paused pending final Yuvaan team rules. You will join as Team Pending without losing Level 0 progress.";

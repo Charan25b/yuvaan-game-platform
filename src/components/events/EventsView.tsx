@@ -12,28 +12,24 @@ import {
 } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import {
-  deriveStudentTickets,
-  EVENT_STATUS_FILTERS,
-  EVENTS_COPY,
-  formatEventStatusLabel,
-  ILLUSTRATIVE_EVENTS,
-} from "@/mock-data/fixtures/events.fixture";
+  getEventDisplayStatus,
+  getEventsCopy,
+  getEventStatusFilters,
+  getEventStatusTone,
+  listEvents,
+  listStudentTickets,
+} from "@/services/eventsService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { EventStatus } from "@/types/platform";
 import styles from "./EventsView.module.css";
-
-function getEventStatusTone(
-  status: EventStatus
-): "info" | "success" | "default" {
-  if (status === "live") return "success";
-  if (status === "upcoming") return "info";
-  return "default";
-}
 
 export function EventsView() {
   const { snapshot, inventoryItems, isLoading, isEventsEmpty } =
     useMockSession();
   const [statusFilter, setStatusFilter] = useState<"all" | EventStatus>("all");
+
+  const eventsCopy = getEventsCopy();
+  const statusFilters = getEventStatusFilters();
 
   if (isLoading) {
     return (
@@ -46,8 +42,8 @@ export function EventsView() {
     );
   }
 
-  const eventsList = isEventsEmpty ? [] : ILLUSTRATIVE_EVENTS;
-  const studentTickets = deriveStudentTickets(inventoryItems, snapshot);
+  const eventsList = listEvents(isEventsEmpty);
+  const studentTickets = listStudentTickets(inventoryItems, snapshot);
 
   const findOwnedTicketForEvent = (eventId: string) =>
     studentTickets.find((ticket) => ticket.event?.id === eventId) ?? null;
@@ -63,9 +59,9 @@ export function EventsView() {
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{EVENTS_COPY.eyebrow}</span>
+        <span className={styles.eyebrow}>{eventsCopy.eyebrow}</span>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{EVENTS_COPY.title}</h1>
+          <h1 className={styles.title}>{eventsCopy.title}</h1>
           <div className={styles.headerActions}>
             <ButtonLink href="/tickets" variant="primary" size="sm">
               <TicketIcon style={{ width: 15, height: 15 }} />
@@ -80,7 +76,7 @@ export function EventsView() {
             </ButtonLink>
           </div>
         </div>
-        <p className={styles.subtitle}>{EVENTS_COPY.subtitle}</p>
+        <p className={styles.subtitle}>{eventsCopy.subtitle}</p>
       </header>
 
       {eventsList.length === 0 ? (
@@ -133,7 +129,7 @@ export function EventsView() {
                       <BadgePill tone="official">Featured</BadgePill>
                       <BadgePill tone="default">{featuredEvent.category}</BadgePill>
                       <BadgePill tone={getEventStatusTone(featuredEvent.status)}>
-                        {formatEventStatusLabel(featuredEvent.status)}
+                        {getEventDisplayStatus(featuredEvent.status)}
                       </BadgePill>
                       {findOwnedTicketForEvent(featuredEvent.id) ? (
                         <BadgePill tone="redeemable">Ticket Owned</BadgePill>
@@ -201,7 +197,7 @@ export function EventsView() {
               role="tablist"
               aria-label="Filter events by status"
             >
-              {EVENT_STATUS_FILTERS.map((filter) => {
+              {statusFilters.map((filter) => {
                 const isActive = statusFilter === filter.id;
                 return (
                   <button
@@ -259,7 +255,7 @@ export function EventsView() {
                           <div className={styles.badgesRow}>
                             <BadgePill tone="default">{event.category}</BadgePill>
                             <BadgePill tone={getEventStatusTone(event.status)}>
-                              {formatEventStatusLabel(event.status)}
+                              {getEventDisplayStatus(event.status)}
                             </BadgePill>
                             {ownedTicket ? (
                               <BadgePill tone="redeemable">
@@ -320,8 +316,8 @@ export function EventsView() {
       )}
 
       <footer className={styles.disclaimers}>
-        <p>{EVENTS_COPY.illustrativeDisclaimer}</p>
-        <p>{EVENTS_COPY.storeAcquisitionNote}</p>
+        <p>{eventsCopy.illustrativeDisclaimer}</p>
+        <p>{eventsCopy.storeAcquisitionNote}</p>
       </footer>
     </div>
   );

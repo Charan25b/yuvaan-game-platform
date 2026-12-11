@@ -8,24 +8,21 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { FactionIcon, OfficialShieldIcon, RanksIcon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatSharePercent } from "@/lib/format";
 import {
-  deriveLeaderboardData,
-  LEADERBOARDS_PAGE_COPY,
-} from "@/mock-data/fixtures/leaderboard.fixture";
+  getLeaderboardsCopy,
+  getLeaderboardsData,
+} from "@/services/leaderboardService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./LeaderboardsView.module.css";
 
 type LeaderboardTab = "individual" | "teams" | "my-team";
 
-function formatSharePercent(percent: number): string {
-  return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
-}
-
 export function LeaderboardsView() {
   const { snapshot, isLoading, isLeaderboardEmpty } = useMockSession();
   const [activeTab, setActiveTab] = useState<LeaderboardTab>("individual");
   const [showAllPlayers, setShowAllPlayers] = useState(false);
+  const pageCopy = getLeaderboardsCopy();
 
   if (isLoading) {
     return (
@@ -39,25 +36,25 @@ export function LeaderboardsView() {
   }
 
   const { individualEntries, currentUserStanding, teamEntries, myTeamBreakdown } =
-    deriveLeaderboardData(snapshot, isLeaderboardEmpty);
+    getLeaderboardsData(snapshot, isLeaderboardEmpty);
 
   const visibleIndividualEntries = showAllPlayers
     ? individualEntries
-    : individualEntries.slice(0, LEADERBOARDS_PAGE_COPY.topSliceSize);
-  const canToggleSlice = individualEntries.length > LEADERBOARDS_PAGE_COPY.topSliceSize;
+    : individualEntries.slice(0, pageCopy.topSliceSize);
+  const canToggleSlice = individualEntries.length > pageCopy.topSliceSize;
 
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{LEADERBOARDS_PAGE_COPY.eyebrow}</span>
+        <span className={styles.eyebrow}>{pageCopy.eyebrow}</span>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{LEADERBOARDS_PAGE_COPY.title}</h1>
+          <h1 className={styles.title}>{pageCopy.title}</h1>
           <BadgePill tone="official">
             <OfficialShieldIcon style={{ width: 13, height: 13 }} />
             <span>Official Points Only</span>
           </BadgePill>
         </div>
-        <p className={styles.subtitle}>{LEADERBOARDS_PAGE_COPY.subtitle}</p>
+        <p className={styles.subtitle}>{pageCopy.subtitle}</p>
       </header>
 
       <div className={styles.tabsBar} role="tablist" aria-label="Leaderboard views">
@@ -143,7 +140,7 @@ export function LeaderboardsView() {
                 <div className={styles.outsideNotice}>
                   <span>
                     You are currently ranked #{currentUserStanding.entry.rank} — outside the
-                    Top {LEADERBOARDS_PAGE_COPY.topSliceSize} preview shown below.
+                    Top {pageCopy.topSliceSize} preview shown below.
                   </span>
                   <Button
                     size="sm"
@@ -263,7 +260,7 @@ export function LeaderboardsView() {
                     onClick={() => setShowAllPlayers((prev) => !prev)}
                   >
                     {showAllPlayers
-                      ? `Show Top ${LEADERBOARDS_PAGE_COPY.topSliceSize}`
+                      ? `Show Top ${pageCopy.topSliceSize}`
                       : `Show All Players (${individualEntries.length})`}
                   </Button>
                 </div>
@@ -382,7 +379,7 @@ export function LeaderboardsView() {
                   </ComicPanelCard>
                 ))}
               </div>
-              <p className={styles.noteStrip}>{LEADERBOARDS_PAGE_COPY.teamConsistencyNote}</p>
+              <p className={styles.noteStrip}>{pageCopy.teamConsistencyNote}</p>
             </>
           )}
         </section>
@@ -557,8 +554,8 @@ export function LeaderboardsView() {
       ) : null}
 
       <footer className={styles.footerNotes}>
-        <p>{LEADERBOARDS_PAGE_COPY.tieBreakerNote}</p>
-        <p>{LEADERBOARDS_PAGE_COPY.publicVisibilityNote}</p>
+        <p>{pageCopy.tieBreakerNote}</p>
+        <p>{pageCopy.publicVisibilityNote}</p>
       </footer>
     </div>
   );

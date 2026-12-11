@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { GameplayShell } from "@/components/play/GameplayShell";
-import { getGameAdapterSpec, getRegisteredGame } from "@/games/registry";
+import {
+  getPlayableGameAdapter,
+  getPlayableGameMeta,
+} from "@/services/gamesService";
 
 export default async function PlayGamePage({
   params,
@@ -12,15 +15,26 @@ export default async function PlayGamePage({
   const { gameId } = await params;
   const resolvedSearchParams = await searchParams;
   const rawMode = resolvedSearchParams.mode;
-  const urlMode = typeof rawMode === "string" ? rawMode : Array.isArray(rawMode) ? rawMode[0] : undefined;
+  const urlMode =
+    typeof rawMode === "string"
+      ? rawMode
+      : Array.isArray(rawMode)
+        ? rawMode[0]
+        : undefined;
 
-  const game = getRegisteredGame(gameId);
+  const game = getPlayableGameMeta(gameId);
 
   if (!game) {
     notFound();
   }
 
-  const adapterSpec = getGameAdapterSpec(game.slug);
+  const adapterSpec = getPlayableGameAdapter(game.slug);
 
-  return <GameplayShell game={game} adapterSpec={adapterSpec} urlMode={urlMode} />;
+  return (
+    <GameplayShell
+      game={game}
+      adapterSpec={adapterSpec}
+      urlMode={urlMode}
+    />
+  );
 }

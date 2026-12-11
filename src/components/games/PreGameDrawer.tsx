@@ -11,6 +11,7 @@ import {
   RedeemableGemIcon,
 } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 import type { MiniGameCatalogItem, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./PreGameDrawer.module.css";
 
@@ -33,20 +34,11 @@ export function PreGameDrawer({
 }: PreGameDrawerProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!game) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [game, onClose]);
+  useModalAccessibility({
+    isOpen: Boolean(game),
+    containerRef: sheetRef,
+    onClose,
+  });
 
   useEffect(() => {
     if (!game || reducedMotion || !sheetRef.current) {

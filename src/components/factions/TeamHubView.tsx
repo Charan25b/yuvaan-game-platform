@@ -9,20 +9,16 @@ import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { FactionIcon, OfficialShieldIcon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatSharePercent } from "@/lib/format";
 import {
-  getTeamHubCharacter,
-  ILLUSTRATIVE_FACTIONS,
-  TEAM_HUB_COPY,
-} from "@/mock-data/fixtures/factions.fixture";
-import { deriveLeaderboardData } from "@/mock-data/fixtures/leaderboard.fixture";
+  getLeaderboardsData,
+  getTeamCharacterPreview,
+  getTeamHubOverviewCopy,
+  getTeamsCatalog,
+} from "@/services/leaderboardService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { FactionId } from "@/types/platform";
 import styles from "./TeamHubView.module.css";
-
-function formatSharePercent(percent: number): string {
-  return Number.isInteger(percent) ? `${percent}%` : `${percent.toFixed(1)}%`;
-}
 
 export function TeamHubView() {
   const { activeDevPresetKey, snapshot, isLoading } = useMockSession();
@@ -47,8 +43,10 @@ export function TeamHubView() {
 
 function TeamHubViewInner() {
   const { snapshot, isLeaderboardEmpty } = useMockSession();
+  const teamHubCopy = getTeamHubOverviewCopy();
+  const teamsCatalog = getTeamsCatalog();
 
-  const { teamEntries, myTeamBreakdown } = deriveLeaderboardData(
+  const { teamEntries, myTeamBreakdown } = getLeaderboardsData(
     snapshot,
     isLeaderboardEmpty
   );
@@ -56,14 +54,16 @@ function TeamHubViewInner() {
   const defaultTeamId: FactionId =
     (snapshot.isAuthenticated ? snapshot.player?.factionId : null) ??
     teamEntries[0]?.id ??
-    ILLUSTRATIVE_FACTIONS[0].id;
+    teamsCatalog[0].id;
 
   const [selectedTeamId, setSelectedTeamId] = useState<FactionId>(defaultTeamId);
 
   const selectedTeam =
     teamEntries.find((team) => team.id === selectedTeamId) ?? teamEntries[0] ?? null;
 
-  const selectedHubDetails = selectedTeam ? getTeamHubCharacter(selectedTeam.id) : null;
+  const selectedHubDetails = selectedTeam
+    ? getTeamCharacterPreview(selectedTeam.id)
+    : null;
   const remainingSharePercent = selectedTeam
     ? Math.max(
         0,
@@ -81,15 +81,15 @@ function TeamHubViewInner() {
   return (
     <div className={styles.stack}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>{TEAM_HUB_COPY.eyebrow}</span>
+        <span className={styles.eyebrow}>{teamHubCopy.eyebrow}</span>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{TEAM_HUB_COPY.title}</h1>
+          <h1 className={styles.title}>{teamHubCopy.title}</h1>
           <BadgePill tone="official">
             <OfficialShieldIcon style={{ width: 13, height: 13 }} />
             <span>Official Points Only</span>
           </BadgePill>
         </div>
-        <p className={styles.subtitle}>{TEAM_HUB_COPY.subtitle}</p>
+        <p className={styles.subtitle}>{teamHubCopy.subtitle}</p>
       </header>
 
       {!snapshot.isAuthenticated || !snapshot.player ? (
@@ -221,8 +221,8 @@ function TeamHubViewInner() {
           </ComicPanelCard>
 
           <div className={styles.emptyTeamsPreview}>
-            {ILLUSTRATIVE_FACTIONS.map((faction) => {
-              const { character } = getTeamHubCharacter(faction.id);
+            {teamsCatalog.map((faction) => {
+              const { character } = getTeamCharacterPreview(faction.id);
               return (
                 <ComicPanelCard key={faction.id}>
                   <div className={styles.previewCard}>
@@ -377,7 +377,7 @@ function TeamHubViewInner() {
                     <p className={styles.characterDesc}>
                       {selectedHubDetails.character.shortDescription}
                     </p>
-                    <p className={styles.pairingNote}>{TEAM_HUB_COPY.characterPairingNote}</p>
+                    <p className={styles.pairingNote}>{teamHubCopy.characterPairingNote}</p>
                   </div>
                 </div>
               </ComicPanelCard>
@@ -562,8 +562,8 @@ function TeamHubViewInner() {
       )}
 
       <footer className={styles.footerNotes}>
-        <p>{TEAM_HUB_COPY.scoringDisclaimer}</p>
-        <p>{TEAM_HUB_COPY.privacyDisclaimer}</p>
+        <p>{teamHubCopy.scoringDisclaimer}</p>
+        <p>{teamHubCopy.privacyDisclaimer}</p>
       </footer>
     </div>
   );
