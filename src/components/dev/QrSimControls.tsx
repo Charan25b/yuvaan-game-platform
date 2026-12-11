@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { getLevelQuestData } from "@/services/sessionService";
+import { buildMockQuestSamplePayload } from "@/lib/qrClassifier";
 import type { GlobalLevel, PlayerSessionSnapshot } from "@/types/platform";
 import styles from "./QrSimControls.module.css";
 
@@ -23,7 +23,6 @@ export function QrSimControls({
   onSimulateCameraDenied,
 }: QrSimControlsProps) {
   const { currentLevel, isCapReached } = snapshot.levelInfo;
-  const prefix = getLevelQuestData().copy.qrCodePrefix;
   const nextLevel = Math.min(6, currentLevel + 1) as GlobalLevel;
 
   const validActionLabel =
@@ -33,7 +32,10 @@ export function QrSimControls({
         ? `Simulate Valid Level ${nextLevel} QR Unlock`
         : `Simulate Level ${nextLevel} QR (Tests Cap Guard)`;
 
-  const alreadyUnlockedPayload = `${prefix}${Math.max(1, currentLevel)}`;
+  const nextLevelPayload = buildMockQuestSamplePayload(nextLevel);
+  const alreadyUnlockedPayload = buildMockQuestSamplePayload(
+    Math.max(1, currentLevel) as GlobalLevel
+  );
 
   return (
     <div className={styles.box} aria-label="Development QR outcome simulator">
@@ -48,7 +50,7 @@ export function QrSimControls({
           size="sm"
           fullWidth
           disabled={isScanning}
-          onClick={() => onSimulateProbe(`${prefix}${nextLevel}`)}
+          onClick={() => onSimulateProbe(nextLevelPayload)}
         >
           {isScanning ? "Simulating Scan..." : validActionLabel}
         </Button>
@@ -61,6 +63,16 @@ export function QrSimControls({
           onClick={() => onSimulateProbe(alreadyUnlockedPayload)}
         >
           Simulate Already-Unlocked QR
+        </Button>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe("YVN27-FIN-8951")}
+        >
+          Simulate Event Ticket Ref (YVN27)
         </Button>
 
         <Button

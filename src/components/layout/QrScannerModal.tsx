@@ -114,6 +114,7 @@ function QrScannerDialog() {
         "valid-unlock": { tone: "success", label: "Unlocked" },
         "cap-not-reached": { tone: "warning", label: "Cap Required First" },
         "already-unlocked": { tone: "info", label: "Already Unlocked" },
+        "event-ticket": { tone: "info", label: "Event Ticket Code" },
         invalid: { tone: "warning", label: "Invalid QR" },
         "scanning-error": { tone: "warning", label: "Scanning Error" },
       };
