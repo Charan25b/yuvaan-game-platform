@@ -16,7 +16,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
-  color: var(--currency-official-text);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -77,9 +77,9 @@
 
 .tabBtnActive,
 .tabBtnActive:hover {
-  background-color: var(--accent-primary);
+  background-color: var(--action-primary);
   border-color: var(--border-ink);
-  color: var(--text-on-ink);
+  color: var(--action-on-primary);
 }
 
 .tabPanel {
@@ -198,7 +198,7 @@
 }
 
 .topCardYou {
-  outline: 2px solid var(--border-ink);
+  outline: 2px solid var(--action-primary);
   outline-offset: 2px;
 }
 
@@ -349,12 +349,12 @@
 }
 
 .ledgerRowYou {
-  background-color: var(--currency-official-bg);
-  box-shadow: inset 5px 0 0 var(--border-ink);
+  background-color: var(--selected-bg);
+  box-shadow: inset 5px 0 0 var(--action-primary);
 }
 
 .ledgerRowYou:hover {
-  background-color: var(--currency-official-bg);
+  background-color: var(--selected-bg);
 }
 
 .ledgerRank {
@@ -421,8 +421,8 @@
 }
 
 .profileLink:hover {
-  color: var(--currency-official-text);
-  text-decoration-color: var(--currency-official);
+  color: var(--action-text);
+  text-decoration-color: var(--action-primary);
 }
 
 .handleTag {
@@ -675,8 +675,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  color: var(--text-primary);
+  color: var(--action-text);
   text-decoration: underline;
+  text-decoration-color: var(--action-primary);
   text-underline-offset: 3px;
 }
 

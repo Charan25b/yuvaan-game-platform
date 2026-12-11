@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PostGameResults } from "@/components/play/PostGameResults";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icons";
 import { StageRenderer } from "@/games/StageRenderer";
 import { formatNumber } from "@/lib/format";
 import {
@@ -322,19 +323,21 @@ export function GameplayShell({
                   onClick={() => setIsMuted((prev) => !prev)}
                   aria-pressed={isMuted}
                 >
-                  {isMuted ? "Unmute" : "Mute"}
+                  <Icon name={isMuted ? "volume-on" : "volume-off"} size={15} />
+                  <span>{isMuted ? "Unmute" : "Mute"}</span>
                 </Button>
               ) : null}
 
               {capabilities.supportsPause &&
               (shellPhase === "playing" || shellPhase === "paused") ? (
                 <Button variant="secondary" size="sm" onClick={handleTogglePause}>
-                  {shellPhase === "paused" ? "Resume" : "Pause"}
+                  <Icon name={shellPhase === "paused" ? "play" : "pause"} size={15} />
+                  <span>{shellPhase === "paused" ? "Resume" : "Pause"}</span>
                 </Button>
               ) : null}
 
               <Button
-                variant="coral"
+                variant="destructive"
                 size="sm"
                 onClick={() => setConfirmAction("restart")}
               >
@@ -479,7 +482,7 @@ export function GameplayShell({
                       Resume
                     </Button>
                     <Button
-                      variant="coral"
+                      variant="destructive"
                       size="md"
                       onClick={() => setConfirmAction("restart")}
                     >
@@ -523,14 +526,14 @@ export function GameplayShell({
                   </p>
                   <div className={styles.overlayActions}>
                     {confirmAction === "exit" ? (
-                      <ButtonLink href="/arena" variant="coral" size="md">
+                      <ButtonLink href="/arena" variant="destructive" size="md">
                         Leave to Arena
                       </ButtonLink>
                     ) : (
                       <Button
-                        variant="coral"
+                        variant="destructive"
                         size="md"
-                        disabled={isLaunching}
+                        isLoading={isLaunching}
                         onClick={() => void handleLaunchRun(nextRestartMode)}
                       >
                         {isLaunching

@@ -3,19 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import {
-  BellIcon,
-  CalendarIcon,
-  LevelIcon,
-  QrScanIcon,
-  RulesIcon,
-} from "@/components/ui/Icons";
+import { Icon } from "@/components/ui/Icons";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./TopHud.module.css";
 
 export function TopHud() {
   const { snapshot, notifications, openQrModal, toggleNotifications } = useMockSession();
+  const { currentLevel, isCapReached } = snapshot.levelInfo;
+  const levelSealState = !snapshot.isAuthenticated
+    ? "locked"
+    : currentLevel === 0 || isCapReached
+      ? "qr-ready"
+      : "current";
 
   return (
     <header className={styles.hud}>
@@ -39,7 +40,7 @@ export function TopHud() {
             onClick={openQrModal}
             aria-label="Open Campus QR Scanner"
           >
-            <QrScanIcon style={{ width: 15, height: 15 }} />
+            <Icon name="qr" size={16} />
             <span className={styles.scanLabel}>Scan QR</span>
           </Button>
 
@@ -49,7 +50,7 @@ export function TopHud() {
             aria-label="Browse Yuvaan Events"
             title="Events"
           >
-            <CalendarIcon className={styles.iconSvg} />
+            <Icon name="calendar" size={20} />
           </Link>
 
           <button
@@ -59,7 +60,7 @@ export function TopHud() {
             aria-label="Toggle activity notifications"
             title="Activity & Alerts"
           >
-            <BellIcon className={styles.iconSvg} />
+            <Icon name="bell" size={20} />
             {notifications.length > 0 ? <span className={styles.dot} /> : null}
           </button>
 
@@ -69,7 +70,7 @@ export function TopHud() {
             aria-label="Rules and how to play"
             title="Rules & How to Play"
           >
-            <RulesIcon className={styles.iconSvg} />
+            <Icon name="rules" size={20} />
           </Link>
 
           {snapshot.isAuthenticated && snapshot.player ? (
@@ -105,9 +106,10 @@ export function TopHud() {
           href="/levels"
           className={styles.levelLink}
           title="View Global Level Progression"
+          aria-label={`Global Level ${currentLevel}`}
         >
-          <LevelIcon style={{ width: 13, height: 13 }} />
-          <span>LVL {snapshot.levelInfo.currentLevel}</span>
+          <LevelSeal level={currentLevel} state={levelSealState} size="sm" />
+          <span className={styles.levelLabel}>LVL</span>
         </Link>
 
         <div className={styles.currencySlot}>

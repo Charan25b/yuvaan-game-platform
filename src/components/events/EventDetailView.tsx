@@ -95,7 +95,7 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
           <BadgePill tone={statusTone}>
             {getEventDisplayStatus(event.status)}
           </BadgePill>
-          {event.isFeatured ? <BadgePill tone="official">Featured</BadgePill> : null}
+          {event.isFeatured ? <BadgePill tone="info">Featured</BadgePill> : null}
         </div>
 
         <h1 className={styles.title}>{event.title}</h1>
@@ -137,7 +137,7 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
         <ComicPanelCard variant="elevated">
           <div className={styles.ownedBox}>
             <div className={styles.ownedCopy}>
-              <BadgePill tone="redeemable">Owned Pass Detected</BadgePill>
+              <BadgePill tone="success">Owned Pass Detected</BadgePill>
               <h2 className={styles.ownedTitle}>
                 You hold {ownedEventTickets.length}{" "}
                 {ownedEventTickets.length === 1 ? "ticket" : "tickets"} for this
@@ -151,7 +151,7 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
             <div className={styles.actionsRow}>
               <ButtonLink
                 href={`/tickets/${encodeURIComponent(ownedEventTickets[0].inventoryId)}`}
-                variant="redeemable"
+                variant="secondary"
                 size="sm"
               >
                 <TicketIcon style={{ width: 15, height: 15 }} />

@@ -126,33 +126,6 @@
   gap: var(--space-3);
 }
 
-.consoleLevelBadge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius-sm);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--accent-primary);
-  color: var(--text-on-ink);
-  flex-shrink: 0;
-}
-
-.consoleLevelKicker {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: var(--tracking-wider);
-}
-
-.consoleLevelNum {
-  font-family: var(--font-mono);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
 .consoleIdentity {
   display: flex;
   flex-direction: column;
@@ -215,9 +188,9 @@
 }
 
 .miniStopCurrent {
-  background-color: var(--currency-official);
+  background-color: var(--action-primary);
   border: var(--border-ink-width) solid var(--border-ink);
-  color: var(--currency-official-on-fill);
+  color: var(--action-on-primary);
 }
 
 .miniStopLocked {
@@ -361,9 +334,9 @@
 }
 
 .nodeCurrent {
-  background-color: var(--currency-official);
+  background-color: var(--action-primary);
   border-color: var(--border-ink);
-  color: var(--currency-official-on-fill);
+  color: var(--action-on-primary);
   box-shadow: var(--shadow-comic-sm);
 }
 
@@ -397,8 +370,8 @@
 }
 
 .tierCurrent {
-  background-color: var(--currency-official-bg);
-  border: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--selected-bg);
+  border: var(--border-ink-width) solid var(--action-primary);
   box-shadow: var(--shadow-comic-md);
 }
 

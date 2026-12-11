@@ -16,7 +16,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-official-text);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -216,8 +216,8 @@
 }
 
 .selectorCardActive {
-  border-color: var(--accent-primary);
-  background-color: var(--bg-surface-elevated);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
   box-shadow: var(--shadow-comic-md);
 }
 
@@ -348,7 +348,7 @@
 .inlineLink {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--action-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -413,8 +413,8 @@
 }
 
 .memberRowYou {
-  border-color: var(--accent-primary);
-  background-color: var(--bg-surface-elevated);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
 }
 
 .memberLeft {
@@ -478,8 +478,8 @@
 }
 
 .profileLink:hover {
-  color: var(--currency-official-text);
-  text-decoration-color: var(--currency-official);
+  color: var(--action-text);
+  text-decoration-color: var(--action-primary);
 }
 
 .handleTag {

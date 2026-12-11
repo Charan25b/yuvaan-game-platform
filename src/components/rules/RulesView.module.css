@@ -40,21 +40,25 @@
 .tocLink {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: var(--border-thin-width) solid var(--border-control);
+  background-color: var(--surface-card);
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary);
-  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  color: var(--text-primary);
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
 
 .tocLink:hover {
-  border-color: var(--accent-primary);
-  color: var(--text-primary);
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
+  color: var(--action-text);
 }
 
 .section {
@@ -81,7 +85,7 @@
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--accent-primary);
+  color: var(--action-primary);
   flex-shrink: 0;
 }
 
@@ -106,7 +110,7 @@
 }
 
 .bulletList li::marker {
-  color: var(--accent-primary);
+  color: var(--action-primary);
 }
 
 .currencyGrid {

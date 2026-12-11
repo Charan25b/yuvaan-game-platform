@@ -24,7 +24,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
 }
 
 .backLink {
@@ -195,7 +195,7 @@
   font-size: 0.9rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--currency-official-text);
+  color: var(--action-text);
 }
 
 .actionsRow {

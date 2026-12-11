@@ -1,8 +1,9 @@
 "use client";
 
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { QrScanIcon } from "@/components/ui/Icons";
+import { Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { formatNumber } from "@/lib/format";
@@ -69,14 +70,12 @@ export function LevelsQuestView() {
               size="md"
               variant={isNextQrReady ? "coral" : "primary"}
               onClick={openQrModal}
+              trailingIcon={<Icon name="qr" size={16} />}
               className={styles.headerScanBtn}
             >
-              <QrScanIcon style={{ width: 17, height: 17 }} />
-              <span>
-                {isNextQrReady
-                  ? `Scan Level ${currentLevel + 1} QR`
-                  : "Open QR Scanner"}
-              </span>
+              {isNextQrReady
+                ? `Scan Level ${currentLevel + 1} QR`
+                : "Open QR Scanner"}
             </Button>
           ) : (
             <ButtonLink href="/auth" size="md" variant="primary" className={styles.headerScanBtn}>
@@ -103,10 +102,12 @@ export function LevelsQuestView() {
             {isAuthenticated ? (
               <>
                 <div className={styles.consoleTop}>
-                  <div className={styles.consoleLevelBadge}>
-                    <span className={styles.consoleLevelKicker}>LEVEL</span>
-                    <strong className={styles.consoleLevelNum}>{currentLevel}</strong>
-                  </div>
+                  <LevelSeal
+                    level={currentLevel}
+                    state={isNextQrReady ? "qr-ready" : "current"}
+                    size="lg"
+                    showPrefix
+                  />
 
                   <div className={styles.consoleIdentity}>
                     <BadgePill
@@ -114,7 +115,7 @@ export function LevelsQuestView() {
                         officialScoreCap === null
                           ? "success"
                           : isNextQrReady
-                            ? "warning"
+                            ? "qr-ready"
                             : "official"
                       }
                     >
@@ -184,10 +185,10 @@ export function LevelsQuestView() {
                   size="sm"
                   variant={isNextQrReady ? "coral" : "secondary"}
                   fullWidth
+                  trailingIcon={<Icon name="qr" size={14} />}
                   onClick={openQrModal}
                 >
-                  <QrScanIcon style={{ width: 15, height: 15 }} />
-                  <span>Open Campus QR Scanner</span>
+                  Open Campus QR Scanner
                 </Button>
               </>
             ) : (
@@ -231,7 +232,7 @@ export function LevelsQuestView() {
               const canUnlockNextNow =
                 isNextLevel && (currentLevel === 0 || isCapReached);
 
-              let stateTone: "default" | "official" | "redeemable" | "warning" | "success" | "info" =
+              let stateTone: "default" | "official" | "redeemable" | "warning" | "success" | "info" | "qr-ready" =
                 "default";
               let stateLabel = "Locked";
 
@@ -241,7 +242,7 @@ export function LevelsQuestView() {
               } else if (isCurrent) {
                 stateTone =
                   tier.level === 0
-                    ? "warning"
+                    ? "qr-ready"
                     : tier.illustrativeCap === null
                       ? "success"
                       : "official";
@@ -250,7 +251,7 @@ export function LevelsQuestView() {
                 stateTone = "success";
                 stateLabel = tier.level === 0 ? "Starting State Cleared" : "Unlocked";
               } else if (canUnlockNextNow) {
-                stateTone = "warning";
+                stateTone = "qr-ready";
                 stateLabel = "Ready for QR Scan";
               } else if (isNextLevel) {
                 stateTone = "default";
@@ -284,7 +285,7 @@ export function LevelsQuestView() {
                 >
                   <div className={styles.spineMarkerCol} aria-hidden="true">
                     <span className={`${styles.spineNode} ${nodeStateClass}`.trim()}>
-                      {isUnlocked ? "✓" : tier.level}
+                      {isUnlocked ? <Icon name="check" size={16} /> : tier.level}
                     </span>
                   </div>
 
@@ -336,9 +337,13 @@ export function LevelsQuestView() {
 
                     {canUnlockNextNow ? (
                       <div className={styles.tierActionRow}>
-                        <Button size="sm" variant="coral" onClick={openQrModal}>
-                          <QrScanIcon style={{ width: 15, height: 15 }} />
-                          <span>Scan Level {tier.level} QR</span>
+                        <Button
+                          size="sm"
+                          variant="coral"
+                          onClick={openQrModal}
+                          trailingIcon={<Icon name="qr" size={14} />}
+                        >
+                          Scan Level {tier.level} QR
                         </Button>
                       </div>
                     ) : null}

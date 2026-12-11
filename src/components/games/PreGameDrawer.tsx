@@ -2,14 +2,10 @@
 
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
+import { ScoreChip } from "@/components/economy/ScoreChip";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import {
-  ArenaIcon,
-  CloseIcon,
-  OfficialShieldIcon,
-  RedeemableGemIcon,
-} from "@/components/ui/Icons";
+import { CloseIcon, Icon } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
@@ -189,38 +185,48 @@ export function PreGameDrawer({
         </div>
 
         <div className={styles.outcomesStack} aria-label="Score type eligibility">
-          <div className={`${styles.outcomeRow} ${styles.outcomeOfficial}`}>
-            <OfficialShieldIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Official Competition Points</span>
-              <span className={styles.outcomeDetail}>{officialStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="official"
+            label="Official Competition Points"
+            value={isAuthenticated && hasCredits && !isLevelZero && !isCapReached ? "Eligible" : "0 pts"}
+            sublabel={officialStatus}
+            size="sm"
+          />
 
-          <div className={`${styles.outcomeRow} ${styles.outcomeRedeemable}`}>
-            <RedeemableGemIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Redeemable Game Points</span>
-              <span className={styles.outcomeDetail}>{redeemableStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="redeemable"
+            label="Redeemable Game Points"
+            value={isAuthenticated && hasCredits ? "Eligible" : "0 pts"}
+            sublabel={redeemableStatus}
+            size="sm"
+          />
 
-          <div className={`${styles.outcomeRow} ${styles.outcomeDecorative}`}>
-            <ArenaIcon className={styles.outcomeIcon} />
-            <div className={styles.outcomeText}>
-              <span className={styles.outcomeTitle}>Decorative / Showcase Score</span>
-              <span className={styles.outcomeDetail}>{decorativeStatus}</span>
-            </div>
-          </div>
+          <ScoreChip
+            variant="showcase"
+            label="Decorative / Showcase Score"
+            value="Active"
+            sublabel={decorativeStatus}
+            size="sm"
+          />
         </div>
 
         <div className={styles.actions}>
           {!isAuthenticated ? (
-            <ButtonLink href="/auth" variant="primary" size="md">
+            <ButtonLink
+              href="/auth"
+              variant="primary"
+              size="md"
+              trailingIcon={<Icon name="arrow-right" size={14} />}
+            >
               Log In to Play
             </ButtonLink>
           ) : hasCredits ? (
-            <ButtonLink href={`/play/${game.slug}`} variant="primary" size="md">
+            <ButtonLink
+              href={`/play/${game.slug}`}
+              variant="primary"
+              size="md"
+              trailingIcon={<Icon name="play" size={14} />}
+            >
               Start Game (1 Credit)
             </ButtonLink>
           ) : (
@@ -228,6 +234,7 @@ export function PreGameDrawer({
               href={`/play/${game.slug}?mode=decorative`}
               variant="primary"
               size="md"
+              trailingIcon={<Icon name="play" size={14} />}
             >
               Play Decorative Mode
             </ButtonLink>

@@ -50,7 +50,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
   white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 3px;

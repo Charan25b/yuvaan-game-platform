@@ -44,6 +44,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-thin-width) solid var(--border-divider);
 }
 
 .title {
@@ -66,13 +68,21 @@
 .closeBtn {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.closeBtn:hover {
+  background-color: var(--selected-bg);
+  border-color: var(--action-primary);
+  color: var(--action-text);
 }
 
 .metaRow {
@@ -187,84 +197,6 @@
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-}
-
-.outcomesStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.outcomeRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-}
-
-.outcomeOfficial {
-  border-color: var(--currency-official-border);
-}
-
-.outcomeRedeemable {
-  border-color: var(--currency-redeemable-border);
-}
-
-.outcomeDecorative {
-  border-color: var(--border-subtle);
-}
-
-.outcomeIcon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.outcomeOfficial .outcomeIcon {
-  color: var(--currency-official-text);
-}
-
-.outcomeRedeemable .outcomeIcon {
-  color: var(--currency-redeemable-text);
-}
-
-.outcomeDecorative .outcomeIcon {
-  color: var(--text-muted);
-}
-
-.outcomeText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.outcomeTitle {
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.outcomeOfficial .outcomeTitle {
-  color: var(--currency-official-text);
-}
-
-.outcomeRedeemable .outcomeTitle {
-  color: var(--currency-redeemable-text);
-}
-
-.outcomeDecorative .outcomeTitle {
-  color: var(--text-primary);
-}
-
-.outcomeDetail {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  line-height: 1.35;
 }
 
 .actions {

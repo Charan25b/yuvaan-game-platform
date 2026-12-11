@@ -24,7 +24,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--currency-official-text);
+  color: var(--action-text);
 }
 
 .titleRow {
@@ -195,8 +195,8 @@
 
 .boxLink {
   font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--currency-official-text);
+  font-weight: 700;
+  color: var(--action-text);
   text-decoration: underline;
   text-underline-offset: 3px;
   margin-top: 0.15rem;
@@ -360,7 +360,7 @@
 }
 
 .achievementUnlocked {
-  border-color: rgba(34, 197, 94, 0.45);
+  border-color: var(--state-success);
 }
 
 .achievementTop {

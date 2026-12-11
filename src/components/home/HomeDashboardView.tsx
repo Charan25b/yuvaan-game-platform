@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { CreditPips } from "@/components/economy/CreditPips";
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { PreGameDrawer } from "@/components/games/PreGameDrawer";
 import { LiveCompetitionBanner } from "@/components/home/LiveCompetitionBanner";
 import { PlatformStatsStrip } from "@/components/home/PlatformStatsStrip";
@@ -11,11 +13,9 @@ import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import {
-  BellIcon,
-  CalendarIcon,
-  OfficialShieldIcon,
-  QrScanIcon,
-  RedeemableGemIcon,
+  Icon,
+  OfficialPointsMark,
+  RedeemableCoinMark,
 } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
@@ -84,18 +84,17 @@ export function HomeDashboardView() {
   const assignedTeam = getAssignedTeamForPlayer(player?.factionId);
   const { currentLevel, levelTitle, officialScoreCap, remainingCapRoom, isCapReached } =
     snapshot.levelInfo;
-  const filledPips = Math.min(snapshot.availableCredits, MAX_DISPLAY_PIPS);
 
-  let questTone: "official" | "warning" | "success" = "official";
+  let questTone: "official" | "qr-ready" | "success" = "official";
   let questStatusLabel = "Official Active";
   if (currentLevel === 0) {
-    questTone = "warning";
+    questTone = "qr-ready";
     questStatusLabel = "Scan LVL 1 QR";
   } else if (officialScoreCap === null) {
     questTone = "success";
     questStatusLabel = "Uncapped Tier";
   } else if (isCapReached) {
-    questTone = "warning";
+    questTone = "qr-ready";
     questStatusLabel = "Cap Reached";
   }
 
@@ -176,8 +175,8 @@ export function HomeDashboardView() {
                   onClick={toggleNotifications}
                   aria-label="Open activity notifications"
                 >
-                  <BellIcon style={{ width: 16, height: 16 }} />
-                  <span className="tabular-nums">{notifications.length}</span>
+                  <Icon name="bell" size={16} />
+                  <span className="tnum">{notifications.length}</span>
                 </button>
               </div>
             </div>
@@ -203,27 +202,16 @@ export function HomeDashboardView() {
                 <div className={`${styles.vitalCell} ${styles.creditsCell}`}>
                   <div className={styles.creditsTop}>
                     <span className={styles.vitalLabel}>Game Credits · Attempts</span>
-                    <strong className={`${styles.creditsNumber} tabular-nums`}>
+                    <strong className={`${styles.creditsNumber} tnum`}>
                       {snapshot.availableCredits}
                     </strong>
                   </div>
-                  <div
-                    className={styles.pipsRow}
-                    aria-label={`${snapshot.availableCredits} Game Credits available`}
-                  >
-                    {Array.from({ length: MAX_DISPLAY_PIPS }, (_, idx) => (
-                      <span
-                        key={idx}
-                        className={`${styles.creditPip} ${
-                          idx < filledPips ? styles.creditPipActive : ""
-                        }`.trim()}
-                        aria-hidden="true"
-                      />
-                    ))}
-                    <span className={styles.creditsCaption}>
-                      {snapshot.availableCredits > 0 ? "Credited runs" : "Decorative mode"}
-                    </span>
-                  </div>
+                  <CreditPips
+                    count={snapshot.availableCredits}
+                    maxPips={MAX_DISPLAY_PIPS}
+                    size="sm"
+                    caption={snapshot.availableCredits > 0 ? "Credited runs" : "Decorative mode"}
+                  />
                 </div>
               </div>
             ) : (
@@ -243,14 +231,12 @@ export function HomeDashboardView() {
           <Link href="/leaderboards" className={`${styles.scorePanel} ${styles.scoreOfficial}`}>
             <div className={styles.scoreTop}>
               <span className={styles.scoreTag}>
-                <OfficialShieldIcon className={styles.scoreIcon} />
+                <OfficialPointsMark className={styles.scoreIcon} />
                 <span>Official Points</span>
               </span>
-              <span className={styles.scoreArrow} aria-hidden="true">
-                →
-              </span>
+              <Icon name="arrow-right" size={15} className={styles.scoreArrow} />
             </div>
-            <strong className={`${styles.scoreFigure} tabular-nums`}>
+            <strong className={`${styles.scoreFigure} tnum`}>
               {formatNumber(snapshot.balances.officialPoints)}
             </strong>
             <span className={styles.scoreHint}>
@@ -261,14 +247,12 @@ export function HomeDashboardView() {
           <Link href="/store" className={`${styles.scorePanel} ${styles.scoreRedeemable}`}>
             <div className={styles.scoreTop}>
               <span className={styles.scoreTag}>
-                <RedeemableGemIcon className={styles.scoreIcon} />
+                <RedeemableCoinMark className={styles.scoreIcon} />
                 <span>Store Points</span>
               </span>
-              <span className={styles.scoreArrow} aria-hidden="true">
-                →
-              </span>
+              <Icon name="arrow-right" size={15} className={styles.scoreArrow} />
             </div>
-            <strong className={`${styles.scoreFigure} tabular-nums`}>
+            <strong className={`${styles.scoreFigure} tnum`}>
               {formatNumber(snapshot.balances.redeemablePoints)}
             </strong>
             <span className={styles.scoreHint}>
@@ -283,18 +267,12 @@ export function HomeDashboardView() {
         {snapshot.isAuthenticated ? (
           <>
             <div className={styles.questMain}>
-              <div
-                className={`${styles.levelStamp} ${
-                  currentLevel === 6
-                    ? styles.levelStampMax
-                    : currentLevel > 0
-                      ? styles.levelStampGold
-                      : styles.levelStampZero
-                } halftone-panel`.trim()}
-              >
-                <span className={styles.levelStampKicker}>LVL</span>
-                <strong className={styles.levelStampNum}>{currentLevel}</strong>
-              </div>
+              <LevelSeal
+                level={currentLevel}
+                state={currentLevel === 0 || isCapReached ? "qr-ready" : "current"}
+                size="md"
+                showPrefix
+              />
 
               <div className={styles.questBody}>
                 <div className={styles.questTitleRow}>
@@ -336,9 +314,13 @@ export function HomeDashboardView() {
             </div>
 
             <div className={styles.questActions}>
-              <Button size="sm" variant="coral" onClick={openQrModal}>
-                <QrScanIcon style={{ width: 15, height: 15 }} />
-                <span>Scan QR</span>
+              <Button
+                size="sm"
+                variant="coral"
+                onClick={openQrModal}
+                trailingIcon={<Icon name="qr" size={14} />}
+              >
+                Scan QR
               </Button>
               <ButtonLink href="/levels" size="sm" variant="secondary">
                 All Levels
@@ -416,6 +398,7 @@ export function HomeDashboardView() {
                   variant="primary"
                   onClick={() => setSelectedGame(game)}
                   className={styles.playBtn}
+                  trailingIcon={<Icon name="play" size={12} />}
                   aria-label={`Play ${game.title} — opens pre-game briefing`}
                 >
                   Play
@@ -473,7 +456,7 @@ export function HomeDashboardView() {
               >
                 <div className={styles.eventSpotHead}>
                   <span className={styles.eventKicker}>
-                    <CalendarIcon style={{ width: 14, height: 14 }} />
+                    <Icon name="calendar" size={14} />
                     <span>Featured Fest Event</span>
                   </span>
                   <span className={styles.eventArrow}>Details →</span>
@@ -487,7 +470,7 @@ export function HomeDashboardView() {
               <Link href="/events" className={styles.eventSpot}>
                 <div className={styles.eventSpotHead}>
                   <span className={styles.eventKicker}>
-                    <CalendarIcon style={{ width: 14, height: 14 }} />
+                    <Icon name="calendar" size={14} />
                     <span>Events &amp; Passes</span>
                   </span>
                   <span className={styles.eventArrow}>Browse Events →</span>

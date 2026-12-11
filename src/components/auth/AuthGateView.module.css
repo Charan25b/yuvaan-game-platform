@@ -86,8 +86,9 @@
   padding: 0 0.25rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
   text-decoration: underline;
+  text-decoration-color: var(--action-primary);
   text-underline-offset: 3px;
 }
 
@@ -105,42 +106,45 @@
   width: 100%;
   min-height: 48px;
   padding: 0.6rem 0.85rem;
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-raised);
   color: var(--text-primary);
   font-size: 0.96rem;
   transition: border-color var(--duration-fast) ease;
 }
 
 .input::placeholder {
-  color: var(--text-muted);
+  color: var(--text-placeholder);
 }
 
 .input:focus {
-  border-color: var(--border-ink);
+  border-color: var(--action-primary);
 }
 
 .input:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
-  border-color: var(--border-ink);
+  border-color: var(--action-primary);
 }
 
 .inputWithToggle {
-  padding-right: 4.5rem;
+  padding-right: 5.5rem;
 }
 
 .toggleBtn {
   position: absolute;
   right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   min-height: 40px;
   padding: 0 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
-  color: var(--text-secondary);
-  font-family: var(--font-display);
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -202,9 +206,13 @@
 }
 
 .footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
   font-family: var(--font-display);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--action-text);
 }
 
 .footerLink:hover {

@@ -3,9 +3,9 @@
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
-  ArenaIcon,
-  OfficialShieldIcon,
-  RedeemableGemIcon,
+  OfficialPointsMark,
+  RedeemableCoinMark,
+  ShowcaseStarMark,
 } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import type { GameRunMode, MockRunOutcomeSummary } from "@/types/platform";
@@ -54,7 +54,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.officialCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <OfficialShieldIcon className={styles.cardIcon} />
+              <OfficialPointsMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Official Competition Points</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.officialStatusLabel}</span>
@@ -65,7 +65,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.redeemableCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <RedeemableGemIcon className={styles.cardIcon} />
+              <RedeemableCoinMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Redeemable Game Points</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.redeemableStatusLabel}</span>
@@ -76,7 +76,7 @@ export function PostGameResults({
         <div className={`${styles.outcomeCard} ${styles.decorativeCard}`}>
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleWrap}>
-              <ArenaIcon className={styles.cardIcon} />
+              <ShowcaseStarMark className={styles.cardIcon} />
               <h3 className={styles.cardTitle}>Decorative / Showcase Score</h3>
             </div>
             <span className={styles.cardStatus}>{outcome.decorativeStatusLabel}</span>
@@ -123,7 +123,7 @@ export function PostGameResults({
             <Button
               variant="primary"
               size="md"
-              disabled={isLaunchingReplay}
+              isLoading={isLaunchingReplay}
               onClick={() => onPlayAgain("credited")}
             >
               {isLaunchingReplay ? "Starting..." : "Play Again (Uses 1 Credit)"}
@@ -141,7 +141,7 @@ export function PostGameResults({
           <Button
             variant="primary"
             size="md"
-            disabled={isLaunchingReplay}
+            isLoading={isLaunchingReplay}
             onClick={() => onPlayAgain("decorative")}
           >
             {isLaunchingReplay ? "Starting..." : "Play Again (Decorative Mode)"}

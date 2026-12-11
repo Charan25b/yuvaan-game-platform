@@ -9,9 +9,10 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { BadgePill, type BadgeTone } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { CloseIcon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
+import { CloseIcon, Icon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { getCameraFacingLabel } from "@/lib/cameraQrController";
 import { formatNumber } from "@/lib/format";
@@ -612,9 +613,12 @@ function QrScannerDialog() {
             </div>
 
             <div className={styles.celebrationHead}>
-              <span className={styles.celebrationLevel}>
-                LVL {resultView.unlockedLevel}
-              </span>
+              <LevelSeal
+                level={resultView.unlockedLevel as GlobalLevel}
+                state="unlocked"
+                size="md"
+                showPrefix
+              />
               <h3 className={styles.celebrationTitle}>
                 {resultView.unlockedTitle}
               </h3>
@@ -712,9 +716,12 @@ function QrScannerDialog() {
                       size="sm"
                       onClick={() => void switchCamera()}
                     >
-                      {facingMode === "environment"
-                        ? QR_SCANNER_COPY.switchToFrontLabel
-                        : QR_SCANNER_COPY.switchToBackLabel}
+                      <Icon name="camera-switch" size={16} />
+                      <span>
+                        {facingMode === "environment"
+                          ? QR_SCANNER_COPY.switchToFrontLabel
+                          : QR_SCANNER_COPY.switchToBackLabel}
+                      </span>
                     </Button>
                   ) : null}
                 </div>

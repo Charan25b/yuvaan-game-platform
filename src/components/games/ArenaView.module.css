@@ -57,6 +57,13 @@
   gap: var(--space-3);
 }
 
+.creditsBox {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .creditsChip {
   font-family: var(--font-mono);
   font-size: 0.84rem;

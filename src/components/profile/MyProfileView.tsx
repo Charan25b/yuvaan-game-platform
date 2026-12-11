@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RewardVoucherDrawer } from "@/components/store/RewardVoucherDrawer";
 import { REWARD_VOUCHER_COPY } from "@/constants/qrAndVouchers";
+import { CreditPips } from "@/components/economy/CreditPips";
 import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { LevelCapMeter } from "@/components/economy/LevelCapMeter";
 import { LevelProgressionRail } from "@/components/economy/LevelProgressionRail";
@@ -14,6 +15,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import {
   ArenaIcon,
+  ArrowRightIcon,
   FactionIcon,
   LevelIcon,
   StoreIcon,
@@ -240,10 +242,11 @@ export function MyProfileView() {
           <div className={styles.creditsLeft}>
             <span className={styles.boxKicker}>Arena Play Attempts</span>
             <div className={styles.creditsValueRow}>
-              <span className={styles.creditsCount}>
+              <span className={`${styles.creditsCount} tabular-nums`}>
                 {myProfile.availableCredits}{" "}
                 {myProfile.availableCredits === 1 ? "Credit" : "Credits"}
               </span>
+              <CreditPips count={myProfile.availableCredits} />
               <BadgePill
                 tone={myProfile.availableCredits > 0 ? "info" : "warning"}
               >
@@ -257,7 +260,12 @@ export function MyProfileView() {
               Competition Points and Redeemable Game Points.
             </p>
           </div>
-          <ButtonLink href="/store" variant="redeemable" size="sm">
+          <ButtonLink
+            href="/store"
+            variant="redeemable"
+            size="sm"
+            trailingIcon={<ArrowRightIcon size={16} />}
+          >
             <StoreIcon style={{ width: 15, height: 15 }} />
             <span>Visit Game Store</span>
           </ButtonLink>
@@ -464,7 +472,7 @@ export function MyProfileView() {
           <div className={styles.panelInner}>
             <div className={styles.panelHeader}>
               <h2 className={styles.sectionTitle}>Inventory Overview</h2>
-              <BadgePill tone="redeemable">Owner Only</BadgePill>
+              <BadgePill tone="info">Owner Only</BadgePill>
             </div>
 
             {myProfile.inventoryItems.length === 0 ? (

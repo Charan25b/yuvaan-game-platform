@@ -4,8 +4,8 @@
   z-index: var(--z-chrome);
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-surface);
-  border-bottom: var(--border-ink-width) solid var(--border-ink);
+  background-color: var(--surface-raised);
+  border-bottom: var(--border-ink-width) solid var(--border-strong);
 }
 
 .topBand {
@@ -28,7 +28,7 @@
 
 .mobileBrandName {
   font-family: var(--font-display);
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
@@ -47,8 +47,8 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: 0.35rem var(--space-3);
-  border-top: var(--border-thin-width) solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  border-top: var(--border-thin-width) solid var(--border-divider);
+  background-color: var(--surface-page);
 }
 
 .currencySlot {
@@ -62,19 +62,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
   min-height: 40px;
-  padding: 0.2rem 0.6rem;
+  padding: 2px 0.55rem 2px 3px;
   border-radius: var(--radius-xs);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--accent-primary);
-  color: var(--text-on-ink);
-  box-shadow: var(--shadow-comic-sm);
+  border: var(--border-ink-width) solid var(--border-strong);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: var(--text-xs);
   white-space: nowrap;
   flex-shrink: 0;
+  transition: transform var(--duration-press) var(--ease-snappy);
+}
+
+.levelLink:hover {
+  background-color: var(--selected-bg);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-sm);
+}
+
+.levelLabel {
+  letter-spacing: var(--tracking-wide);
 }
 
 .iconBtn {
@@ -85,14 +95,18 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
-  border: var(--border-thin-width) solid var(--border-strong);
-  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--surface-raised);
   color: var(--text-primary);
-  transition: background-color var(--duration-fast) ease;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
 }
 
 .iconBtn:hover {
-  background-color: var(--bg-surface-elevated);
+  background-color: var(--selected-bg);
+  border-color: var(--action-primary);
+  color: var(--action-text);
 }
 
 .desktopOnly {
@@ -103,11 +117,6 @@
   display: inline-flex;
 }
 
-.iconSvg {
-  width: 18px;
-  height: 18px;
-}
-
 .dot {
   position: absolute;
   top: 7px;
@@ -115,8 +124,8 @@
   width: 8px;
   height: 8px;
   border-radius: var(--radius-pill);
-  background-color: var(--accent-coral);
-  border: 1.5px solid var(--bg-surface);
+  background-color: var(--action-primary);
+  border: 1.5px solid var(--surface-raised);
 }
 
 .avatarLink {
@@ -128,8 +137,13 @@
   min-height: 44px;
   padding: 3px;
   border-radius: var(--radius-sm);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--bg-surface-elevated);
+  border: var(--border-ink-width) solid var(--border-strong);
+  background-color: var(--surface-sunken);
+}
+
+.avatarLink:hover {
+  border-color: var(--action-primary);
+  background-color: var(--selected-bg);
 }
 
 .avatarImg {
@@ -186,7 +200,7 @@
 
   .levelLink {
     min-height: 38px;
-    padding: 0.25rem 0.7rem;
+    padding: 2px 0.65rem 2px 3px;
   }
 
   .actionsGroup {
@@ -194,8 +208,8 @@
   }
 
   .iconBtn {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
 
   .desktopOnly {
@@ -207,8 +221,8 @@
   }
 
   .avatarLink {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 42px;
+    min-height: 42px;
     padding: 3px 8px 3px 4px;
   }
 

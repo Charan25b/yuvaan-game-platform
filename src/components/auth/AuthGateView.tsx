@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
-import { AlertIcon } from "@/components/ui/Icons";
+import { AlertIcon, Icon } from "@/components/ui/Icons";
 import { getAuthGateConfig, loginWithCredentials, registerStudentAccount, requestCredentialReset } from "@/services/authService";
 import { useReducedMotionPreference } from "@/lib/usePrefersReducedMotion";
 import { useMockSession } from "@/mock-data/MockSessionContext";
@@ -239,7 +239,8 @@ export function AuthGateView() {
                       onClick={() => setShowCredential((prev) => !prev)}
                       aria-label={showCredential ? "Hide passcode" : "Show passcode"}
                     >
-                      {showCredential ? "Hide" : "Show"}
+                      <Icon name={showCredential ? "eye-off" : "eye"} size={15} />
+                      <span>{showCredential ? "Hide" : "Show"}</span>
                     </button>
                   </div>
                 </div>
@@ -265,7 +266,7 @@ export function AuthGateView() {
                 </div>
               ) : null}
 
-              <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
+              <Button type="submit" variant="primary" size="lg" fullWidth isLoading={isSubmitting}>
                 {isSubmitting
                   ? mode === "login"
                     ? "Signing In..."
@@ -299,7 +300,8 @@ export function AuthGateView() {
 
       <div className={styles.footerLinks}>
         <Link href="/" className={styles.footerLink}>
-          ← {snapshot.isAuthenticated ? "Return to Game Home" : "Preview Platform Shell"}
+          <Icon name="arrow-left" size={15} />
+          <span>{snapshot.isAuthenticated ? "Return to Game Home" : "Preview Platform Shell"}</span>
         </Link>
         <Link href="/rules" className={styles.footerLink}>
           Rules &amp; How to Play

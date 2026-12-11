@@ -567,8 +567,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
   text-decoration: underline;
+  text-decoration-color: var(--action-primary);
   text-underline-offset: 3px;
 }
 
@@ -665,7 +666,7 @@
 }
 
 .playBtn {
-  min-width: 72px;
+  min-width: 88px;
   flex-shrink: 0;
 }
 
@@ -683,8 +684,8 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   border: var(--border-thin-width) solid var(--border-strong);
-  border-left: 6px solid var(--team-stripe, var(--status-warning));
-  background-color: var(--team-tint, var(--status-warning-bg));
+  border-left: 6px solid var(--team-stripe, var(--border-strong));
+  background-color: var(--team-tint, var(--surface-sunken));
 }
 
 .teamHead {
@@ -775,7 +776,7 @@
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
-  color: var(--currency-redeemable-text);
+  color: var(--action-text);
 }
 
 .eventTitle {

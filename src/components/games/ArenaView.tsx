@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { CreditPips } from "@/components/economy/CreditPips";
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { PreGameDrawer } from "@/components/games/PreGameDrawer";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
+import { Icon } from "@/components/ui/Icons";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { getArenaGamesForPlayer } from "@/services/gamesService";
 import { formatNumber } from "@/lib/format";
@@ -44,22 +47,28 @@ export function ArenaView() {
   const isUncapped = levelInfo.officialScoreCap === null;
   const isCapReached = levelInfo.isCapReached;
 
-  let eligibilityBadgeTone: "official" | "warning" | "success" = "official";
+  let eligibilityBadgeTone: "official" | "qr-ready" | "success" = "official";
   let eligibilityText = `${formatNumber(levelInfo.remainingCapRoom ?? 0)} Official pts room left`;
 
   if (!isAuthenticated) {
-    eligibilityBadgeTone = "warning";
+    eligibilityBadgeTone = "qr-ready";
     eligibilityText = "Guest preview — sign in to save Official & Redeemable Points";
   } else if (isLevelZero) {
-    eligibilityBadgeTone = "warning";
+    eligibilityBadgeTone = "qr-ready";
     eligibilityText = "Level 0: 0 Official Points until Level 1 QR scan (Redeemable active)";
   } else if (isCapReached) {
-    eligibilityBadgeTone = "warning";
+    eligibilityBadgeTone = "qr-ready";
     eligibilityText = "Official cap reached — scan next QR for Official Points";
   } else if (isUncapped) {
     eligibilityBadgeTone = "success";
     eligibilityText = "Level 6: Official Points uncapped";
   }
+
+  const sealState = !isAuthenticated
+    ? "locked"
+    : isLevelZero || isCapReached
+      ? "qr-ready"
+      : "current";
 
   return (
     <div className={styles.stack}>
@@ -73,17 +82,26 @@ export function ArenaView() {
 
       <section className={styles.statusStrip} aria-label="Arena eligibility and credits">
         <div className={styles.statusLeft}>
+          <LevelSeal level={levelInfo.currentLevel} state={sealState} size="sm" />
           <BadgePill tone="success">Open Access</BadgePill>
           <BadgePill tone={eligibilityBadgeTone}>LVL {levelInfo.currentLevel}</BadgePill>
           <span>{eligibilityText}</span>
         </div>
 
         <div className={styles.statusRight}>
-          <span className={styles.creditsChip}>
-            Game Credits: {availableCredits}
-          </span>
+          <div className={styles.creditsBox}>
+            <span className={styles.creditsChip}>
+              Game Credits: {availableCredits}
+            </span>
+            <CreditPips count={availableCredits} maxPips={5} size="sm" />
+          </div>
           {isAuthenticated && (isLevelZero || isCapReached) ? (
-            <Button size="sm" variant="coral" onClick={openQrModal}>
+            <Button
+              size="sm"
+              variant="coral"
+              onClick={openQrModal}
+              trailingIcon={<Icon name="qr" size={14} />}
+            >
               Scan QR
             </Button>
           ) : null}
@@ -115,14 +133,13 @@ export function ArenaView() {
                 </div>
 
                 <div className={styles.metaRow}>
-                  <BadgePill tone="info">{game.difficulty}</BadgePill>
+                  <BadgePill>{game.difficulty}</BadgePill>
                   <BadgePill>{game.estimatedPlaytime}</BadgePill>
-                  <BadgePill tone="success">Open Access</BadgePill>
                 </div>
 
                 <div className={styles.bestRow}>
                   <span className={styles.bestLabel}>Personal Best</span>
-                  <span className={styles.bestValue}>
+                  <span className={`${styles.bestValue} tnum`}>
                     {game.personalBestScore !== null
                       ? formatNumber(game.personalBestScore)
                       : "—"}
@@ -132,6 +149,7 @@ export function ArenaView() {
                 <Button
                   variant="primary"
                   fullWidth
+                  trailingIcon={<Icon name="play" size={14} />}
                   onClick={() => setSelectedGame(game)}
                 >
                   Play {game.title}

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
-import { AlertIcon } from "@/components/ui/Icons";
+import { AlertIcon, Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import {
   checkPlayerHandleAvailability,
@@ -438,7 +438,7 @@ export function OnboardingView() {
                 <Button
                   variant="primary"
                   size="lg"
-                  disabled={isCompleting}
+                  isLoading={isCompleting}
                   onClick={() => void handleConfirmOnboarding()}
                 >
                   {isCompleting ? "Saving Pass..." : "Confirm & Enter"}
@@ -451,7 +451,8 @@ export function OnboardingView() {
 
       <div className={styles.footerLinks}>
         <Link href="/auth" className={styles.footerLink}>
-          ← Back to Auth Gate
+          <Icon name="arrow-left" size={15} />
+          <span>Back to Auth Gate</span>
         </Link>
         <Link href="/" className={styles.footerLink}>
           Preview Game Home
