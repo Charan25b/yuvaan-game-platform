@@ -7,5 +7,6 @@
   );
   background-size: 200% 100%;
   animation: skeletonShimmer 1.4s ease-in-out infinite;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
+  border: var(--border-thin-width) solid var(--border-subtle);
 }

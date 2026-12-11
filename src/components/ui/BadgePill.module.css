@@ -2,15 +2,19 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
+  max-width: 100%;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-xs);
+  border: var(--border-thin-width) solid var(--border-subtle);
   background-color: var(--bg-surface-elevated);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.2;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .official {
@@ -25,20 +29,26 @@
   color: var(--currency-redeemable-text);
 }
 
+.decorative {
+  background-color: var(--score-decorative-bg);
+  border-color: var(--score-decorative-border);
+  color: var(--score-decorative-text);
+}
+
 .warning {
   background-color: var(--status-warning-bg);
-  border-color: rgba(245, 158, 11, 0.45);
-  color: #fde68a;
+  border-color: var(--status-warning);
+  color: var(--status-warning-text);
 }
 
 .success {
   background-color: var(--status-success-bg);
-  border-color: rgba(34, 197, 94, 0.45);
-  color: #bbf7d0;
+  border-color: var(--status-success);
+  color: var(--status-success-text);
 }
 
 .info {
   background-color: var(--status-info-bg);
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #bae6fd;
+  border-color: var(--status-info);
+  color: var(--status-info-text);
 }

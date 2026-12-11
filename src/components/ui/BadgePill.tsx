@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import styles from "./BadgePill.module.css";
 
-export type BadgeTone = "default" | "official" | "redeemable" | "warning" | "success" | "info";
+export type BadgeTone =
+  | "default"
+  | "official"
+  | "redeemable"
+  | "decorative"
+  | "warning"
+  | "success"
+  | "info";
 
 interface BadgePillProps {
   tone?: BadgeTone;

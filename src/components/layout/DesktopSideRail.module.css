@@ -25,7 +25,9 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--border-thin-width) solid var(--border-subtle);
+  padding-bottom: var(--space-3);
 }
 
 .brandTitle {
@@ -33,21 +35,25 @@
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.1;
+  color: var(--text-primary);
 }
 
 .brandSub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--currency-redeemable);
-  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
+  margin-top: 0.15rem;
 }
 
 .sectionLabel {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wider);
   color: var(--text-muted);
   padding: 0 var(--space-3);
   margin: var(--space-4) 0 var(--space-2);
@@ -63,13 +69,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.5rem var(--space-3);
-  border-radius: var(--radius-md);
-  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  border: var(--border-ink-width) solid transparent;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   transition:
     background-color var(--duration-fast) ease,
@@ -84,8 +90,9 @@
 
 .navItemActive {
   background-color: var(--bg-surface-elevated);
-  border-color: var(--accent-primary);
+  border-color: var(--border-ink);
   color: var(--text-primary);
+  font-weight: 700;
   box-shadow: var(--shadow-comic-sm);
 }
 
@@ -106,7 +113,14 @@
   gap: var(--space-2);
 }
 
+.footerCard button {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.65rem;
+}
+
 .footerLabel {
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   color: var(--text-secondary);
+  line-height: var(--leading-snug);
 }
