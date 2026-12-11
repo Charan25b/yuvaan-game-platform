@@ -3,11 +3,11 @@
   align-items: center;
   gap: 0.35rem;
   max-width: 100%;
-  padding: 0.22rem 0.55rem;
+  padding: 0.2rem 0.5rem;
   border-radius: var(--radius-xs);
-  border: var(--border-thin-width) solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
-  color: var(--text-secondary);
+  border: var(--border-thin-width) solid var(--border-divider);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -18,37 +18,52 @@
 }
 
 .official {
-  background-color: var(--currency-official-bg);
-  border-color: var(--currency-official-border);
-  color: var(--currency-official-text);
+  background-color: var(--score-official-tint);
+  border-color: var(--score-official-text);
+  color: var(--score-official-text);
 }
 
 .redeemable {
-  background-color: var(--currency-redeemable-bg);
-  border-color: var(--currency-redeemable-border);
-  color: var(--currency-redeemable-text);
+  background-color: var(--score-redeemable-tint);
+  border-color: var(--score-redeemable-text);
+  color: var(--score-redeemable-text);
 }
 
 .decorative {
   background-color: var(--score-decorative-bg);
+  border-style: dashed;
   border-color: var(--score-decorative-border);
   color: var(--score-decorative-text);
 }
 
+/* Warnings use Stone + crisp Ink border without competing with Official Gold */
 .warning {
-  background-color: var(--status-warning-bg);
-  border-color: var(--status-warning);
-  color: var(--status-warning-text);
+  background-color: var(--state-warning-bg);
+  border-color: var(--state-warning-border);
+  color: var(--state-warning-text);
 }
 
 .success {
-  background-color: var(--status-success-bg);
-  border-color: var(--status-success);
-  color: var(--status-success-text);
+  background-color: var(--state-success-tint);
+  border-color: var(--state-success);
+  color: var(--state-success);
 }
 
+.danger {
+  background-color: var(--state-error-tint);
+  border-color: var(--state-error);
+  color: var(--state-error-text);
+}
+
+/* Identity / Selected highlight uses Signal Violet tint */
 .info {
-  background-color: var(--status-info-bg);
-  border-color: var(--status-info);
-  color: var(--status-info-text);
+  background-color: var(--selected-bg);
+  border-color: var(--action-primary);
+  color: var(--action-text);
+}
+
+.qrReady {
+  background-color: var(--state-qr-ready-tint);
+  border-color: var(--state-qr-ready);
+  color: var(--state-qr-ready-text);
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { OfficialShieldIcon, RedeemableGemIcon } from "@/components/ui/Icons";
+import { OfficialPointsMark, RedeemableCoinMark } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
 import type { CurrencyBalances } from "@/types/platform";
 import styles from "./DualCurrencyBadges.module.css";
@@ -18,10 +18,10 @@ export function DualCurrencyBadges({
       <div className={styles.grid}>
         <div className={`${styles.statCard} ${styles.statCardOfficial}`}>
           <div className={styles.statHeader}>
-            <OfficialShieldIcon className={styles.icon} />
+            <OfficialPointsMark className={styles.icon} />
             <span>Official Competition Points</span>
           </div>
-          <div className={`${styles.statValue} tabular-nums`}>
+          <div className={`${styles.statValue} tnum`}>
             {formatNumber(balances.officialPoints)}
           </div>
           <p className={styles.statHint}>
@@ -31,10 +31,10 @@ export function DualCurrencyBadges({
 
         <Link href="/store" className={`${styles.statCard} ${styles.statCardRedeemable}`}>
           <div className={styles.statHeader}>
-            <RedeemableGemIcon className={styles.icon} />
+            <RedeemableCoinMark className={styles.icon} />
             <span>Redeemable Game Points</span>
           </div>
-          <div className={`${styles.statValue} tabular-nums`}>
+          <div className={`${styles.statValue} tnum`}>
             {formatNumber(balances.redeemablePoints)}
           </div>
           <p className={styles.statHint}>
@@ -53,8 +53,8 @@ export function DualCurrencyBadges({
         title="Official Competition Points (separate from Redeemable Store Points)"
         aria-label={`Official Competition Points: ${balances.officialPoints}`}
       >
-        <OfficialShieldIcon className={styles.icon} />
-        <span className={styles.value}>{formatNumber(balances.officialPoints)}</span>
+        <OfficialPointsMark className={styles.icon} />
+        <span className={`${styles.value} tnum`}>{formatNumber(balances.officialPoints)}</span>
         <span className={styles.label}>Official</span>
       </Link>
 
@@ -64,8 +64,8 @@ export function DualCurrencyBadges({
         title="Redeemable Game Points (Store currency)"
         aria-label={`Redeemable Game Points: ${balances.redeemablePoints}`}
       >
-        <RedeemableGemIcon className={styles.icon} />
-        <span className={styles.value}>{formatNumber(balances.redeemablePoints)}</span>
+        <RedeemableCoinMark className={styles.icon} />
+        <span className={`${styles.value} tnum`}>{formatNumber(balances.redeemablePoints)}</span>
         <span className={styles.label}>Store</span>
       </Link>
     </div>

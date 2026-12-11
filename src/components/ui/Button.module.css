@@ -3,52 +3,114 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  border: var(--border-ink-width) solid var(--border-ink);
+  border: var(--border-ink-width) solid var(--border-strong);
   border-radius: var(--radius-sm);
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
   text-align: center;
-  box-shadow: var(--shadow-comic-sm);
-  transition:
-    transform var(--duration-fast) var(--ease-snappy),
-    box-shadow var(--duration-fast) var(--ease-snappy),
-    opacity var(--duration-fast) ease;
   white-space: nowrap;
+  transition:
+    transform var(--duration-press) var(--ease-snappy),
+    box-shadow var(--duration-press) var(--ease-snappy),
+    opacity var(--duration-fast) ease;
 }
 
-.button:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--border-ink);
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
 }
 
+.withKeycap {
+  justify-content: space-between;
+  padding-right: 0.55rem;
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.25rem;
+  margin-left: 0.2rem;
+  border-radius: 3px;
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  background-color: rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.secondary .keycap,
+.ghost .keycap,
+.official .keycap,
+.redeemable .keycap {
+  border-color: var(--border-control);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.destructive .keycap {
+  border-color: var(--state-error);
+  background-color: var(--state-error-tint);
+  color: var(--state-error);
+}
+
+/* Loading square pips */
+.loadingPips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.loadingPip {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background-color: currentColor;
+  animation: loadingPipStep 0.8s ease-in-out infinite;
+}
+
+.loadingPip:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loadingPip:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Touch press & disabled */
 .button:active:not(:disabled) {
   transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--border-ink);
 }
 
-.button:disabled {
-  opacity: 0.48;
+.button:disabled,
+.loading {
+  opacity: 0.52;
   cursor: not-allowed;
   box-shadow: none;
+  transform: none;
 }
 
 .sm {
-  min-height: 42px;
-  padding: 0.45rem 0.85rem;
+  min-height: 40px;
+  padding: 0.42rem 0.85rem;
   font-size: var(--text-sm);
 }
 
 .md {
   min-height: 44px;
-  padding: 0.6rem 1.1rem;
+  padding: 0.55rem 1.1rem;
   font-size: 0.94rem;
 }
 
 .lg {
   min-height: 48px;
-  padding: 0.7rem 1.35rem;
+  padding: 0.68rem 1.35rem;
   font-size: var(--text-base);
 }
 
@@ -61,74 +123,128 @@
   }
 }
 
+/* Primary Action: Signal Violet + crisp offset shadow */
 .primary {
   background-color: var(--btn-primary-bg);
   color: var(--btn-primary-text);
-  border-color: var(--border-ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-offset-sm);
 }
 
 .primary:hover:not(:disabled) {
   background-color: var(--btn-primary-bg-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-md);
 }
 
-.coral {
-  background-color: var(--accent-coral);
-  color: var(--text-on-ink);
-  border-color: var(--border-ink);
+.primary:active:not(:disabled) {
+  background-color: var(--btn-primary-bg-active);
+  box-shadow: none;
 }
 
-.coral:hover:not(:disabled) {
-  background-color: var(--accent-coral-hover);
-}
-
+/* Secondary Action: Crisp white card surface + Ink border, no excess shadow */
 .secondary {
   background-color: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);
-  border-color: var(--border-ink);
+  border-color: var(--border-strong);
+  box-shadow: none;
 }
 
 .secondary:hover:not(:disabled) {
   background-color: var(--btn-secondary-bg-hover);
 }
 
+.secondary:active:not(:disabled) {
+  background-color: var(--surface-hover);
+}
+
+/* Quiet Action: Understated link styling with Violet underline */
+.quiet {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--action-text);
+  box-shadow: none;
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
+  text-decoration: underline;
+  text-decoration-color: var(--action-primary);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.quiet:hover:not(:disabled) {
+  color: var(--text-primary);
+  background-color: var(--selected-bg);
+}
+
+/* Destructive Action */
+.destructive {
+  background-color: var(--surface-raised);
+  color: var(--btn-destructive-text);
+  border-color: var(--state-error);
+  box-shadow: none;
+}
+
+.destructive:hover:not(:disabled) {
+  background-color: var(--btn-destructive-bg-hover);
+}
+
+/* Coral QR Action (Preserved strictly for Campus QR readiness & scanning) */
+.coral {
+  background-color: var(--state-qr-ready);
+  color: var(--btn-primary-text);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-offset-sm);
+}
+
+.coral:hover:not(:disabled) {
+  background-color: var(--state-qr-ready-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-md);
+}
+
+.coral:active:not(:disabled) {
+  box-shadow: none;
+}
+
+/* Legacy / Ghost compatibility */
 .ghost {
   background-color: transparent;
-  border: var(--border-thin-width) solid var(--border-strong);
+  border: var(--border-thin-width) solid var(--border-control);
   box-shadow: none;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .ghost:hover:not(:disabled) {
-  background-color: var(--bg-surface-elevated);
-  border-color: var(--border-ink);
-  color: var(--text-primary);
-  transform: none;
-  box-shadow: none;
+  background-color: var(--surface-sunken);
+  border-color: var(--border-strong);
 }
 
-.ghost:active:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-}
-
+/* Score-tied buttons */
 .official {
-  background-color: var(--currency-official);
-  color: var(--currency-official-on-fill);
-  border-color: var(--border-ink);
+  background-color: var(--score-official-fill);
+  color: var(--score-official-on-fill);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-offset-sm);
 }
 
 .official:hover:not(:disabled) {
-  background-color: var(--primitive-gold-200);
+  background-color: var(--score-official-fill-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-md);
 }
 
 .redeemable {
-  background-color: var(--currency-redeemable);
-  color: var(--currency-redeemable-on-fill);
-  border-color: var(--border-ink);
+  background-color: var(--score-redeemable-fill);
+  color: var(--score-redeemable-on-fill);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-offset-sm);
 }
 
 .redeemable:hover:not(:disabled) {
-  background-color: var(--primitive-cyan-200);
+  background-color: var(--score-redeemable-fill-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-offset-md);
 }
 
 .fullWidth {

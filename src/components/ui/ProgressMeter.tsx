@@ -17,10 +17,11 @@ export function ProgressMeter({
 }: ProgressMeterProps) {
   const safeMax = max > 0 ? max : 1;
   const clampedPercent = Math.min(100, Math.max(0, Math.round((value / safeMax) * 100)));
+  const isComplete = clampedPercent >= 100;
 
   return (
     <div
-      className={styles.track}
+      className={`${styles.track} ${isComplete ? styles.complete : ""}`.trim()}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}

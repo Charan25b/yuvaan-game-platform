@@ -1,0 +1,143 @@
+.seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sm {
+  width: 34px;
+  height: 34px;
+}
+
+.md {
+  width: 52px;
+  height: 52px;
+}
+
+.lg {
+  width: 66px;
+  height: 66px;
+}
+
+.frameSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.violetRing {
+  fill: none;
+  stroke: var(--action-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sealBody {
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.locked .sealBody {
+  fill: var(--surface-sunken);
+  stroke: var(--border-control);
+  stroke-dasharray: 4 3;
+}
+
+.unlocked .sealBody {
+  fill: var(--border-strong);
+  stroke: var(--border-strong);
+}
+
+.current .sealBody {
+  fill: var(--score-official-tint);
+  stroke: var(--border-strong);
+}
+
+.qrReady .sealBody {
+  fill: var(--state-qr-ready-tint);
+  stroke: var(--state-qr-ready);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.prefix {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  margin-bottom: 1px;
+}
+
+.sm .num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.md .num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.lg .num {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.locked .content {
+  color: var(--text-secondary);
+}
+
+.unlocked .content {
+  color: var(--text-on-ink);
+}
+
+.current .content {
+  color: var(--text-primary);
+}
+
+.qrReady .content {
+  color: var(--state-qr-ready-text);
+}
+
+.currentTab,
+.readyTab {
+  position: absolute;
+  top: -7px;
+  left: 3px;
+  z-index: 2;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+}
+
+.currentTab {
+  background-color: var(--action-primary);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--border-strong);
+}
+
+.readyTab {
+  background-color: var(--state-qr-ready);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--border-strong);
+}

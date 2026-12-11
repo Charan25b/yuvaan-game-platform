@@ -8,7 +8,10 @@ export type BadgeTone =
   | "decorative"
   | "warning"
   | "success"
-  | "info";
+  | "info"
+  | "accent"
+  | "danger"
+  | "qr-ready";
 
 interface BadgePillProps {
   tone?: BadgeTone;
@@ -17,9 +20,16 @@ interface BadgePillProps {
 }
 
 export function BadgePill({ tone = "default", className = "", children }: BadgePillProps) {
-  const classes = [styles.pill, tone !== "default" ? styles[tone] : "", className]
-    .filter(Boolean)
-    .join(" ");
+  const toneClass =
+    tone === "qr-ready"
+      ? styles.qrReady
+      : tone === "accent"
+        ? styles.info
+        : tone !== "default"
+          ? styles[tone]
+          : "";
+
+  const classes = [styles.pill, toneClass, className].filter(Boolean).join(" ");
 
   return <span className={classes}>{children}</span>;
 }

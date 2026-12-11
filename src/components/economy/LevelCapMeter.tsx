@@ -1,5 +1,7 @@
+import { LevelSeal } from "@/components/economy/LevelSeal";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
 import { formatNumber } from "@/lib/format";
 import type { LevelCapInfo } from "@/types/platform";
@@ -22,24 +24,28 @@ export function LevelCapMeter({
     levelInfo;
 
   let statusLabel = "Official Scoring Active";
-  let statusTone: "official" | "warning" | "success" = "official";
+  let statusTone: "official" | "warning" | "success" | "qr-ready" = "official";
 
   if (currentLevel === 0) {
     statusLabel = "Level 0 — Scan Level 1 QR for Official Points";
-    statusTone = "warning";
+    statusTone = "qr-ready";
   } else if (officialScoreCap === null) {
     statusLabel = "Level 6 — Uncapped Official Scoring";
     statusTone = "success";
   } else if (isCapReached) {
     statusLabel = "Official Cap Reached — Scan Next QR";
-    statusTone = "warning";
+    statusTone = "qr-ready";
   }
 
   return (
     <div className={styles.box}>
       <div className={styles.header}>
         <div className={styles.levelTitle}>
-          <span className={styles.levelNumber}>LVL {currentLevel}</span>
+          <LevelSeal
+            level={currentLevel}
+            state={currentLevel === 0 ? "locked" : "current"}
+            size="sm"
+          />
           <span>{levelTitle}</span>
         </div>
         <BadgePill tone={statusTone}>{statusLabel}</BadgePill>
@@ -58,7 +64,7 @@ export function LevelCapMeter({
         <>
           <div className={styles.header}>
             <span className={styles.description}>Official Cap Progress (Illustrative)</span>
-            <span className={styles.capText}>
+            <span className={`${styles.capText} tnum`}>
               {formatNumber(officialPoints)} / {formatNumber(officialScoreCap)}
             </span>
           </div>
@@ -84,7 +90,12 @@ export function LevelCapMeter({
 
         <div className={styles.actions}>
           {onScanQrClick ? (
-            <Button size="sm" variant="coral" onClick={onScanQrClick}>
+            <Button
+              size="sm"
+              variant="coral"
+              onClick={onScanQrClick}
+              trailingIcon={<Icon name="qr" size={14} />}
+            >
               Scan QR
             </Button>
           ) : null}

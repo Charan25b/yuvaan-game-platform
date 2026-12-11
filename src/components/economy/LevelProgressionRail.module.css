@@ -1,28 +1,35 @@
 .levelRail {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
   gap: var(--space-2);
 }
 
 .levelChip {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  align-items: center;
+  gap: 0.55rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  border: var(--border-thin-width) solid var(--border-subtle);
-  background: var(--bg-surface-elevated);
+  border: var(--border-thin-width) dashed var(--border-control);
+  background: var(--surface-sunken);
 }
 
 .levelChipUnlocked {
-  border-color: var(--currency-official-border);
-  background: var(--currency-official-bg);
+  border-style: solid;
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
 }
 
 .levelChipCurrent {
-  border: var(--border-ink-width) solid var(--border-ink);
-  background: var(--currency-official-bg);
-  box-shadow: var(--shadow-comic-sm);
+  border: var(--border-ink-width) solid var(--action-primary);
+  background: var(--selected-bg);
+}
+
+.levelText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .levelChipNum {
@@ -33,11 +40,10 @@
 }
 
 .levelChipState {
-  font-size: var(--text-xs);
+  font-size: 0.72rem;
   color: var(--text-secondary);
 }
 
-.levelChipCurrent .levelChipNum,
-.levelChipUnlocked .levelChipNum {
-  color: var(--currency-official-text);
+.levelChipCurrent .levelChipNum {
+  color: var(--action-text);
 }
