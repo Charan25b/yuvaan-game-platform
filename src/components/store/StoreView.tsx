@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { RewardDetailDrawer } from "@/components/store/RewardDetailDrawer";
+import { RewardVoucherDrawer } from "@/components/store/RewardVoucherDrawer";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
@@ -19,6 +20,7 @@ import {
 } from "@/services/storeService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type {
+  OwnerInventoryItem,
   StoreCategoryId,
   StorePurchaseResult,
   StoreRewardItem,
@@ -44,6 +46,8 @@ export function StoreView() {
   const [selectedReward, setSelectedReward] = useState<StoreRewardItem | null>(
     null
   );
+  const [activeVoucherItem, setActiveVoucherItem] =
+    useState<OwnerInventoryItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastResult, setLastResult] = useState<StorePurchaseResult | null>(null);
 
@@ -78,6 +82,12 @@ export function StoreView() {
     }
     setSelectedReward(null);
     setLastResult(null);
+  };
+
+  const handleOpenVoucherFromResult = (item: OwnerInventoryItem) => {
+    setSelectedReward(null);
+    setLastResult(null);
+    setActiveVoucherItem(item);
   };
 
   const handleRedeemPoints = async (reward: StoreRewardItem) => {
@@ -385,6 +395,13 @@ export function StoreView() {
         onClose={handleCloseDrawer}
         onRedeemPoints={handleRedeemPoints}
         onSimulateCashOrder={handleSimulateCashOrder}
+        onOpenVoucher={handleOpenVoucherFromResult}
+      />
+
+      <RewardVoucherDrawer
+        item={activeVoucherItem}
+        reducedMotion={reducedMotion}
+        onClose={() => setActiveVoucherItem(null)}
       />
     </div>
   );
