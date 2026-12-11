@@ -90,6 +90,16 @@ export function QrSimControls({
           size="sm"
           fullWidth
           disabled={isScanning}
+          onClick={() => onSimulateProbe("https://example.com/yuvaan-quest")}
+        >
+          Simulate URL QR (Plain Text)
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
           onClick={onSimulateCameraDenied}
         >
           Simulate Camera Permission Denied
