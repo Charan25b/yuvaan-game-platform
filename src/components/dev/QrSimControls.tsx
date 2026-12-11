@@ -80,7 +80,7 @@ export function QrSimControls({
           size="sm"
           fullWidth
           disabled={isScanning}
-          onClick={() => onSimulateProbe("UNRECOGNIZED-QR")}
+          onClick={() => onSimulateProbe("UNKNOWN-QR")}
         >
           Simulate Invalid QR
         </Button>
@@ -90,9 +90,19 @@ export function QrSimControls({
           size="sm"
           fullWidth
           disabled={isScanning}
-          onClick={() => onSimulateProbe("https://example.com/yuvaan-quest")}
+          onClick={() => onSimulateProbe("http://a.co/q")}
         >
           Simulate URL QR (Plain Text)
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          disabled={isScanning}
+          onClick={() => onSimulateProbe("OVERSIZED-QR-CODE-15")}
+        >
+          Simulate Oversized QR (&gt;14)
         </Button>
 
         <Button

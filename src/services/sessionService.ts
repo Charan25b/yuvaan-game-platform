@@ -1,6 +1,8 @@
 import {
   classifyQrPayload,
+  evaluateQrInput,
   type QrClassificationResult,
+  type ValidatedQrEvaluationResult,
 } from "@/lib/qrClassifier";
 import {
   getIllustrativeLevelTier,
@@ -44,6 +46,12 @@ export function isQrPreviewModeActive(): boolean {
 
 export function classifyScannedQr(rawPayload: string): QrClassificationResult {
   return classifyQrPayload(rawPayload);
+}
+
+export function evaluateScannedQr(
+  rawPayload: string
+): ValidatedQrEvaluationResult {
+  return evaluateQrInput(rawPayload);
 }
 
 export function getLevelQuestData() {

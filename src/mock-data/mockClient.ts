@@ -1,6 +1,6 @@
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { formatNumber } from "@/lib/format";
-import { classifyQrPayload } from "@/lib/qrClassifier";
+import { classifyQrPayload, validateQrInput } from "@/lib/qrClassifier";
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
 import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
 import {
@@ -93,7 +93,18 @@ export async function simulateMockQrProbe(
     };
   }
 
-  const classification = classifyQrPayload(qrPayload);
+  const shape = validateQrInput(qrPayload);
+  if (!shape.valid) {
+    return {
+      status: "invalid",
+      message:
+        shape.reason === "oversized"
+          ? QR_SCANNER_COPY.oversizedCodeError
+          : QR_SCANNER_COPY.invalidMessage,
+    };
+  }
+
+  const classification = classifyQrPayload(shape.trimmed);
   if (classification.kind === "ticket") {
     return {
       status: "event-ticket",

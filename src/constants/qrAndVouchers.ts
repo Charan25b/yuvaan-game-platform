@@ -19,9 +19,14 @@ export const QR_SCANNER_COPY = {
   manualFutureNote:
     "Future backend updates will issue short human-enterable fallback codes alongside printed QR posters.",
   emptyCodeError: "Enter a code before submitting.",
-  oversizedCodeError:
-    "Code is too long. Check the printed characters and enter a shorter code.",
-  switchCameraLabel: "Switch Camera",
+  oversizedCodeError: "QR code is too long. Maximum 14 characters allowed.",
+  oversizedTitle: "Code Too Long",
+  backCameraLabel: "Back Camera",
+  frontCameraLabel: "Front Camera",
+  switchToFrontLabel: "Switch to Front Camera",
+  switchToBackLabel: "Switch to Back Camera",
+  cameraSwitchFailedPrefix: "Could not switch to",
+  cameraSwitchFailedSuffix: "Continuing with current camera or enter a code manually.",
   retryCameraLabel: "Retry Camera Access",
   startCameraLabel: "Start Camera",
   dismissResultLabel: "Scan Another Code",

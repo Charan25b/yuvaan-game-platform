@@ -13,15 +13,16 @@ import { BadgePill, type BadgeTone } from "@/components/ui/BadgePill";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CloseIcon, LevelIcon, QrScanIcon } from "@/components/ui/Icons";
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
+import { getCameraFacingLabel } from "@/lib/cameraQrController";
 import { formatNumber } from "@/lib/format";
-import { validateManualQrInputShape } from "@/lib/qrClassifier";
+import { validateQrInput } from "@/lib/qrClassifier";
 import {
   useCameraQrScanner,
   type CameraFailureEvent,
 } from "@/lib/useCameraQrScanner";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 import {
-  classifyScannedQr,
+  evaluateScannedQr,
   getLevelTierMetadata,
   isQrPreviewModeActive,
   probeCampusQrCode,
@@ -49,6 +50,13 @@ export type ScannerState =
   | "camera-error";
 
 export type QrInputSource = "camera" | "manual" | "dev-sim";
+
+type ScannerResultView =
+  | QrScanResult
+  | {
+      status: "oversized";
+      message: string;
+    };
 
 const SAME_PAYLOAD_COOLDOWN_MS = 2500;
 const MAX_UNKNOWN_DISPLAY_LENGTH = 64;
@@ -91,7 +99,7 @@ function QrScannerDialog() {
   const [isManualOpen, setIsManualOpen] = useState(false);
   const [manualCode, setManualCode] = useState("");
   const [manualError, setManualError] = useState<string | null>(null);
-  const [resultView, setResultView] = useState<QrScanResult | null>(null);
+  const [resultView, setResultView] = useState<ScannerResultView | null>(null);
   const [unknownRawSnippet, setUnknownRawSnippet] = useState<string | null>(null);
 
   const scannerStateRef = useRef<ScannerState>("idle");
@@ -118,6 +126,7 @@ function QrScannerDialog() {
   }, []);
 
   const stopCameraRef = useRef<() => void>(() => {});
+  const clearSwitchErrorRef = useRef<() => void>(() => {});
 
   const handleClose = useCallback(() => {
     isMountedRef.current = false;
@@ -132,6 +141,7 @@ function QrScannerDialog() {
     setManualError(null);
     setResultView(null);
     setUnknownRawSnippet(null);
+    clearSwitchErrorRef.current();
     closeQrModal();
   }, [closeQrModal, setStateSynced]);
 
@@ -159,6 +169,13 @@ function QrScannerDialog() {
       }
 
       const normalizedKey = rawPayload.trim().toUpperCase();
+      if (!normalizedKey && !options?.simulateError) {
+        if (source === "manual") {
+          setManualError(QR_SCANNER_COPY.emptyCodeError);
+        }
+        return;
+      }
+
       const now = Date.now();
       if (
         source === "camera" &&
@@ -183,8 +200,29 @@ function QrScannerDialog() {
         const shouldSimulateError = options?.simulateError === true;
 
         if (!shouldSimulateError) {
-          const classification = classifyScannedQr(rawPayload);
-          if (classification.kind === "ticket") {
+          const evaluated = evaluateScannedQr(rawPayload);
+          if (evaluated.kind === "rejected") {
+            if (!isMountedRef.current || attemptId !== attemptIdRef.current) {
+              return;
+            }
+            const rejectedMessage =
+              evaluated.reason === "oversized"
+                ? QR_SCANNER_COPY.oversizedCodeError
+                : QR_SCANNER_COPY.emptyCodeError;
+            if (source === "manual") {
+              setManualError(rejectedMessage);
+              setStateSynced("idle");
+              return;
+            }
+            setResultView({
+              status: "oversized",
+              message: rejectedMessage,
+            });
+            setStateSynced("result");
+            return;
+          }
+
+          if (evaluated.classification.kind === "ticket") {
             if (!isMountedRef.current || attemptId !== attemptIdRef.current) {
               return;
             }
@@ -199,7 +237,7 @@ function QrScannerDialog() {
 
         const latestSnapshot = snapshotRef.current;
         const outcome = await probeCampusQrCode(
-          rawPayload,
+          rawPayload.trim(),
           latestSnapshot,
           shouldSimulateError || Boolean(networkErrorRef.current)
         );
@@ -300,18 +338,26 @@ function QrScannerDialog() {
     }
   }, [setStateSynced]);
 
-  const { videoRef, cameras, activeCameraId, startCamera, stopCamera, switchCamera } =
-    useCameraQrScanner({
-      onDecoded: handleCameraDecoded,
-      onCameraReady: handleCameraReady,
-      onCameraStarting: handleCameraStarting,
-      onCameraFailure: handleCameraFailure,
-      onVisibilityPaused: handleVisibilityPaused,
-    });
+  const {
+    videoRef,
+    facingMode,
+    switchError,
+    clearSwitchError,
+    startCamera,
+    stopCamera,
+    switchCamera,
+  } = useCameraQrScanner({
+    onDecoded: handleCameraDecoded,
+    onCameraReady: handleCameraReady,
+    onCameraStarting: handleCameraStarting,
+    onCameraFailure: handleCameraFailure,
+    onVisibilityPaused: handleVisibilityPaused,
+  });
 
   useEffect(() => {
     stopCameraRef.current = stopCamera;
-  }, [stopCamera]);
+    clearSwitchErrorRef.current = clearSwitchError;
+  }, [stopCamera, clearSwitchError]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -380,6 +426,7 @@ function QrScannerDialog() {
     }
 
     stopCamera();
+    clearSwitchError();
     setIsManualOpen(true);
     setManualError(null);
     if (scannerState === "initialising" || scannerState === "scanning") {
@@ -393,7 +440,7 @@ function QrScannerDialog() {
       return;
     }
 
-    const shape = validateManualQrInputShape(manualCode);
+    const shape = validateQrInput(manualCode);
     if (!shape.valid) {
       setManualError(
         shape.reason === "empty"
@@ -413,7 +460,8 @@ function QrScannerDialog() {
     setUnknownRawSnippet(null);
     setManualCode("");
     setManualError(null);
-    void startCamera(activeCameraId);
+    clearSwitchError();
+    void startCamera();
   };
 
   const nextLevel = Math.min(6, levelInfo.currentLevel + 1) as GlobalLevel;
@@ -464,7 +512,7 @@ function QrScannerDialog() {
   };
 
   const toneMap: Record<
-    QrScanResult["status"],
+    ScannerResultView["status"],
     { tone: BadgeTone; label: string }
   > = {
     "valid-unlock": { tone: "success", label: "Unlocked" },
@@ -479,6 +527,10 @@ function QrScannerDialog() {
     "event-ticket": {
       tone: "info",
       label: QR_SCANNER_COPY.ticketDetectedTitle,
+    },
+    oversized: {
+      tone: "warning",
+      label: QR_SCANNER_COPY.oversizedTitle,
     },
     invalid: { tone: "warning", label: QR_SCANNER_COPY.invalidTitle },
     "scanning-error": { tone: "warning", label: QR_SCANNER_COPY.scanErrorTitle },
@@ -641,21 +693,33 @@ function QrScannerDialog() {
                   </div>
                 ) : null}
                 <div className={styles.cameraToolbar}>
-                  <span className={styles.cameraStateText}>
-                    {scannerState === "initialising"
-                      ? "Initialising camera..."
-                      : QR_SCANNER_COPY.scanningInstruction}
-                  </span>
-                  {cameras.length > 1 && scannerState === "scanning" ? (
+                  <div className={styles.cameraMetaGroup}>
+                    <span className={styles.cameraModePill}>
+                      {getCameraFacingLabel(facingMode)}
+                    </span>
+                    <span className={styles.cameraStateText}>
+                      {scannerState === "initialising"
+                        ? "Initialising camera..."
+                        : QR_SCANNER_COPY.scanningInstruction}
+                    </span>
+                  </div>
+                  {scannerState === "scanning" ? (
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={switchCamera}
+                      onClick={() => void switchCamera()}
                     >
-                      {QR_SCANNER_COPY.switchCameraLabel}
+                      {facingMode === "environment"
+                        ? QR_SCANNER_COPY.switchToFrontLabel
+                        : QR_SCANNER_COPY.switchToBackLabel}
                     </Button>
                   ) : null}
                 </div>
+                {switchError ? (
+                  <div className={styles.switchAlert} role="alert">
+                    {switchError}
+                  </div>
+                ) : null}
               </div>
             ) : scannerState === "processing" ? (
               <div className={styles.viewfinder} role="status" aria-live="polite">
@@ -677,7 +741,7 @@ function QrScannerDialog() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => void startCamera(activeCameraId)}
+                    onClick={() => void startCamera()}
                   >
                     {QR_SCANNER_COPY.retryCameraLabel}
                   </Button>
@@ -691,7 +755,7 @@ function QrScannerDialog() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => void startCamera(activeCameraId)}
+                  onClick={() => void startCamera()}
                 >
                   {QR_SCANNER_COPY.startCameraLabel}
                 </Button>
