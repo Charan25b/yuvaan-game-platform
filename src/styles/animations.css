@@ -1,8 +1,21 @@
-@keyframes skeletonShimmer {
-  0% {
-    background-position: 200% 0;
-  }
+@keyframes skeletonPulse {
+  0%,
   100% {
-    background-position: -200% 0;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes loadingPipStep {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
   }
 }

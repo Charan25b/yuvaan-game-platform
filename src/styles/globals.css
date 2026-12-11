@@ -13,7 +13,7 @@ html {
 
 body {
   min-height: 100dvh;
-  background-color: var(--bg-canvas);
+  background-color: var(--surface-page);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -59,15 +59,16 @@ svg {
 }
 
 :focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.tabular-nums {
+.tabular-nums,
+.tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Selective comic print dot-grid utility for deliberate panel emphasis only */
+/* Selective print halftone utility reserved primarily for meters & editorial plates */
 .halftone-panel {
   background-image: radial-gradient(var(--halftone-ink) 1px, transparent 1px);
   background-size: 10px 10px;
