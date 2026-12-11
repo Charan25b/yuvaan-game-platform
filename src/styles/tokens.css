@@ -153,6 +153,9 @@
   --text-on-ink: var(--primitive-paper-100);
   --text-silver-rank: var(--primitive-ink-900);
   --text-silver-bg: var(--primitive-silver-200);
+  --rank-bronze-bg: #F5E6D3;
+  --rank-bronze-border: #8C4A1C;
+  --rank-bronze-text: #5E2E0C;
 
   /* Focus Ring */
   --focus-ring-color: var(--primitive-ink-900);
@@ -163,6 +166,8 @@
   --accent-primary-hover: var(--primitive-ink-700);
   --accent-coral: var(--primitive-vermilion-600);
   --accent-coral-hover: var(--primitive-vermilion-700);
+  --accent-coral-bg: #FDECEA;
+  --accent-coral-text: #7F1D1D;
 
   --btn-primary-bg: var(--primitive-ink-900);
   --btn-primary-bg-hover: var(--primitive-ink-700);
@@ -200,8 +205,11 @@
 
   /* Team Color Accents (Editorial Restraint) */
   --faction-ember: var(--primitive-vermilion-600);
+  --faction-ember-bg: #FCECE9;
   --faction-astral: var(--primitive-blue-800);
+  --faction-astral-bg: #E8EFF7;
   --faction-verdant: var(--primitive-green-500);
+  --faction-verdant-bg: #E5F4EA;
 
   /* Semantic Status States (AA accessible text + tint + border) */
   --status-success: var(--primitive-green-500);
