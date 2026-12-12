@@ -2,48 +2,69 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background-color: var(--bg-overlay);
+  background-color: var(--surface-scrim);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
 }
 
+@media (max-width: 540px) {
+  .backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
 .dialog {
   width: 100%;
-  max-width: 480px;
-  max-height: 90dvh;
+  max-width: 496px;
+  max-height: 92dvh;
   overflow-y: auto;
-  background-color: var(--bg-surface);
+  background-color: var(--surface-raised);
   border: 1px solid var(--border-surface);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft-lg);
-  padding: var(--space-4);
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-@media (min-width: 768px) {
+/* CRITICAL FIX: Prevent scroll-container flex children from shrinking vertically (keeps cameraStage & viewfinder intact) */
+.dialog > * {
+  flex-shrink: 0;
+}
+
+@media (max-width: 540px) {
   .dialog {
-    padding: var(--space-5);
-    gap: var(--space-4);
+    max-width: 100%;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: var(--space-4);
   }
 }
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-thin-width) solid var(--border-divider);
 }
 
 .titleWrap {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.titleWrap h2 {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-primary);
 }
 
 .closeBtn {
@@ -51,7 +72,7 @@
   height: 44px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-surface);
-  background-color: var(--surface-page);
+  background-color: var(--surface-sunken);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -61,204 +82,155 @@
 }
 
 .closeBtn:hover {
-  background-color: var(--selected-bg);
-  color: var(--action-text);
+  background-color: var(--surface-hover);
 }
 
-.viewfinder {
-  position: relative;
-  min-height: 170px;
-  border-radius: var(--radius-lg);
-  border: 1.5px dashed var(--action-primary);
-  background-color: var(--bg-canvas);
+/* Current Level & Eligibility Strip */
+.statusSummary {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-4);
-  text-align: center;
-}
-
-.viewfinderDenied {
-  border-color: var(--status-warning);
-  background-color: var(--status-warning-bg);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-sunken);
+  font-size: 0.82rem;
 }
 
 .readinessText {
-  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.hint {
-  font-size: 0.83rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
+.capRoomMeta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--score-official-text);
 }
 
+.previewNotice {
+  font-size: 0.82rem;
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+/* Guest Access Box */
 .guestBox {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-}
-
-.resultBox {
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-strong);
-  background-color: var(--bg-surface-elevated);
-  padding: var(--space-3);
-  font-size: 0.86rem;
-  color: var(--text-primary);
-}
-
-.feedbackText {
-  margin-top: 0.45rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
-.celebrationCard {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  border: var(--border-ink-width) solid var(--status-success);
-  background-color: var(--bg-canvas);
+  background-color: var(--surface-page);
+  border: 1px solid var(--border-surface);
 }
 
-.celebrationBadgeRow {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.celebrationHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.celebrationLevel {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-sm);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--currency-official);
-  color: var(--currency-official-on-fill);
-}
-
-.celebrationTitle {
-  font-size: 1.2rem;
-}
-
-.capUpdateBox {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--currency-official-border);
-  background-color: var(--currency-official-bg);
-}
-
-.capUpdateLabel {
-  font-family: var(--font-display);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--currency-official-text);
-}
-
-.capUpdateValue {
-  font-family: var(--font-mono);
-  font-size: 0.96rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-
-.capRoomMeta {
-  font-size: 0.8rem;
-  color: var(--currency-official-text);
-}
-
-.openAccessMeta {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+.hint {
+  font-size: 0.88rem;
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
 }
 
 .actionRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.actionRow > * {
-  max-width: 100%;
-  white-space: normal;
-}
-
-.previewNotice {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.45rem 0.65rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-  font-size: 0.8rem;
+}
+
+/* Idle / Denied / Processing Viewfinders */
+.viewfinder {
+  min-height: 210px;
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--border-control);
+  background-color: var(--surface-page);
+  background-image: radial-gradient(var(--halftone-ink) 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  text-align: center;
   color: var(--text-secondary);
 }
 
-.statusSummary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.viewfinder p {
+  font-size: 0.9rem;
+  font-weight: 500;
+  max-width: 34ch;
+  color: var(--text-primary);
 }
 
+.viewfinderDenied {
+  background-color: var(--state-error-tint);
+  border-color: rgba(181, 43, 43, 0.35);
+  color: var(--state-error-text);
+}
+
+.viewfinderDenied p {
+  color: var(--state-error-text);
+}
+
+.retryRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* Live Camera Viewfinder Stage (Isolated Viewport + Light Toolbar Below) */
 .cameraStage {
-  position: relative;
   border-radius: var(--radius-lg);
-  border: var(--border-ink-width) solid var(--border-ink);
-  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-control);
+  background-color: var(--surface-sunken);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cameraViewport {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  max-height: 260px;
+  aspect-ratio: 4 / 3;
+  background-color: var(--surface-stage-dark);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .cameraVideo {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  max-height: 260px;
+  height: 100%;
   object-fit: cover;
-  background-color: var(--surface-stage-dark);
 }
 
 .reticleOverlay {
-  pointer-events: none;
   position: absolute;
-  inset: 16% 22%;
-  border: 2px dashed var(--accent-coral);
+  inset: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.72);
   border-radius: var(--radius-md);
+  box-shadow: 0 0 0 999px rgba(17, 17, 15, 0.24);
+  pointer-events: none;
 }
 
 .cameraOverlayMsg {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: var(--surface-stage-overlay);
-  color: var(--text-on-ink);
-  font-size: 0.86rem;
+  background-color: rgba(17, 17, 15, 0.72);
+  color: var(--text-inverse);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -268,89 +240,59 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.55rem 0.75rem;
-  background-color: var(--bg-surface-elevated);
-  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-3);
+  background-color: var(--surface-sunken);
+  border-top: 1px solid var(--border-divider);
 }
 
 .cameraMetaGroup {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
   min-width: 0;
-  flex: 1 1 160px;
+  flex: 1 1 180px;
 }
 
 .cameraModePill {
   display: inline-flex;
-  align-self: flex-start;
-  padding: 0.14rem 0.45rem;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-strong);
-  background-color: var(--surface-raised);
-  color: var(--text-primary);
+  align-items: center;
+  width: fit-content;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--primitive-ink);
+  color: var(--text-inverse);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .cameraStateText {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .switchAlert {
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid var(--status-warning);
-  background-color: var(--status-warning-bg);
-  color: var(--text-primary);
-  font-size: 0.78rem;
-  line-height: 1.35;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--state-error-tint);
+  border-top: 1px solid rgba(181, 43, 43, 0.2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--state-error-text);
 }
 
-.plainDecodedBox {
-  margin-top: var(--space-2);
-  padding: 0.55rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.plainDecodedLabel {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
-.plainDecodedCode {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-primary);
-  word-break: break-all;
-}
-
-.plainDecodedNote {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
+/* Manual QR Code Entry */
 .manualSection {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  border-top: 1px solid var(--border-subtle);
   padding-top: var(--space-2);
+  border-top: 1px solid var(--border-divider);
 }
 
 .manualToggleRow {
   display: flex;
-  justify-content: flex-start;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .manualForm {
@@ -358,13 +300,13 @@
   flex-direction: column;
   gap: 0.45rem;
   padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-canvas);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-page);
+  border: 1px solid var(--border-surface);
 }
 
 .manualLabel {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -377,43 +319,140 @@
 
 .manualInput {
   flex: 1 1 180px;
-  min-width: 0;
   min-height: 44px;
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-control);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-control);
   background-color: var(--surface-raised);
-  color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
 }
 
-.manualInput:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 1px;
+.manualInput:focus {
+  outline: none;
   border-color: var(--action-primary);
-}
-
-.manualInput[aria-invalid="true"] {
-  border-color: var(--state-error);
-  background-color: var(--state-error-tint);
+  box-shadow: 0 0 0 3px rgba(91, 60, 230, 0.16);
 }
 
 .manualError {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--state-error);
+  color: var(--state-error-text);
 }
 
 .manualFutureNote {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  line-height: 1.35;
 }
 
-.retryRow {
-  margin-top: var(--space-2);
+/* Outcome Celebration & Info States */
+.celebrationCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(117, 86, 0, 0.26);
+  border-top: 3px solid var(--score-official-fill);
+  background-color: var(--score-official-tint);
+  background-image: radial-gradient(var(--halftone-ink) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.celebrationHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.celebrationBadgeRow {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.celebrationTitle {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.feedbackText {
+  font-size: 0.88rem;
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.capUpdateBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  border: 1px solid rgba(117, 86, 0, 0.18);
+}
+
+.capUpdateLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.capUpdateValue {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--score-official-text);
+}
+
+.resultBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-page);
+}
+
+.plainDecodedBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-divider);
+}
+
+.plainDecodedLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.plainDecodedCode {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  word-break: break-all;
+  color: var(--text-primary);
+}
+
+.plainDecodedNote {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.openAccessMeta {
+  font-size: 0.78rem;
+  line-height: var(--leading-snug);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-divider);
+  padding-top: var(--space-2);
 }

@@ -71,6 +71,15 @@
   --primitive-olive-tint: #ECF2DE;
   --primitive-olive-deep: #40550B;
 
+  /* Supplementary Muted Editorial Accents (Events, Store Categories, Spotlight) */
+  --primitive-sky: #4A7BD0;
+  --primitive-sky-tint: #E8EFFB;
+  --primitive-sky-deep: #224A91;
+
+  --primitive-terracotta: #D96B43;
+  --primitive-terracotta-tint: #FCECE6;
+  --primitive-terracotta-deep: #8C3618;
+
   /* Medal Tones */
   --primitive-silver-tint: #E5E7EB;
   --primitive-bronze-tint: #F5E6D3;
@@ -254,6 +263,15 @@
   --identity-3: var(--primitive-olive);
   --identity-3-tint: var(--primitive-olive-tint);
   --identity-3-text: var(--primitive-olive-deep);
+
+  /* Editorial Commerce & Event Category Accents */
+  --identity-sky: var(--primitive-sky);
+  --identity-sky-tint: var(--primitive-sky-tint);
+  --identity-sky-text: var(--primitive-sky-deep);
+
+  --identity-coral: var(--primitive-terracotta);
+  --identity-coral-tint: var(--primitive-terracotta-tint);
+  --identity-coral-text: var(--primitive-terracotta-deep);
 
   /* Standings & Medals */
   --text-silver-rank: var(--primitive-ink);

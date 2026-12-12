@@ -690,19 +690,21 @@ function QrScannerDialog() {
 
             {showVideoSurface ? (
               <div className={styles.cameraStage}>
-                <video
-                  ref={videoRef}
-                  className={styles.cameraVideo}
-                  playsInline
-                  muted
-                  aria-label="Live QR camera viewfinder"
-                />
-                <div className={styles.reticleOverlay} aria-hidden="true" />
-                {scannerState === "initialising" ? (
-                  <div className={styles.cameraOverlayMsg} role="status">
-                    {QR_SCANNER_COPY.initialisingMessage}
-                  </div>
-                ) : null}
+                <div className={styles.cameraViewport}>
+                  <video
+                    ref={videoRef}
+                    className={styles.cameraVideo}
+                    playsInline
+                    muted
+                    aria-label="Live QR camera viewfinder"
+                  />
+                  <div className={styles.reticleOverlay} aria-hidden="true" />
+                  {scannerState === "initialising" ? (
+                    <div className={styles.cameraOverlayMsg} role="status">
+                      {QR_SCANNER_COPY.initialisingMessage}
+                    </div>
+                  ) : null}
+                </div>
                 <div className={styles.cameraToolbar}>
                   <div className={styles.cameraMetaGroup}>
                     <span className={styles.cameraModePill}>

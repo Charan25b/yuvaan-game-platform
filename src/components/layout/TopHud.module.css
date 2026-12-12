@@ -4,9 +4,7 @@
   z-index: var(--z-chrome);
   display: flex;
   flex-direction: column;
-  background-color: rgba(247, 246, 241, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: var(--surface-page);
   border-bottom: 1px solid var(--border-divider);
 }
 
