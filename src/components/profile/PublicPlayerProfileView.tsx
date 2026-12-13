@@ -222,9 +222,9 @@ export function PublicPlayerProfileView({
               ) : (
                 <div className={styles.subBoxCopy}>
                   <span className={styles.boxKicker}>Team Identity</span>
-                  <BadgePill tone="warning">Team Pending</BadgePill>
+                  <BadgePill tone="warning">Team Unassigned</BadgePill>
                   <span className={styles.boxMeta}>
-                    Team assignment rules remain [OPEN DECISION].
+                    Team assignment could not be derived from character data.
                   </span>
                 </div>
               )}
@@ -306,8 +306,7 @@ export function PublicPlayerProfileView({
               </>
             ) : (
               <div className={styles.emptyNotice}>
-                No team contribution recorded yet because this player&apos;s team
-                assignment is currently Team Pending.
+                No verified Team contribution is recorded for this player.
               </div>
             )}
           </div>

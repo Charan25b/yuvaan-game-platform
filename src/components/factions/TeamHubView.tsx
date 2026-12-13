@@ -15,6 +15,7 @@ import {
   formatTeamDisplayName,
 } from "@/lib/format";
 import {
+  getAssignedTeamForPlayer,
   getLeaderboardsData,
   getTeamCharacterPreview,
   getTeamHubOverviewCopy,
@@ -54,6 +55,8 @@ function TeamHubViewInner() {
     snapshot,
     isLeaderboardEmpty
   );
+  const assignedTeam = getAssignedTeamForPlayer(snapshot.player?.factionId);
+  const heroTeam = myTeamBreakdown?.team ?? assignedTeam;
 
   const defaultTeamId: FactionId =
     (snapshot.isAuthenticated ? snapshot.player?.factionId : null) ??
@@ -112,20 +115,20 @@ function TeamHubViewInner() {
             </ButtonLink>
           </div>
         </ComicPanelCard>
-      ) : !snapshot.player.factionId || !myTeamBreakdown ? (
+      ) : !snapshot.player.factionId || !heroTeam ? (
         <ComicPanelCard>
           <div className={styles.statusBanner}>
             <div>
-              <BadgePill tone="warning">Team Pending</BadgePill>
+              <BadgePill tone="warning">Team Unassigned</BadgePill>
               <h2 className={styles.bannerTitle}>
-                Team Assignment Pending — {snapshot.player.displayName}
+                Team Assignment Unavailable — {snapshot.player.displayName}
               </h2>
               <p className={styles.bannerBody}>
                 @{snapshot.player.handle}
                 {snapshot.player.characterName
                   ? ` (${snapshot.player.characterName})`
                   : ""}{" "}
-                is awaiting team assignment. Browse teams below or play in the Arena to earn Store Points.
+                does not have a verified organizer Team assignment. Browse Teams below or contact organizers.
               </p>
             </div>
             <div className={styles.bannerActions}>
@@ -144,8 +147,8 @@ function TeamHubViewInner() {
             <div className={styles.myMembershipTop}>
               <div className={styles.teamIdentityRow}>
                 <Image
-                  src={myTeamBreakdown.team.crestSrc}
-                  alt={`${formatTeamDisplayName(myTeamBreakdown.team.name)} crest`}
+                  src={heroTeam.crestSrc}
+                  alt={`${formatTeamDisplayName(heroTeam.name)} crest`}
                   width={48}
                   height={48}
                   className={styles.crestLg}
@@ -154,16 +157,18 @@ function TeamHubViewInner() {
                   <div className={styles.inlinePills}>
                     <BadgePill tone="info">Your Team</BadgePill>
                     <BadgePill tone="official">
-                      Rank #{myTeamBreakdown.team.rank} Overall
+                      {myTeamBreakdown
+                        ? `Rank #${myTeamBreakdown.team.rank} Overall`
+                        : "Unranked"}
                     </BadgePill>
                   </div>
                   <h2 className={styles.bannerTitle}>
-                    {formatTeamDisplayName(myTeamBreakdown.team.name)}
+                    {formatTeamDisplayName(heroTeam.name)}
                   </h2>
                 </div>
               </div>
 
-              {selectedTeam?.id !== myTeamBreakdown.team.id ? (
+              {myTeamBreakdown && selectedTeam?.id !== myTeamBreakdown.team.id ? (
                 <Button
                   size="sm"
                   variant="secondary"
@@ -178,14 +183,14 @@ function TeamHubViewInner() {
               <div className={styles.statBox}>
                 <span className={styles.statLabel}>Team Combined Official</span>
                 <strong className={styles.statValue}>
-                  {formatNumber(myTeamBreakdown.team.totalOfficialPoints)} pts
+                  {formatNumber(myTeamBreakdown?.team.totalOfficialPoints ?? 0)} pts
                 </strong>
               </div>
 
               <div className={styles.statBox}>
                 <span className={styles.statLabel}>Your Rank in Team</span>
                 <strong className={styles.statValue}>
-                  {myTeamBreakdown.currentUserContribution
+                  {myTeamBreakdown?.currentUserContribution
                     ? `#${myTeamBreakdown.currentUserContribution.teamRank} of ${myTeamBreakdown.team.memberCount}`
                     : "Unranked"}
                 </strong>
@@ -195,12 +200,12 @@ function TeamHubViewInner() {
                 <span className={styles.statLabel}>Your Contribution (Illustrative)</span>
                 <strong className={styles.statValue}>
                   {formatNumber(
-                    myTeamBreakdown.currentUserContribution?.officialPoints ??
+                    myTeamBreakdown?.currentUserContribution?.officialPoints ??
                       snapshot.balances.officialPoints
                   )}{" "}
                   pts (
                   {formatSharePercent(
-                    myTeamBreakdown.currentUserContribution?.contributionPercent ?? 0
+                    myTeamBreakdown?.currentUserContribution?.contributionPercent ?? 0
                   )}
                   )
                 </strong>
@@ -238,7 +243,7 @@ function TeamHubViewInner() {
                         height={36}
                         className={styles.crestSm}
                       />
-                      <div>
+                      <div className={styles.selectorText}>
                         <strong className={styles.selectorName}>
                           {formatTeamDisplayName(faction.name)}
                         </strong>
@@ -411,70 +416,76 @@ function TeamHubViewInner() {
                     </Link>
                   </div>
 
-                  <ol className={styles.contributorsList}>
-                    {selectedTeam.topContributors.map((member) => (
-                      <li
-                        key={member.id}
-                        className={`${styles.contributorItem} ${
-                          member.isCurrentUser ? styles.memberRowYou : ""
-                        }`.trim()}
-                      >
-                        <div className={styles.contributorTop}>
-                          <div className={styles.memberLeft}>
-                            <span
-                              className={`${styles.rankBadge} ${
-                                member.teamRank === 1 ? styles.rankGold : ""
-                              }`.trim()}
-                            >
-                              #{member.teamRank}
-                            </span>
-                            <Image
-                              src={member.avatarSrc}
-                              alt={member.displayName}
-                              width={36}
-                              height={36}
-                              className={styles.avatar}
-                            />
-                            <div className={styles.nameGroup}>
-                              <div className={styles.nameLine}>
-                                <Link
-                                  href={`/players/${member.handle}`}
-                                  className={styles.profileLink}
-                                >
-                                  {member.displayName}
-                                </Link>
-                                <span className={styles.handleTag}>@{member.handle}</span>
-                                {member.isCurrentUser ? (
-                                  <BadgePill tone="info">You</BadgePill>
+                  {selectedTeam.topContributors.length > 0 ? (
+                    <ol className={styles.contributorsList}>
+                      {selectedTeam.topContributors.map((member) => (
+                        <li
+                          key={member.id}
+                          className={`${styles.contributorItem} ${
+                            member.isCurrentUser ? styles.memberRowYou : ""
+                          }`.trim()}
+                        >
+                          <div className={styles.contributorTop}>
+                            <div className={styles.memberLeft}>
+                              <span
+                                className={`${styles.rankBadge} ${
+                                  member.teamRank === 1 ? styles.rankGold : ""
+                                }`.trim()}
+                              >
+                                #{member.teamRank}
+                              </span>
+                              <Image
+                                src={member.avatarSrc}
+                                alt={member.displayName}
+                                width={36}
+                                height={36}
+                                className={styles.avatar}
+                              />
+                              <div className={styles.nameGroup}>
+                                <div className={styles.nameLine}>
+                                  <Link
+                                    href={`/players/${member.handle}`}
+                                    className={styles.profileLink}
+                                  >
+                                    {member.displayName}
+                                  </Link>
+                                  <span className={styles.handleTag}>@{member.handle}</span>
+                                  {member.isCurrentUser ? (
+                                    <BadgePill tone="info">You</BadgePill>
+                                  ) : null}
+                                </div>
+                                {member.characterName ? (
+                                  <span className={styles.memberChar}>{member.characterName}</span>
                                 ) : null}
                               </div>
-                              {member.characterName ? (
-                                <span className={styles.memberChar}>{member.characterName}</span>
-                              ) : null}
+                            </div>
+
+                            <div className={styles.pointsBlock}>
+                              <strong className={styles.memberPts}>
+                                {formatNumber(member.officialPoints)} pts
+                              </strong>
+                              <span className={styles.memberShare}>
+                                {formatSharePercent(member.contributionPercent)} of team
+                              </span>
                             </div>
                           </div>
 
-                          <div className={styles.pointsBlock}>
-                            <strong className={styles.memberPts}>
-                              {formatNumber(member.officialPoints)} pts
-                            </strong>
-                            <span className={styles.memberShare}>
-                              {formatSharePercent(member.contributionPercent)} of team
-                            </span>
-                          </div>
-                        </div>
+                          <ProgressMeter
+                            value={member.contributionPercent}
+                            max={100}
+                            tone="official"
+                            label={`${member.displayName} team contribution share`}
+                          />
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className={styles.sectionMeta}>
+                      No registered players assigned to {formatTeamDisplayName(selectedTeam.name)} yet.
+                    </p>
+                  )}
 
-                        <ProgressMeter
-                          value={member.contributionPercent}
-                          max={100}
-                          tone="official"
-                          label={`${member.displayName} team contribution share`}
-                        />
-                      </li>
-                    ))}
-                  </ol>
-
-                  {selectedTeam.memberCount > 3 ? (
+                  {selectedTeam.memberCount > 3 && selectedTeam.totalOfficialPoints > 0 ? (
                     <div className={styles.otherShareRow}>
                       <span>
                         Remaining {selectedTeam.memberCount - 3} contributors combined share
@@ -511,6 +522,17 @@ function TeamHubViewInner() {
                     <ButtonLink href="/auth" variant="primary" size="sm">
                       Log In to View Complete Roster
                     </ButtonLink>
+                  </ComicPanelCard>
+                ) : selectedTeam.allMembers.length === 0 ? (
+                  <ComicPanelCard className={styles.emptyCard}>
+                    <FactionIcon
+                      style={{ width: 28, height: 28, color: "var(--accent-primary)" }}
+                    />
+                    <h4 className={styles.emptyTitle}>No Team Members Assigned Yet</h4>
+                    <p className={styles.emptyBody}>
+                      No registered players are currently assigned to{" "}
+                      {formatTeamDisplayName(selectedTeam.name)}.
+                    </p>
                   </ComicPanelCard>
                 ) : (
                   <ol className={styles.rosterList}>

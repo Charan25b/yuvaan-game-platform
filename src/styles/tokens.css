@@ -264,6 +264,10 @@
   --identity-3-tint: var(--primitive-olive-tint);
   --identity-3-text: var(--primitive-olive-deep);
 
+  --identity-4: var(--primitive-sky);
+  --identity-4-tint: var(--primitive-sky-tint);
+  --identity-4-text: var(--primitive-sky-deep);
+
   /* Editorial Commerce & Event Category Accents */
   --identity-sky: var(--primitive-sky);
   --identity-sky-tint: var(--primitive-sky-tint);
@@ -330,6 +334,8 @@
   --faction-astral-bg: var(--identity-2-tint);
   --faction-verdant: var(--identity-3);
   --faction-verdant-bg: var(--identity-3-tint);
+  --faction-cobalt: var(--identity-4);
+  --faction-cobalt-bg: var(--identity-4-tint);
 
   --status-success: var(--state-success);
   --status-success-bg: var(--state-success-tint);

@@ -25,8 +25,8 @@ export const MOCK_AVATAR_OPTIONS: AvatarOption[] = [
 ];
 
 /**
- * Placeholder Yuvaan character options (no faction affiliation attached).
- * Final character roster and artwork remain replaceable.
+ * Organizer-assigned Yuvaan character roster (maps 1-to-1 with Teams via characterTeamMapping.ts).
+ * Final character artwork remains replaceable.
  */
 export const MOCK_CHARACTER_OPTIONS: FantasyCharacterOption[] = [
   {
@@ -69,5 +69,5 @@ export const MOCK_TAKEN_HANDLES = [
   "yuvaan",
 ] as const;
 
-export const ONBOARDING_FACTION_NOTE =
-  "Team assignment rules remain [OPEN DECISION]. New passes join as Team Pending.";
+export const ONBOARDING_ASSIGNMENT_NOTE =
+  "Characters and their derived Teams are assigned by event organizers and cannot be chosen or changed by players.";

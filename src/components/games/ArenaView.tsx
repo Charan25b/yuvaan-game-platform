@@ -46,10 +46,10 @@ export function ArenaView() {
 
   if (!isAuthenticated) {
     eligibilityBadgeTone = "qr-ready";
-    eligibilityText = "Guest preview — sign in to save Official & Store Points";
+    eligibilityText = "Guest preview — sign in to play mini-games and earn Official & Store Points";
   } else if (isLevelZero) {
     eligibilityBadgeTone = "qr-ready";
-    eligibilityText = "Level 0: 0 Official Points until Level 1 QR scan (Store Points active)";
+    eligibilityText = "Level 0: 0 Official Points until Level 0 QR unlocks Level 1 (Store Points active)";
   } else if (isCapReached) {
     eligibilityBadgeTone = "qr-ready";
     eligibilityText = "Official cap reached — scan next QR for Official Points";
@@ -71,47 +71,54 @@ export function ArenaView() {
           <span className={styles.eyebrow}>
             Game Arena · {games.length} {games.length === 1 ? "Mini-Game" : "Mini-Games"}
           </span>
-          <span className={styles.openAccessNote}>Open at every level</span>
+          <span className={styles.openAccessNote}>
+            {isAuthenticated ? "Open at every level" : "Sign in required to play"}
+          </span>
         </div>
         <h1 className={styles.title}>Game Arena</h1>
         <p className={styles.subtitle}>
-          Every mini-game is open at any level. Scan campus QRs to unlock and expand
-          Official Competition Points.
+          {isAuthenticated
+            ? "Every mini-game is open at any level. Scan campus QRs to unlock and expand Official Competition Points."
+            : "Browse available mini-games below. Sign in with your student account to start Credited or Decorative runs."}
         </p>
       </header>
 
-      <section className={styles.accessBar} aria-label="Official scoring eligibility and credits">
-        <div className={styles.accessLeft}>
-          <div className={styles.levelIdentity}>
-            <LevelSeal level={currentLevel} state={levelSealState} size="sm" />
-            <span className={styles.levelBadgeText}>LVL {currentLevel}</span>
+      {isLoading ? (
+        <SkeletonBlock width="100%" height="58px" />
+      ) : (
+        <section className={styles.accessBar} aria-label="Official scoring eligibility and credits">
+          <div className={styles.accessLeft}>
+            <div className={styles.levelIdentity}>
+              <LevelSeal level={currentLevel} state={levelSealState} size="sm" />
+              <span className={styles.levelBadgeText}>LVL {currentLevel}</span>
+            </div>
+            <BadgePill tone={eligibilityBadgeTone}>{eligibilityText}</BadgePill>
+            {isAuthenticated && (isLevelZero || isCapReached) ? (
+              <button
+                type="button"
+                className={styles.qrInlineAction}
+                onClick={openQrModal}
+              >
+                Scan QR →
+              </button>
+            ) : null}
           </div>
-          <BadgePill tone={eligibilityBadgeTone}>{eligibilityText}</BadgePill>
-          {isAuthenticated && (isLevelZero || isCapReached) ? (
-            <button
-              type="button"
-              className={styles.qrInlineAction}
-              onClick={openQrModal}
-            >
-              Scan QR →
-            </button>
-          ) : null}
-        </div>
 
-        <div className={styles.accessRight}>
-          <div className={styles.creditsRow}>
-            <span className={styles.creditsLabel}>Credits</span>
-            <strong className={`${styles.creditsValue} tnum`}>
-              {isAuthenticated ? snapshot.availableCredits : "—"}
-            </strong>
-            <CreditPips
-              count={isAuthenticated ? snapshot.availableCredits : 0}
-              maxPips={5}
-              size="sm"
-            />
+          <div className={styles.accessRight}>
+            <div className={styles.creditsRow}>
+              <span className={styles.creditsLabel}>Credits</span>
+              <strong className={`${styles.creditsValue} tnum`}>
+                {isAuthenticated ? snapshot.availableCredits : "—"}
+              </strong>
+              <CreditPips
+                count={isAuthenticated ? snapshot.availableCredits : 0}
+                maxPips={5}
+                size="sm"
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {isLoading ? (
         <div className={styles.galleryGrid}>

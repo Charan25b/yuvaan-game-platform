@@ -6,11 +6,13 @@ import { DualCurrencyBadges } from "@/components/economy/DualCurrencyBadges";
 import { LevelSeal } from "@/components/economy/LevelSeal";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icons";
+import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./TopHud.module.css";
 
 export function TopHud() {
-  const { snapshot, notifications, openQrModal, toggleNotifications } = useMockSession();
+  const { isLoading, snapshot, notifications, openQrModal, toggleNotifications } =
+    useMockSession();
   const { currentLevel, isCapReached } = snapshot.levelInfo;
   const levelSealState = !snapshot.isAuthenticated
     ? "locked"
@@ -73,7 +75,9 @@ export function TopHud() {
             <Icon name="rules" size={20} />
           </Link>
 
-          {snapshot.isAuthenticated && snapshot.player ? (
+          {isLoading ? (
+            <SkeletonBlock width="84px" height="32px" />
+          ) : snapshot.isAuthenticated && snapshot.player ? (
             <Link
               href="/profile"
               className={styles.avatarLink}
@@ -102,19 +106,30 @@ export function TopHud() {
       </div>
 
       <div className={styles.economyBand}>
-        <Link
-          href="/levels"
-          className={styles.levelLink}
-          title="View Global Level Progression"
-          aria-label={`Global Level ${currentLevel}`}
-        >
-          <LevelSeal level={currentLevel} state={levelSealState} size="sm" />
-          <span className={styles.levelLabel}>LVL</span>
-        </Link>
+        {isLoading ? (
+          <>
+            <SkeletonBlock width="72px" height="32px" />
+            <div className={styles.currencySlot}>
+              <SkeletonBlock width="128px" height="32px" />
+            </div>
+          </>
+        ) : (
+          <>
+            <Link
+              href="/levels"
+              className={styles.levelLink}
+              title="View Global Level Progression"
+              aria-label={`Global Level ${currentLevel}`}
+            >
+              <LevelSeal level={currentLevel} state={levelSealState} size="sm" />
+              <span className={styles.levelLabel}>LVL</span>
+            </Link>
 
-        <div className={styles.currencySlot}>
-          <DualCurrencyBadges balances={snapshot.balances} mode="compact" />
-        </div>
+            <div className={styles.currencySlot}>
+              <DualCurrencyBadges balances={snapshot.balances} mode="compact" />
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

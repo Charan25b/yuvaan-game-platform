@@ -13,37 +13,37 @@ export const ILLUSTRATIVE_LEVEL_TIERS: IllustrativeLevelTier[] = [
     level: 0,
     title: "Level 0",
     illustrativeCap: 0,
-    summary: "All games open for Store Points. Scan Level 1 QR anytime to start Official scoring.",
+    summary: "All games open for Store Points. Scan Level 0 QR anytime to unlock Level 1.",
   },
   {
     level: 1,
     title: "Level 1",
     illustrativeCap: 500,
-    summary: "Enables Official Points up to 500. Reach 500 pts before scanning Level 2 QR.",
+    summary: "Enables Official Points up to 500. Reach 500 pts before scanning Level 1 QR for Level 2.",
   },
   {
     level: 2,
     title: "Level 2",
     illustrativeCap: 1000,
-    summary: "Official cap raised to 1,000 pts. Reach cap to unlock Level 3.",
+    summary: "Official cap raised to 1,000 pts. Reach cap before scanning Level 2 QR for Level 3.",
   },
   {
     level: 3,
     title: "Level 3",
     illustrativeCap: 1500,
-    summary: "Official cap raised to 1,500 pts. Reach cap to unlock Level 4.",
+    summary: "Official cap raised to 1,500 pts. Reach cap before scanning Level 3 QR for Level 4.",
   },
   {
     level: 4,
     title: "Level 4",
     illustrativeCap: 2000,
-    summary: "Official cap raised to 2,000 pts. Reach cap to unlock Level 5.",
+    summary: "Official cap raised to 2,000 pts. Reach cap before scanning Level 4 QR for Level 5.",
   },
   {
     level: 5,
     title: "Level 5",
     illustrativeCap: 3000,
-    summary: "Official cap raised to 3,000 pts. Reach cap to unlock Level 6.",
+    summary: "Official cap raised to 3,000 pts. Reach cap before scanning Level 5 QR for Level 6.",
   },
   {
     level: 6,
@@ -61,9 +61,9 @@ export const LEVELS_QUEST_COPY = {
   openAccessReminder:
     "All mini-games and Store Points stay active from Level 0.",
   capGateRule:
-    "Level 0 unlocks Level 1 anytime; Levels 1–5 must hit their Official cap first.",
+    "Level 0 QR unlocks Level 1 anytime; Levels 1–5 QRs require hitting each current Official cap first.",
   illustrativeDisclaimer:
-    "Note: Level count (6 QR tiers above Level 0), numeric caps, and QR rules remain illustrative ([OPEN DECISION]).",
+    "Note: Level count (Levels 1–6 via Level 0–5 campus QRs), numeric caps, and QR rules remain illustrative ([OPEN DECISION]).",
 } as const;
 
 export function getIllustrativeLevelTier(level: GlobalLevel): IllustrativeLevelTier {

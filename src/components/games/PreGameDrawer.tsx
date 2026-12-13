@@ -63,7 +63,8 @@ export function PreGameDrawer({
   const isUncapped = levelInfo.officialScoreCap === null;
   const isCapReached = levelInfo.isCapReached;
   const hasCredits = isAuthenticated && availableCredits > 0;
-  const nextQrLevel = isLevelZero ? 1 : Math.min(6, levelInfo.currentLevel + 1);
+  const nextQrLevel = levelInfo.currentLevel < 6 ? levelInfo.currentLevel : null;
+  const nextUnlockLevel = Math.min(6, levelInfo.currentLevel + 1);
   const effectiveBest = isAuthenticated ? game.personalBestScore : null;
 
   let officialStatus = `Eligible — ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room left (LVL ${levelInfo.currentLevel})`;
@@ -78,7 +79,7 @@ export function PreGameDrawer({
     redeemableStatus =
       "Sign in required — needs a credited run.";
     decorativeStatus =
-      "Sign in to save personal bests and credited runs.";
+      "Sign in required — guests cannot launch mini-games (credited or decorative).";
   } else if (!hasCredits) {
     officialStatus =
       "0 pts this run — needs 1 Game Credit and QR level eligibility.";
@@ -88,9 +89,9 @@ export function PreGameDrawer({
       "Active — free play awards Showcase Score only.";
   } else if (isLevelZero) {
     officialStatus =
-      "0 pts this run — scan Level 1 QR before playing for Official Points.";
+      "0 pts this run — scan Level 0 QR before playing to unlock Level 1.";
   } else if (isCapReached) {
-    officialStatus = `0 pts left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${nextQrLevel} QR.`;
+    officialStatus = `0 pts left — LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) reached. Scan Level ${levelInfo.currentLevel} QR for Level ${nextUnlockLevel}.`;
   } else if (isUncapped) {
     officialStatus =
       "Eligible — Level 6 (uncapped Official Points).";
@@ -129,8 +130,11 @@ export function PreGameDrawer({
           </button>
         </div>
 
-        <div className={styles.metaRow}>
-          <BadgePill tone="success">Open Access</BadgePill>
+        <div className={styles.scrollBody}>
+          <div className={styles.metaRow}>
+          <BadgePill tone={isAuthenticated ? "success" : "warning"}>
+            {isAuthenticated ? "Open Access" : "Sign In Required"}
+          </BadgePill>
           <BadgePill>{game.difficulty} (Illustrative)</BadgePill>
           <BadgePill>Est. {game.estimatedPlaytime} (Illustrative)</BadgePill>
           <BadgePill tone="info">
@@ -173,7 +177,7 @@ export function PreGameDrawer({
             </span>
             <span className={styles.creditSub}>
               {!isAuthenticated
-                ? "Log in to spend Game Credits and save progress."
+                ? "Log in to play mini-games, spend Game Credits, and save progress."
                 : hasCredits
                   ? "Uses 1 credit · Counts toward eligible Official & Store Points."
                   : "Free play · Showcase score only (no points earned)."}
@@ -204,10 +208,11 @@ export function PreGameDrawer({
           <ScoreChip
             variant="showcase"
             label="Decorative / Showcase Score"
-            value="Active"
+            value={isAuthenticated ? "Active" : "Sign in"}
             sublabel={decorativeStatus}
             size="sm"
           />
+          </div>
         </div>
 
         <div className={styles.actions}>
@@ -249,7 +254,7 @@ export function PreGameDrawer({
                 onScanQr();
               }}
             >
-              Scan Level {nextQrLevel} QR
+              Scan Level {nextQrLevel ?? 0} QR
             </Button>
           ) : null}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PostGameResults } from "@/components/play/PostGameResults";
 import { BadgePill } from "@/components/ui/BadgePill";
@@ -9,7 +10,11 @@ import { StageRenderer } from "@/games/StageRenderer";
 import { formatNumber } from "@/lib/format";
 import {
   buildRunOutcomeView,
+  canAcceptStageTerminalCallback,
   DEFAULT_STAGE_INIT_TIMEOUT_MS,
+  sanitizeStageErrorReason,
+  STAGE_FAILURE_USER_COPY,
+  type CompletedAttemptOutcomeView,
 } from "@/services/gamesService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type {
@@ -17,12 +22,16 @@ import type {
   GameProgressSnapshot,
   GameRunMode,
   MiniGameCatalogItem,
-  MockRunOutcomeSummary,
 } from "@/types/platform";
 import styles from "./GameplayShell.module.css";
 
 type ShellPhase = "prelaunch" | "loading" | "playing" | "paused" | "error" | "results";
 type ConfirmAction = "exit" | "restart" | null;
+type ShellErrorState = {
+  kind: "launch-rejected" | "stage-failed";
+  needsAuth: boolean;
+  message: string;
+} | null;
 
 interface GameplayShellProps {
   game: MiniGameCatalogItem;
@@ -35,11 +44,15 @@ export function GameplayShell({
   adapterSpec,
   urlMode,
 }: GameplayShellProps) {
+  const router = useRouter();
   const {
+    isLoading,
     presetId,
     snapshot,
-    consumeMockCreditForAttempt,
-    recordMockGameRun,
+    launchGameAttempt,
+    completeGameAttempt,
+    abandonGameAttempt,
+    failGameAttempt,
   } = useMockSession();
 
   const urlForcedDecorative = urlMode === "decorative";
@@ -49,29 +62,60 @@ export function GameplayShell({
   const [shellPhase, setShellPhase] = useState<ShellPhase>("prelaunch");
   const [activeRunMode, setActiveRunMode] = useState<GameRunMode>("decorative");
   const [runId, setRunId] = useState(0);
-  const [retryToken, setRetryToken] = useState(0);
+  const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [liveScore, setLiveScore] = useState(0);
   const [progress, setProgress] = useState<GameProgressSnapshot | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isHangRetried, setIsHangRetried] = useState(false);
+  const [errorState, setErrorState] = useState<ShellErrorState>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
-  const [runOutcome, setRunOutcome] = useState<MockRunOutcomeSummary | null>(null);
+  const [runOutcome, setRunOutcome] =
+    useState<CompletedAttemptOutcomeView | null>(null);
 
   const launchLockRef = useRef(false);
   const runIdCounterRef = useRef(0);
+  const activeRunIdRef = useRef(0);
+  const activeAttemptIdRef = useRef<string | null>(null);
   const completedRunsRef = useRef<Set<number>>(new Set());
+  const retiredAttemptIdsRef = useRef<Set<string>>(new Set());
   const prevPresetIdRef = useRef(presetId);
+  const abandonAttemptRef = useRef(abandonGameAttempt);
+
+  useEffect(() => {
+    abandonAttemptRef.current = abandonGameAttempt;
+  }, [abandonGameAttempt]);
+
+  // Best-effort abandonment cleanup when navigating away / unmounting with an active run.
+  // Empty dependencies prevent React StrictMode re-mount churn on state transitions while
+  // still settling an active launched attempt on actual route unmount (no refunds).
+  useEffect(() => {
+    const retiredAttempts = retiredAttemptIdsRef.current;
+    return () => {
+      const danglingAttemptId = activeAttemptIdRef.current;
+      if (danglingAttemptId) {
+        retiredAttempts.add(danglingAttemptId);
+        activeAttemptIdRef.current = null;
+        abandonAttemptRef.current(danglingAttemptId);
+      }
+    };
+  }, []);
 
   // Reset shell gracefully when switching DevStateSwitcher presets during QA.
   useEffect(() => {
     if (prevPresetIdRef.current !== presetId) {
       prevPresetIdRef.current = presetId;
       launchLockRef.current = false;
+      activeRunIdRef.current = 0;
+      activeAttemptIdRef.current = null;
+      completedRunsRef.current.clear();
+      retiredAttemptIdsRef.current.clear();
       setIsLaunching(false);
+      setIsHangRetried(false);
+      setActiveAttemptId(null);
+      setErrorState(null);
       setShellPhase("prelaunch");
       setConfirmAction(null);
-      setErrorMessage(null);
       setRunOutcome(null);
       setProgress(null);
       setLiveScore(0);
@@ -82,40 +126,72 @@ export function GameplayShell({
     adapterSpec.initTimeoutMs ?? DEFAULT_STAGE_INIT_TIMEOUT_MS;
   if (
     process.env.NODE_ENV === "development" &&
-    retryToken === 0 &&
+    !isHangRetried &&
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("simulateInitHang") === "1"
   ) {
     initTimeoutMs = 1200;
   }
 
-  // Initialization timeout guard: prevents infinite loading if an external adapter stalls.
+  // Initialization timeout guard: settles stalled stage runs via failGameAttempt (no refund).
   useEffect(() => {
-    if (shellPhase !== "loading") {
+    if (shellPhase !== "loading" || !activeAttemptId) {
       return;
     }
 
+    const scheduledRunId = runId;
+    const scheduledAttemptId = activeAttemptId;
+
     const timeoutHandle = window.setTimeout(() => {
-      setConfirmAction(null);
-      setErrorMessage(
-        `Game stage took longer than ${Math.max(1, Math.round(initTimeoutMs / 1000))}s to initialize. No extra credit was used—retry loading the stage or return to the Arena.`
+      if (
+        !canAcceptStageTerminalCallback({
+          callbackRunId: scheduledRunId,
+          callbackAttemptId: scheduledAttemptId,
+          activeRunId: activeRunIdRef.current,
+          activeAttemptId: activeAttemptIdRef.current,
+          completedRunIds: completedRunsRef.current,
+          retiredAttemptIds: retiredAttemptIdsRef.current,
+        })
+      ) {
+        return;
+      }
+
+      const failOutcome = failGameAttempt(
+        scheduledAttemptId,
+        "Gameplay initialization timed out."
       );
+      retiredAttemptIdsRef.current.add(scheduledAttemptId);
+      activeAttemptIdRef.current = null;
+      setActiveAttemptId(null);
+      setConfirmAction(null);
+
+      if (!failOutcome.ok && failOutcome.existingStatus === "completed") {
+        return;
+      }
+
+      setErrorState({
+        kind: "stage-failed",
+        needsAuth: false,
+        message: STAGE_FAILURE_USER_COPY.timeoutError,
+      });
       setShellPhase("error");
     }, initTimeoutMs);
 
     return () => {
       window.clearTimeout(timeoutHandle);
     };
-  }, [initTimeoutMs, retryToken, runId, shellPhase]);
+  }, [activeAttemptId, failGameAttempt, initTimeoutMs, runId, shellPhase]);
 
   const canStartCredited =
     isAuthenticated && !urlForcedDecorative && availableCredits > 0;
   const defaultLaunchMode: GameRunMode = canStartCredited ? "credited" : "decorative";
-  const nextQrLevel =
-    levelInfo.currentLevel === 0 ? 1 : Math.min(6, levelInfo.currentLevel + 1);
+  const nextQrLevel = levelInfo.currentLevel < 6 ? levelInfo.currentLevel : null;
 
   const handleLaunchRun = useCallback(
-    async (requestedMode: GameRunMode) => {
+    async (
+      requestedMode: GameRunMode,
+      options: { isRetry?: boolean } = {}
+    ) => {
       if (launchLockRef.current) {
         return;
       }
@@ -123,60 +199,129 @@ export function GameplayShell({
       launchLockRef.current = true;
       setIsLaunching(true);
       setConfirmAction(null);
-      setErrorMessage(null);
+      setErrorState(null);
 
       try {
         if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
-          window.sessionStorage.removeItem("__yuvaan_init_hang_retried");
+          if (options.isRetry) {
+            window.sessionStorage.setItem("__yuvaan_init_hang_retried", "1");
+          } else {
+            window.sessionStorage.removeItem("__yuvaan_init_hang_retried");
+          }
         }
-        const allowCredited =
-          snapshot.isAuthenticated &&
-          !urlForcedDecorative &&
-          snapshot.availableCredits > 0;
-        const effectiveMode: GameRunMode =
-          requestedMode === "credited" && allowCredited ? "credited" : "decorative";
+        setIsHangRetried(Boolean(options.isRetry));
 
-        const nextRunId = runIdCounterRef.current + 1;
-        runIdCounterRef.current = nextRunId;
+        // Explicitly abandon any currently active launched attempt before starting a
+        // replacement attempt (restart), and never proceed if abandonment fails or
+        // races with an already-settled attempt.
+        const previousAttemptId = activeAttemptIdRef.current;
+        if (previousAttemptId) {
+          const abandonOutcome = abandonGameAttempt(previousAttemptId);
+          retiredAttemptIdsRef.current.add(previousAttemptId);
+          activeAttemptIdRef.current = null;
+          setActiveAttemptId(null);
 
-        if (effectiveMode === "credited") {
-          const attemptKey = `${game.slug}-run-${nextRunId}-${Date.now()}`;
-          const consumed = await consumeMockCreditForAttempt(attemptKey);
-          if (!consumed) {
-            setErrorMessage(
-              "Unable to start a credited attempt—verify sign-in status and remaining Game Credits."
-            );
+          if (!abandonOutcome.ok) {
+            setErrorState({
+              kind: "launch-rejected",
+              needsAuth: false,
+              message:
+                abandonOutcome.existingStatus === "completed"
+                  ? "Your previous run already finished before restart could cancel it."
+                  : "Unable to end the previous attempt safely before restarting.",
+            });
             setShellPhase("error");
             return;
           }
         }
 
-        setActiveRunMode(effectiveMode);
+        const requestedLaunchMode: GameRunMode = urlForcedDecorative
+          ? "decorative"
+          : requestedMode;
+
+        const launchOutcome = await launchGameAttempt(
+          game.slug,
+          requestedLaunchMode
+        );
+
+        if (!launchOutcome.ok) {
+          if (launchOutcome.reason === "launch-in-progress") {
+            return;
+          }
+          setErrorState({
+            kind: "launch-rejected",
+            needsAuth: launchOutcome.reason === "unauthenticated",
+            message:
+              launchOutcome.reason === "unauthenticated"
+                ? "Sign in with your student account before starting gameplay."
+                : launchOutcome.message,
+          });
+          setRunOutcome(null);
+          setShellPhase("error");
+          return;
+        }
+
+        const nextRunId = runIdCounterRef.current + 1;
+        runIdCounterRef.current = nextRunId;
+        activeRunIdRef.current = nextRunId;
+        activeAttemptIdRef.current = launchOutcome.attemptId;
+
+        setActiveAttemptId(launchOutcome.attemptId);
+        setActiveRunMode(launchOutcome.record.runMode);
         setRunId(nextRunId);
-        setRetryToken(0);
         setLiveScore(0);
         setProgress(null);
         setRunOutcome(null);
         setShellPhase("loading");
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
       } finally {
         launchLockRef.current = false;
         setIsLaunching(false);
       }
     },
-    [
-      consumeMockCreditForAttempt,
-      game.slug,
-      snapshot.availableCredits,
-      snapshot.isAuthenticated,
-      urlForcedDecorative,
-    ]
+    [abandonGameAttempt, game.slug, launchGameAttempt, urlForcedDecorative]
   );
+
+  const handleConfirmExitToArena = useCallback(() => {
+    const currentAttemptId = activeAttemptIdRef.current;
+    if (currentAttemptId) {
+      const abandonOutcome = abandonGameAttempt(currentAttemptId);
+      retiredAttemptIdsRef.current.add(currentAttemptId);
+      activeAttemptIdRef.current = null;
+      setActiveAttemptId(null);
+
+      if (
+        !abandonOutcome.ok &&
+        abandonOutcome.reason !== "attempt-already-settled"
+      ) {
+        setConfirmAction(null);
+        setErrorState({
+          kind: "launch-rejected",
+          needsAuth: false,
+          message: "Unable to confirm exit cleanly. Try leaving again.",
+        });
+        setShellPhase("error");
+        return;
+      }
+    }
+
+    setConfirmAction(null);
+    router.push("/arena");
+  }, [abandonGameAttempt, router]);
 
   const handleStageReady = useCallback(() => {
     setShellPhase((prev) => (prev === "loading" ? "playing" : prev));
   }, []);
 
   const handleScoreUpdate = useCallback((nextScore: number) => {
+    if (
+      !activeAttemptIdRef.current ||
+      completedRunsRef.current.has(activeRunIdRef.current)
+    ) {
+      return;
+    }
     setLiveScore(nextScore);
   }, []);
 
@@ -184,37 +329,113 @@ export function GameplayShell({
     setProgress(nextProgress);
   }, []);
 
-  const handleGameOver = useCallback(
-    (rawRunScore: number) => {
-      if (completedRunsRef.current.has(runId)) {
+  const handleAttemptGameOver = useCallback(
+    (callbackRunId: number, callbackAttemptId: string, rawRunScore: number) => {
+      if (
+        !canAcceptStageTerminalCallback({
+          callbackRunId,
+          callbackAttemptId,
+          activeRunId: activeRunIdRef.current,
+          activeAttemptId: activeAttemptIdRef.current,
+          completedRunIds: completedRunsRef.current,
+          retiredAttemptIds: retiredAttemptIdsRef.current,
+        })
+      ) {
         return;
       }
-      completedRunsRef.current.add(runId);
-      setLiveScore(rawRunScore);
+
+      completedRunsRef.current.add(callbackRunId);
+      const settlement = completeGameAttempt(
+        callbackAttemptId,
+        rawRunScore,
+        game.title
+      );
+
+      retiredAttemptIdsRef.current.add(callbackAttemptId);
+      activeAttemptIdRef.current = null;
+      setActiveAttemptId(null);
       setConfirmAction(null);
-      recordMockGameRun(game.slug, game.title, rawRunScore, activeRunMode);
-      setRunOutcome(buildRunOutcomeView(snapshot, rawRunScore, activeRunMode));
+
+      if (!settlement.ok) {
+        setErrorState({
+          kind: "launch-rejected",
+          needsAuth: settlement.reason === "unauthenticated",
+          message:
+            settlement.reason === "invalid-raw-score"
+              ? "The finished score could not be verified. No points were awarded."
+              : settlement.message,
+        });
+        setRunOutcome(null);
+        setShellPhase("error");
+        return;
+      }
+
+      setLiveScore(settlement.record.rawScore);
+      setRunOutcome(buildRunOutcomeView(settlement.record, settlement.snapshot));
       setShellPhase("results");
     },
-    [activeRunMode, game.slug, game.title, recordMockGameRun, runId, snapshot]
+    [completeGameAttempt, game.title]
   );
 
-  const handleStageError = useCallback((message: string) => {
-    setConfirmAction(null);
-    setErrorMessage(message);
-    setShellPhase("error");
-  }, []);
+  const handleCurrentStageGameOver = useCallback(
+    (rawRunScore: number) => {
+      if (!activeAttemptId) {
+        return;
+      }
+      handleAttemptGameOver(runId, activeAttemptId, rawRunScore);
+    },
+    [activeAttemptId, handleAttemptGameOver, runId]
+  );
 
-  const handleRetryStage = useCallback(() => {
-    if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
-      window.sessionStorage.setItem("__yuvaan_init_hang_retried", "1");
-    }
-    setErrorMessage(null);
-    setProgress(null);
-    setLiveScore(0);
-    setRetryToken((prev) => prev + 1);
-    setShellPhase("loading");
-  }, []);
+  const handleAttemptStageError = useCallback(
+    (callbackRunId: number, callbackAttemptId: string, rawMessage: string) => {
+      if (
+        !canAcceptStageTerminalCallback({
+          callbackRunId,
+          callbackAttemptId,
+          activeRunId: activeRunIdRef.current,
+          activeAttemptId: activeAttemptIdRef.current,
+          completedRunIds: completedRunsRef.current,
+          retiredAttemptIds: retiredAttemptIdsRef.current,
+        })
+      ) {
+        return;
+      }
+
+      const failOutcome = failGameAttempt(
+        callbackAttemptId,
+        sanitizeStageErrorReason(rawMessage)
+      );
+
+      retiredAttemptIdsRef.current.add(callbackAttemptId);
+      activeAttemptIdRef.current = null;
+      setActiveAttemptId(null);
+      setConfirmAction(null);
+
+      if (!failOutcome.ok && failOutcome.existingStatus === "completed") {
+        return;
+      }
+
+      setErrorState({
+        kind: "stage-failed",
+        needsAuth: false,
+        message: STAGE_FAILURE_USER_COPY.runtimeError,
+      });
+      setRunOutcome(null);
+      setShellPhase("error");
+    },
+    [failGameAttempt]
+  );
+
+  const handleCurrentStageError = useCallback(
+    (rawMessage: string) => {
+      if (!activeAttemptId) {
+        return;
+      }
+      handleAttemptStageError(runId, activeAttemptId, rawMessage);
+    },
+    [activeAttemptId, handleAttemptStageError, runId]
+  );
 
   const handleTogglePause = useCallback(() => {
     if (!capabilities.supportsPause) {
@@ -231,25 +452,25 @@ export function GameplayShell({
     shellPhase === "paused" || confirmAction !== null || shellPhase === "error";
 
   const isStageActive =
-    shellPhase === "loading" || shellPhase === "playing" || shellPhase === "paused";
+    !isLoading &&
+    isAuthenticated &&
+    Boolean(activeAttemptId) &&
+    (shellPhase === "loading" || shellPhase === "playing" || shellPhase === "paused");
 
-  const nextRestartMode: GameRunMode =
+  const nextLaunchMode: GameRunMode =
     isAuthenticated && !urlForcedDecorative && availableCredits > 0
       ? "credited"
       : "decorative";
 
   let officialLaunchNotice = "";
-  if (!isAuthenticated) {
-    officialLaunchNotice =
-      "Guest preview: sign in to earn Official and Store Points.";
-  } else if (urlForcedDecorative || availableCredits <= 0) {
+  if (urlForcedDecorative || availableCredits <= 0) {
     officialLaunchNotice =
       "Free play earns 0 Official Points and 0 Store Points.";
   } else if (levelInfo.currentLevel === 0) {
     officialLaunchNotice =
-      "Level 0: 0 Official Points this run (scan Level 1 QR in Arena). Store Points active.";
+      "Level 0: 0 Official Points this run (scan Level 0 QR in Arena for Level 1). Store Points active.";
   } else if (levelInfo.isCapReached) {
-    officialLaunchNotice = `LVL ${levelInfo.currentLevel} cap reached (scan Level ${nextQrLevel} QR in Arena). Store Points active.`;
+    officialLaunchNotice = `LVL ${levelInfo.currentLevel} cap reached (scan Level ${nextQrLevel ?? levelInfo.currentLevel} QR in Arena). Store Points active.`;
   } else if (levelInfo.officialScoreCap === null) {
     officialLaunchNotice =
       "Level 6 Uncapped: Credited attempt eligible for Official & Redeemable Points.";
@@ -278,23 +499,31 @@ export function GameplayShell({
           <div className={styles.titleMeta}>
             <h1 className={styles.gameTitle}>{game.title}</h1>
             <div className={styles.hudPills}>
-              <BadgePill
-                tone={
-                  shellPhase === "prelaunch"
-                    ? defaultLaunchMode === "credited"
-                      ? "official"
-                      : "default"
-                    : activeRunMode === "credited"
-                      ? "official"
-                      : "default"
-                }
-              >
-                {(shellPhase === "prelaunch" ? defaultLaunchMode : activeRunMode) ===
-                "credited"
-                  ? "Credited Attempt"
-                  : "Decorative Mode"}
-              </BadgePill>
-              <BadgePill tone="info">Credits: {availableCredits}</BadgePill>
+              {isLoading ? (
+                <BadgePill tone="info">Loading Session</BadgePill>
+              ) : isAuthenticated ? (
+                <>
+                  <BadgePill
+                    tone={
+                      shellPhase === "prelaunch"
+                        ? defaultLaunchMode === "credited"
+                          ? "official"
+                          : "default"
+                        : activeRunMode === "credited"
+                          ? "official"
+                          : "default"
+                    }
+                  >
+                    {(shellPhase === "prelaunch" ? defaultLaunchMode : activeRunMode) ===
+                    "credited"
+                      ? "Credited Attempt"
+                      : "Decorative Mode"}
+                  </BadgePill>
+                  <BadgePill tone="info">Credits: {availableCredits}</BadgePill>
+                </>
+              ) : (
+                <BadgePill tone="warning">Sign In Required</BadgePill>
+              )}
             </div>
           </div>
         </div>
@@ -349,7 +578,49 @@ export function GameplayShell({
       </header>
 
       <main className={styles.mainStage}>
-        {shellPhase === "prelaunch" ? (
+        {isLoading ? (
+          <section
+            className={styles.centerCard}
+            aria-label="Restoring player session"
+            aria-busy="true"
+          >
+            <div className={styles.centerTop}>
+              <BadgePill tone="info">Loading</BadgePill>
+              <BadgePill tone="info">{adapterSpec.adapterLabel}</BadgePill>
+            </div>
+
+            <h2 className={styles.centerTitle}>Restoring Player Session...</h2>
+
+            <p className={styles.centerBody}>
+              Checking your saved session before loading {game.title}.
+            </p>
+          </section>
+        ) : !isAuthenticated ? (
+          <section className={styles.centerCard} aria-label="Authentication required">
+            <div className={styles.centerTop}>
+              <BadgePill tone="warning">Account Required</BadgePill>
+              <BadgePill tone="info">{adapterSpec.adapterLabel}</BadgePill>
+            </div>
+
+            <h2 className={styles.centerTitle}>Sign In Required to Play</h2>
+
+            <p className={styles.centerBody}>
+              Sign in with your student account before starting {game.title}. Both
+              Credited Attempts and Decorative Mode require authentication.
+            </p>
+
+            <div className={styles.centerActions}>
+              <ButtonLink href="/auth" variant="primary" size="md">
+                Log In to Play
+              </ButtonLink>
+              <ButtonLink href="/arena" variant="secondary" size="md">
+                Return to Arena
+              </ButtonLink>
+            </div>
+          </section>
+        ) : null}
+
+        {!isLoading && isAuthenticated && shellPhase === "prelaunch" ? (
           <section className={styles.centerCard} aria-label="Launch run preparation">
             <div className={styles.centerTop}>
               <BadgePill tone="success">Open Access</BadgePill>
@@ -357,43 +628,25 @@ export function GameplayShell({
             </div>
 
             <h2 className={styles.centerTitle}>
-              {!isAuthenticated
-                ? "Sign In Required for Credited Play"
-                : urlForcedDecorative
-                  ? "Decorative Mode (?mode=decorative)"
-                  : availableCredits <= 0
-                    ? "0 Game Credits — Decorative Mode"
-                    : "Ready for Credited Attempt"}
+              {urlForcedDecorative
+                ? "Decorative Mode (?mode=decorative)"
+                : availableCredits <= 0
+                  ? "0 Game Credits — Decorative Mode"
+                  : "Ready for Credited Attempt"}
             </h2>
 
             <p className={styles.centerBody}>
-              {!isAuthenticated
-                ? "Sign in to spend Game Credits and earn points, or launch a Free Play preview."
-                : urlForcedDecorative
-                  ? "Free Play URL (?mode=decorative): 0 credits used, showcase score only."
-                  : availableCredits <= 0
-                    ? "0 Game Credits left. Free play stays open with showcase score only."
-                    : `Uses 1 Game Credit (${availableCredits} available).`}
+              {urlForcedDecorative
+                ? "Free Play URL (?mode=decorative): 0 credits used, showcase score only."
+                : availableCredits <= 0
+                  ? "0 Game Credits left. Free play stays open with showcase score only."
+                  : `Uses 1 Game Credit (${availableCredits} available).`}
             </p>
 
             <div className={styles.eligibilityNote}>{officialLaunchNotice}</div>
 
             <div className={styles.centerActions}>
-              {!isAuthenticated ? (
-                <>
-                  <ButtonLink href="/auth" variant="primary" size="md">
-                    Log In to Play
-                  </ButtonLink>
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    disabled={isLaunching}
-                    onClick={() => void handleLaunchRun("decorative")}
-                  >
-                    {isLaunching ? "Preparing..." : "Start Decorative Preview"}
-                  </Button>
-                </>
-              ) : canStartCredited ? (
+              {canStartCredited ? (
                 <>
                   <Button
                     variant="primary"
@@ -441,7 +694,7 @@ export function GameplayShell({
             }`.trim()}
           >
             <StageRenderer
-              key={`${runId}-${retryToken}`}
+              key={runId}
               adapterSpec={adapterSpec}
               gameSlug={game.slug}
               runId={runId}
@@ -453,8 +706,8 @@ export function GameplayShell({
               onProgressUpdate={
                 capabilities.supportsProgress ? handleProgressUpdate : undefined
               }
-              onGameOver={handleGameOver}
-              onError={handleStageError}
+              onGameOver={handleCurrentStageGameOver}
+              onError={handleCurrentStageError}
             />
 
             {shellPhase === "loading" ? (
@@ -514,31 +767,33 @@ export function GameplayShell({
                   <p className={styles.overlayBody}>
                     {confirmAction === "exit"
                       ? activeRunMode === "credited"
-                        ? "Leaving ends this credited run and returns to the Arena."
-                        : "Leave this Free Play run and return to the Arena."
-                      : nextRestartMode === "credited"
-                        ? `Restarting ends this run and uses 1 Credit (${availableCredits} left).`
-                        : !isAuthenticated
-                          ? "Restarting begins a new Guest Free Play run."
-                          : urlForcedDecorative
-                            ? "Restarting in Free Play (?mode=decorative) — uses 0 Credits."
-                            : "0 Game Credits left — next run starts in Free Play Mode."}
+                        ? "Leaving abandons this credited run (its credit will not be refunded) and returns to the Arena."
+                        : "Leaving abandons this Decorative run with 0 Showcase Score and returns to the Arena."
+                      : nextLaunchMode === "credited"
+                        ? `Restarting abandons the current run without a credit refund and starts a fresh run using 1 Credit (${availableCredits} left).`
+                        : urlForcedDecorative
+                          ? "Restarting abandons the current run and begins a fresh run in Decorative Mode (?mode=decorative)."
+                          : "Restarting abandons the current run without a credit refund; 0 Credits left so the next run starts in Decorative Mode."}
                   </p>
                   <div className={styles.overlayActions}>
                     {confirmAction === "exit" ? (
-                      <ButtonLink href="/arena" variant="destructive" size="md">
+                      <Button
+                        variant="destructive"
+                        size="md"
+                        onClick={handleConfirmExitToArena}
+                      >
                         Leave to Arena
-                      </ButtonLink>
+                      </Button>
                     ) : (
                       <Button
                         variant="destructive"
                         size="md"
                         isLoading={isLaunching}
-                        onClick={() => void handleLaunchRun(nextRestartMode)}
+                        onClick={() => void handleLaunchRun(nextLaunchMode)}
                       >
                         {isLaunching
                           ? "Starting..."
-                          : nextRestartMode === "credited"
+                          : nextLaunchMode === "credited"
                             ? "Restart (Uses 1 Credit)"
                             : "Restart (Decorative Mode)"}
                       </Button>
@@ -557,28 +812,83 @@ export function GameplayShell({
           </div>
         ) : null}
 
-        {shellPhase === "error" ? (
+        {!isLoading && isAuthenticated && shellPhase === "error" && errorState ? (
           <section className={styles.centerCard} role="alert">
             <div className={styles.centerTop}>
-              <BadgePill tone="warning">Stage Error</BadgePill>
-              <BadgePill tone="default">No Extra Credit Used</BadgePill>
+              <BadgePill tone="warning">
+                {errorState.kind === "launch-rejected"
+                  ? "Unable to Start Run"
+                  : "Attempt Ended Early"}
+              </BadgePill>
+              <BadgePill tone="default">Credits Remaining: {availableCredits}</BadgePill>
             </div>
-            <h2 className={styles.centerTitle}>Unable to Run Stage</h2>
-            <p className={styles.centerBody}>
-              {errorMessage ?? "The stage encountered an unexpected mock runtime error."}
-            </p>
+            <h2 className={styles.centerTitle}>
+              {errorState.kind === "launch-rejected"
+                ? "Attempt Not Started"
+                : "Unable to Complete Attempt"}
+            </h2>
+            <p className={styles.centerBody}>{errorState.message}</p>
             <div className={styles.centerActions}>
-              <Button variant="primary" size="md" onClick={handleRetryStage}>
-                Retry Stage
-              </Button>
-              <ButtonLink href="/arena" variant="secondary" size="md">
-                Return to Arena
-              </ButtonLink>
+              {errorState.kind === "launch-rejected" ? (
+                <>
+                  {errorState.needsAuth ? (
+                    <ButtonLink href="/auth" variant="primary" size="md">
+                      Log In to Play
+                    </ButtonLink>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => {
+                        setErrorState(null);
+                        setShellPhase("prelaunch");
+                      }}
+                    >
+                      Back to Launch
+                    </Button>
+                  )}
+                  <ButtonLink href="/arena" variant="secondary" size="md">
+                    Return to Arena
+                  </ButtonLink>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    isLoading={isLaunching}
+                    onClick={() =>
+                      void handleLaunchRun(nextLaunchMode, { isRetry: true })
+                    }
+                  >
+                    {isLaunching
+                      ? "Starting New Attempt..."
+                      : nextLaunchMode === "credited"
+                        ? "Retry (Uses 1 Credit)"
+                        : "Retry in Decorative Mode"}
+                  </Button>
+                  {canStartCredited ? (
+                    <Button
+                      variant="ghost"
+                      size="md"
+                      disabled={isLaunching}
+                      onClick={() =>
+                        void handleLaunchRun("decorative", { isRetry: true })
+                      }
+                    >
+                      Retry in Decorative Mode
+                    </Button>
+                  ) : null}
+                  <ButtonLink href="/arena" variant="secondary" size="md">
+                    Return to Arena
+                  </ButtonLink>
+                </>
+              )}
             </div>
           </section>
         ) : null}
 
-        {shellPhase === "results" && runOutcome ? (
+        {!isLoading && isAuthenticated && shellPhase === "results" && runOutcome ? (
           <PostGameResults
             gameTitle={game.title}
             outcome={runOutcome}

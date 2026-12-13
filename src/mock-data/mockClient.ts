@@ -1,7 +1,16 @@
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import { formatLevelContextTag, formatNumber } from "@/lib/format";
 import { classifyQrPayload, validateQrInput } from "@/lib/qrClassifier";
-import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
+import {
+  assertValidPlayerCharacterTeam,
+  getCharacterTeamMapping,
+  type CharacterTeamMappingEntry,
+} from "@/mock-data/characterTeamMapping";
+import {
+  MOCK_AUTH_CONFIG,
+  ORGANIZER_EMAIL_CHARACTER_ASSIGNMENTS,
+  ORGANIZER_STUDENT_ID_CHARACTER_ASSIGNMENTS,
+} from "@/mock-data/fixtures/auth.fixture";
 import { getIllustrativeLevelTier } from "@/mock-data/fixtures/levels.fixture";
 import {
   MOCK_AVATAR_OPTIONS,
@@ -9,15 +18,17 @@ import {
   MOCK_TAKEN_HANDLES,
 } from "@/mock-data/fixtures/onboarding.fixture";
 import type {
+  FantasyCharacterOption,
   GameRunMode,
   GlobalLevel,
-  MockRunOutcomeSummary,
   OwnerInventoryItem,
   PlayerSessionSnapshot,
   QrScanResult,
   StorePurchaseResult,
   StoreRewardItem,
 } from "@/types/platform";
+
+let mockInventorySeq = 0;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -125,24 +136,25 @@ export async function simulateMockQrProbe(
     };
   }
 
-  const scannedLevel = classification.level;
+  const scannedQrLevel = classification.qrLevel;
+  const targetLevel = classification.unlocksLevel;
   const { currentLevel, officialScoreCap, remainingCapRoom, isCapReached } =
     snapshot.levelInfo;
 
-  if (scannedLevel <= currentLevel) {
+  if (targetLevel <= currentLevel) {
     return {
       status: "already-unlocked",
-      scannedLevel,
-      message: `${formatLevelContextTag(scannedLevel, getIllustrativeLevelTier(scannedLevel).title)} is already permanently unlocked on your profile.`,
+      scannedLevel: targetLevel,
+      message: `Level ${scannedQrLevel} QR was already redeemed — ${formatLevelContextTag(targetLevel, getIllustrativeLevelTier(targetLevel).title)} is permanently unlocked on your profile.`,
     };
   }
 
   const expectedNext = Math.min(6, currentLevel + 1) as GlobalLevel;
-  if (scannedLevel > expectedNext) {
+  if (targetLevel > expectedNext) {
     return {
       status: "cap-not-reached",
-      scannedLevel,
-      message: `Unlock ${formatLevelContextTag(expectedNext, getIllustrativeLevelTier(expectedNext).title)} first before scanning Level ${scannedLevel} QR.`,
+      scannedLevel: targetLevel,
+      message: `Scan Level ${currentLevel} QR to unlock ${formatLevelContextTag(expectedNext, getIllustrativeLevelTier(expectedNext).title)} first before scanning Level ${scannedQrLevel} QR.`,
     };
   }
 
@@ -151,40 +163,97 @@ export async function simulateMockQrProbe(
     const roomText = formatNumber(remainingCapRoom ?? 0);
     return {
       status: "cap-not-reached",
-      scannedLevel,
-      message: `Reach your LVL ${currentLevel} Official Competition Points cap (${capText} pts — ${roomText} room left) before unlocking Level ${scannedLevel}.`,
+      scannedLevel: targetLevel,
+      message: `Reach your LVL ${currentLevel} Official Competition Points cap (${capText} pts — ${roomText} room left) before scanning Level ${scannedQrLevel} QR for Level ${targetLevel}.`,
     };
   }
 
   const prevTier = getIllustrativeLevelTier(currentLevel);
-  const nextTier = getIllustrativeLevelTier(scannedLevel);
+  const nextTier = getIllustrativeLevelTier(targetLevel);
   const newRemainingCapRoom =
     nextTier.illustrativeCap === null
       ? null
       : Math.max(0, nextTier.illustrativeCap - snapshot.balances.officialPoints);
 
-  const nextLabel = formatLevelContextTag(scannedLevel, nextTier.title);
+  const nextLabel = formatLevelContextTag(targetLevel, nextTier.title);
 
   return {
     status: "valid-unlock",
-    scannedLevel,
+    scannedLevel: targetLevel,
     previousLevel: currentLevel,
-    unlockedLevel: scannedLevel,
+    unlockedLevel: targetLevel,
     unlockedTitle: nextTier.title,
     previousCap: prevTier.illustrativeCap,
     newCap: nextTier.illustrativeCap,
     newRemainingCapRoom,
     message:
       nextTier.illustrativeCap === null
-        ? `${nextLabel} unlocked! Official Competition Points are now uncapped.`
-        : `${nextLabel} unlocked! Official cap raised to an illustrative ${formatNumber(nextTier.illustrativeCap)} points.`,
+        ? `Level ${scannedQrLevel} QR verified — ${nextLabel} unlocked! Official Competition Points are now uncapped.`
+        : `Level ${scannedQrLevel} QR verified — ${nextLabel} unlocked! Official cap raised to an illustrative ${formatNumber(nextTier.illustrativeCap)} points.`,
   };
+}
+
+export interface OrganizerAssignmentLookupOverrides {
+  emailAssignments?: Readonly<Record<string, string>>;
+  studentIdAssignments?: Readonly<Record<string, string>>;
+}
+
+export interface ResolvedOrganizerAssignment {
+  character: FantasyCharacterOption;
+  mapping: CharacterTeamMappingEntry;
+}
+
+/**
+ * Resolves a student's character and derived Team strictly from organizer/platform data.
+ * Never derives assignments from email hashes, display names, or randomness.
+ */
+export function resolveOrganizerAssignedIdentity(
+  account: { email?: string; playerId?: string },
+  overrides?: OrganizerAssignmentLookupOverrides
+): ResolvedOrganizerAssignment {
+  const emailRegistry =
+    overrides?.emailAssignments ?? ORGANIZER_EMAIL_CHARACTER_ASSIGNMENTS;
+  const studentIdRegistry =
+    overrides?.studentIdAssignments ?? ORGANIZER_STUDENT_ID_CHARACTER_ASSIGNMENTS;
+
+  const cleanEmail = account.email?.trim().toLowerCase() ?? "";
+  const cleanId = account.playerId?.trim() ?? "";
+
+  let rawCharId: string | undefined;
+  if (cleanEmail && Object.prototype.hasOwnProperty.call(emailRegistry, cleanEmail)) {
+    rawCharId = emailRegistry[cleanEmail];
+  } else if (
+    cleanId &&
+    Object.prototype.hasOwnProperty.call(studentIdRegistry, cleanId)
+  ) {
+    rawCharId = studentIdRegistry[cleanId];
+  }
+
+  if (!rawCharId) {
+    throw new Error(
+      "No organizer character assignment found for this student account. Contact event organizers."
+    );
+  }
+
+  const mapping = getCharacterTeamMapping(rawCharId);
+  const character = mapping
+    ? MOCK_CHARACTER_OPTIONS.find((item) => item.id === mapping.characterId)
+    : undefined;
+
+  if (!mapping || !character) {
+    throw new Error(
+      `Invalid organizer character assignment "${rawCharId}" for student account.`
+    );
+  }
+
+  return { character, mapping };
 }
 
 export async function simulateMockLogin(
   email: string,
   credential: string,
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
   await wait(450);
 
@@ -202,25 +271,35 @@ export async function simulateMockLogin(
   }
 
   const trimmedEmail = email.trim().toLowerCase();
+  const { character, mapping } = resolveOrganizerAssignedIdentity(
+    { email: trimmedEmail },
+    organizerOverrides
+  );
+
   const localPart = (trimmedEmail.split("@")[0] ?? "student")
     .replace(/[^a-z0-9_]/g, "_")
     .slice(0, 18);
   const displaySlug = localPart || "student";
 
+  const player = {
+    id: `stu-preview-${displaySlug}`,
+    handle: displaySlug,
+    displayName: `${displaySlug} (Preview)`,
+    avatarSrc: "/assets/avatar-adventurer.svg",
+    characterId: character.id,
+    characterName: character.name,
+    email: trimmedEmail,
+    factionId: mapping.teamId,
+    factionName: mapping.teamName,
+    individualRank: null,
+    factionContributionPoints: 0,
+  };
+  assertValidPlayerCharacterTeam(player, { requireAssignment: true });
+
   return {
     isAuthenticated: true,
     hasCompletedOnboarding: true,
-    player: {
-      id: `stu-preview-${displaySlug}`,
-      handle: displaySlug,
-      displayName: `${displaySlug} (Preview)`,
-      avatarSrc: "/assets/avatar-adventurer.svg",
-      email: trimmedEmail,
-      factionId: null,
-      factionName: "Team Pending",
-      individualRank: null,
-      factionContributionPoints: 0,
-    },
+    player,
     balances: {
       officialPoints: 0,
       redeemablePoints: 0,
@@ -241,7 +320,8 @@ export async function simulateMockRegister(
   email: string,
   credential: string,
   confirmCredential: string,
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
   await wait(520);
 
@@ -262,25 +342,36 @@ export async function simulateMockRegister(
     throw new Error("Credentials do not match.");
   }
 
-  const localHandle = (email.trim().split("@")[0] ?? "new_player")
+  const trimmedEmail = email.trim().toLowerCase();
+  const { character, mapping } = resolveOrganizerAssignedIdentity(
+    { email: trimmedEmail },
+    organizerOverrides
+  );
+
+  const localHandle = (trimmedEmail.split("@")[0] ?? "new_player")
     .toLowerCase()
     .replace(/[^a-z0-9_]/g, "_")
     .slice(0, 18);
 
+  const player = {
+    id: "stu-mock-new",
+    handle: localHandle || "new_player",
+    displayName: localHandle || "New Player",
+    avatarSrc: "/assets/avatar-adventurer.svg",
+    characterId: character.id,
+    characterName: character.name,
+    email: trimmedEmail,
+    factionId: mapping.teamId,
+    factionName: mapping.teamName,
+    individualRank: null,
+    factionContributionPoints: 0,
+  };
+  assertValidPlayerCharacterTeam(player, { requireAssignment: true });
+
   return {
     isAuthenticated: true,
     hasCompletedOnboarding: false,
-    player: {
-      id: "stu-mock-new",
-      handle: localHandle || "new_player",
-      displayName: localHandle || "New Player",
-      avatarSrc: "/assets/avatar-adventurer.svg",
-      email: email.trim().toLowerCase(),
-      factionId: null,
-      factionName: "Team Pending",
-      individualRank: null,
-      factionContributionPoints: 0,
-    },
+    player,
     balances: {
       officialPoints: 0,
       redeemablePoints: 0,
@@ -349,10 +440,11 @@ export async function simulateMockCompleteOnboarding(
     displayName: string;
     handle: string;
     avatarId: string;
-    characterId: string;
     email?: string;
+    playerId?: string;
   },
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
   await wait(520);
 
@@ -370,29 +462,34 @@ export async function simulateMockCompleteOnboarding(
     throw new Error(availability.message);
   }
 
+  const { character, mapping } = resolveOrganizerAssignedIdentity(
+    { email: input.email, playerId: input.playerId },
+    organizerOverrides
+  );
+
   const avatar =
     MOCK_AVATAR_OPTIONS.find((item) => item.id === input.avatarId) ??
     MOCK_AVATAR_OPTIONS[0];
-  const character =
-    MOCK_CHARACTER_OPTIONS.find((item) => item.id === input.characterId) ??
-    MOCK_CHARACTER_OPTIONS[0];
+
+  const player = {
+    id: `stu-preview-${availability.normalizedHandle}`,
+    handle: availability.normalizedHandle,
+    displayName: cleanName,
+    avatarSrc: avatar.src,
+    characterId: character.id,
+    characterName: character.name,
+    email: input.email,
+    factionId: mapping.teamId,
+    factionName: mapping.teamName,
+    individualRank: null,
+    factionContributionPoints: 0,
+  };
+  assertValidPlayerCharacterTeam(player, { requireAssignment: true });
 
   return {
     isAuthenticated: true,
     hasCompletedOnboarding: true,
-    player: {
-      id: "stu-mock-onboarded",
-      handle: availability.normalizedHandle,
-      displayName: cleanName,
-      avatarSrc: avatar.src,
-      characterId: character.id,
-      characterName: character.name,
-      email: input.email,
-      factionId: null,
-      factionName: "Team Pending",
-      individualRank: null,
-      factionContributionPoints: 0,
-    },
+    player,
     balances: {
       officialPoints: 0,
       redeemablePoints: 0,
@@ -415,90 +512,15 @@ export async function simulateMockAttemptLaunch(
 ): Promise<{ grantedMode: GameRunMode }> {
   await wait(160);
 
-  if (mode === "credited" && (!snapshot.isAuthenticated || snapshot.availableCredits <= 0)) {
-    throw new Error("A credited attempt requires sign-in and at least 1 Game Credit.");
+  if (!snapshot.isAuthenticated || !snapshot.player) {
+    throw new Error("Sign in is required before launching any gameplay attempt.");
+  }
+
+  if (mode === "credited" && snapshot.availableCredits <= 0) {
+    throw new Error("A credited attempt requires at least 1 Game Credit.");
   }
 
   return { grantedMode: mode };
-}
-
-/**
- * Produces strictly separated illustrative outcome statuses without inventing
- * conversion formulas, multipliers, or cap overflow rules ([OPEN DECISION]).
- */
-export function buildMockRunOutcome(
-  snapshot: PlayerSessionSnapshot,
-  rawRunScore: number,
-  runMode: GameRunMode
-): MockRunOutcomeSummary {
-  const { isAuthenticated, levelInfo, availableCredits } = snapshot;
-  const formattedScore = formatNumber(rawRunScore);
-  const nextQrLevel =
-    levelInfo.currentLevel === 0 ? 1 : Math.min(6, levelInfo.currentLevel + 1);
-
-  if (!isAuthenticated) {
-    return {
-      runMode: "decorative",
-      rawRunScore,
-      officialStatusLabel: "0 pts (Sign In Required)",
-      officialDetail: "Log in and unlock a Quest Level first to earn Official Points.",
-      redeemableStatusLabel: "0 pts (Sign In Required)",
-      redeemableDetail: "Log in to earn Store Points on credited runs.",
-      decorativeStatusLabel: `${formattedScore} Showcase Score`,
-      decorativeDetail: "Free guest preview — sign in to save progress.",
-      needsQrScan: false,
-      nextQrLevel: null,
-      creditsRemainingAfterRun: 0,
-    };
-  }
-
-  if (runMode === "decorative") {
-    return {
-      runMode: "decorative",
-      rawRunScore,
-      officialStatusLabel: "0 pts (Decorative)",
-      officialDetail: "Free play — uses 0 Credits and earns 0 Official Points.",
-      redeemableStatusLabel: "0 pts (Decorative)",
-      redeemableDetail: "Free play — earns 0 Store Points.",
-      decorativeStatusLabel: `${formattedScore} Showcase Score`,
-      decorativeDetail: "Practice score only (balances unchanged).",
-      needsQrScan: levelInfo.currentLevel === 0 || levelInfo.isCapReached,
-      nextQrLevel:
-        levelInfo.currentLevel === 0 || levelInfo.isCapReached ? nextQrLevel : null,
-      creditsRemainingAfterRun: availableCredits,
-    };
-  }
-
-  let officialStatusLabel = `Eligible (LVL ${levelInfo.currentLevel})`;
-  let officialDetail = `Credited run finished with ${formatNumber(levelInfo.remainingCapRoom ?? 0)} pts cap room open (rate [OPEN DECISION]).`;
-  let needsQrScan = false;
-
-  if (levelInfo.currentLevel === 0) {
-    officialStatusLabel = "0 pts (Level 0)";
-    officialDetail = "Level 0 earns 0 Official Points. Scan Level 1 QR in Arena before playing.";
-    needsQrScan = true;
-  } else if (levelInfo.isCapReached) {
-    officialStatusLabel = "0 pts (Cap Reached)";
-    officialDetail = `LVL ${levelInfo.currentLevel} cap (${formatNumber(levelInfo.officialScoreCap ?? 0)}) full. Scan Level ${nextQrLevel} QR in Arena.`;
-    needsQrScan = true;
-  } else if (levelInfo.officialScoreCap === null) {
-    officialStatusLabel = "Eligible (Uncapped)";
-    officialDetail = "Credited run finished at Level 6 (uncapped Official eligibility, rate [OPEN DECISION]).";
-  }
-
-  return {
-    runMode: "credited",
-    rawRunScore,
-    officialStatusLabel,
-    officialDetail,
-    redeemableStatusLabel: "Eligible (Credited Run)",
-    redeemableDetail: "Credited run finished — Store Points require no QR lock (rate [OPEN DECISION]).",
-    decorativeStatusLabel: `${formattedScore} Raw Score`,
-    decorativeDetail: "Raw score recorded for this run.",
-    needsQrScan,
-    nextQrLevel: needsQrScan ? nextQrLevel : null,
-    creditsRemainingAfterRun: availableCredits,
-  };
 }
 
 /**
@@ -547,7 +569,7 @@ export async function simulateMockStoreRedemption(
       snapshot.balances.redeemablePoints - reward.redeemableCost;
     const isTicket = reward.inventoryCategory === "Event Ticket";
     const newInventoryItem: OwnerInventoryItem = {
-      id: `inv-${reward.id}-${Date.now()}`,
+      id: `inv-${reward.id}-${Date.now()}-${++mockInventorySeq}`,
       rewardId: reward.id,
       title: reward.title,
       category: reward.inventoryCategory,
@@ -575,7 +597,7 @@ export async function simulateMockStoreRedemption(
   }
 
   const placeholderItem: OwnerInventoryItem = {
-    id: `inv-cash-${reward.id}-${Date.now()}`,
+    id: `inv-cash-${reward.id}-${Date.now()}-${++mockInventorySeq}`,
     rewardId: reward.id,
     title: reward.title,
     category: reward.inventoryCategory,

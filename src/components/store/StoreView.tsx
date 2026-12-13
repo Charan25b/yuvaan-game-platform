@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RewardDetailDrawer } from "@/components/store/RewardDetailDrawer";
 import { RewardVoucherDrawer } from "@/components/store/RewardVoucherDrawer";
 import { BadgePill } from "@/components/ui/BadgePill";
@@ -51,6 +51,7 @@ export function StoreView() {
     useState<OwnerInventoryItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastResult, setLastResult] = useState<StorePurchaseResult | null>(null);
+  const isSubmittingRef = useRef(false);
 
   if (isLoading) {
     return (
@@ -92,27 +93,31 @@ export function StoreView() {
   };
 
   const handleRedeemPoints = async (reward: StoreRewardItem) => {
-    if (isSubmitting) {
+    if (isSubmittingRef.current || isSubmitting) {
       return;
     }
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       const outcome = await redeemStoreReward(reward, "redeemable-points");
       setLastResult(outcome);
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleSimulateCashOrder = async (reward: StoreRewardItem) => {
-    if (isSubmitting) {
+    if (isSubmittingRef.current || isSubmitting) {
       return;
     }
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       const outcome = await redeemStoreReward(reward, "real-money-placeholder");
       setLastResult(outcome);
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -204,71 +209,73 @@ export function StoreView() {
         </div>
       </ComicPanelCard>
 
-      <section className={styles.section} aria-label="Featured rewards">
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Featured Rewards</h2>
-          <span className={styles.sectionHint}>
-            Illustrative fest merchandise, sponsor perks &amp; showcase passes
-          </span>
-        </div>
+      {featuredRewards.length > 0 ? (
+        <section className={styles.section} aria-label="Featured rewards">
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>Featured Rewards</h2>
+            <span className={styles.sectionHint}>
+              Illustrative fest merchandise, sponsor perks &amp; showcase passes
+            </span>
+          </div>
 
-        <div className={styles.cardsGrid}>
-          {featuredRewards.map((reward) => {
-            const owned = countOwned(reward.id);
-            return (
-              <ComicPanelCard key={reward.id} variant="elevated">
-                <div className={styles.rewardCardInner}>
-                  <div className={styles.cardTop}>
-                    <div className={styles.thumbWrap}>
-                      <Image
-                        src={reward.imageSrc}
-                        alt={reward.title}
-                        width={320}
-                        height={180}
-                        className={styles.thumbImg}
-                      />
+          <div className={styles.cardsGrid}>
+            {featuredRewards.map((reward) => {
+              const owned = countOwned(reward.id);
+              return (
+                <ComicPanelCard key={reward.id} variant="elevated">
+                  <div className={styles.rewardCardInner}>
+                    <div className={styles.cardTop}>
+                      <div className={styles.thumbWrap}>
+                        <Image
+                          src={reward.imageSrc}
+                          alt={reward.title}
+                          width={320}
+                          height={180}
+                          className={styles.thumbImg}
+                        />
+                      </div>
+                      <div className={styles.badgesRow}>
+                        <BadgePill tone="info">{reward.categoryLabel}</BadgePill>
+                        <BadgePill tone={getStoreAvailabilityTone(reward.availability)}>
+                          {reward.availabilityNote}
+                        </BadgePill>
+                        {owned > 0 ? (
+                          <BadgePill tone="redeemable">Owned: {owned}</BadgePill>
+                        ) : null}
+                      </div>
+                      <h3 className={styles.cardTitle}>{reward.title}</h3>
+                      <p className={styles.cardDesc}>{reward.shortDescription}</p>
                     </div>
-                    <div className={styles.badgesRow}>
-                      <BadgePill tone="info">{reward.categoryLabel}</BadgePill>
-                      <BadgePill tone={getStoreAvailabilityTone(reward.availability)}>
-                        {reward.availabilityNote}
-                      </BadgePill>
-                      {owned > 0 ? (
-                        <BadgePill tone="redeemable">Owned: {owned}</BadgePill>
-                      ) : null}
-                    </div>
-                    <h3 className={styles.cardTitle}>{reward.title}</h3>
-                    <p className={styles.cardDesc}>{reward.shortDescription}</p>
-                  </div>
 
-                  <div className={styles.cardBottom}>
-                    <div className={styles.priceRow}>
-                      {reward.redeemableCost !== null ? (
-                        <span className={styles.redeemCost}>
-                          {formatNumber(reward.redeemableCost)} Redeemable pts
-                        </span>
-                      ) : null}
-                      {reward.illustrativeCashPriceInr !== null ? (
-                        <span className={styles.cashOption}>
-                          ₹{formatNumber(reward.illustrativeCashPriceInr)} Placeholder
-                        </span>
-                      ) : null}
+                    <div className={styles.cardBottom}>
+                      <div className={styles.priceRow}>
+                        {reward.redeemableCost !== null ? (
+                          <span className={styles.redeemCost}>
+                            {formatNumber(reward.redeemableCost)} Redeemable pts
+                          </span>
+                        ) : null}
+                        {reward.illustrativeCashPriceInr !== null ? (
+                          <span className={styles.cashOption}>
+                            ₹{formatNumber(reward.illustrativeCashPriceInr)} Placeholder
+                          </span>
+                        ) : null}
+                      </div>
+                      <Button
+                        variant="redeemable"
+                        size="sm"
+                        fullWidth
+                        onClick={() => openRewardDetail(reward)}
+                      >
+                        View Reward &amp; Redeem
+                      </Button>
                     </div>
-                    <Button
-                      variant="redeemable"
-                      size="sm"
-                      fullWidth
-                      onClick={() => openRewardDetail(reward)}
-                    >
-                      View Reward &amp; Redeem
-                    </Button>
                   </div>
-                </div>
-              </ComicPanelCard>
-            );
-          })}
-        </div>
-      </section>
+                </ComicPanelCard>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.section} aria-label="Reward catalogue">
         <div className={styles.sectionHeader}>

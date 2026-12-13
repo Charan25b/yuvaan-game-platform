@@ -27,7 +27,7 @@ export function LevelCapMeter({
   let statusTone: "official" | "warning" | "success" | "qr-ready" = "official";
 
   if (currentLevel === 0) {
-    statusLabel = "Level 0 — Scan Level 1 QR for Official Points";
+    statusLabel = "Level 0 — Scan Level 0 QR for Level 1";
     statusTone = "qr-ready";
   } else if (officialScoreCap === null) {
     statusLabel = "Level 6 — Uncapped Official Scoring";
@@ -58,7 +58,7 @@ export function LevelCapMeter({
       ) : currentLevel === 0 ? (
         <p className={styles.description}>
           Open Access active: you can play every mini-game right now to earn Redeemable Game
-          Points, while Official Competition Points unlock once you scan a Level 1 campus QR.
+          Points, while Official Competition Points unlock once you scan the Level 0 campus QR.
         </p>
       ) : (
         <>
@@ -82,7 +82,7 @@ export function LevelCapMeter({
           {officialScoreCap === null
             ? "Maximum level unlocked"
             : currentLevel === 0
-              ? "Official Cap: 0 until Level 1 QR scan"
+              ? "Official Cap: 0 until Level 0 QR unlocks Level 1"
               : isCapReached
                 ? "0 Official cap room remaining"
                 : `${formatNumber(remainingCapRoom ?? 0)} Official points room remaining`}

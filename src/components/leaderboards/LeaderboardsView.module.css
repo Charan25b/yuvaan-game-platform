@@ -552,6 +552,10 @@
   --team-stripe: var(--identity-3);
 }
 
+.teamStripeCobalt {
+  --team-stripe: var(--identity-4);
+}
+
 .teamBannerHead {
   display: flex;
   flex-wrap: wrap;

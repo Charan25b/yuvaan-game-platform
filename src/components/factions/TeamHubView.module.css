@@ -221,13 +221,21 @@
 
 @media (min-width: 680px) {
   .emptyTeamsPreview {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .emptyTeamsPreview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .previewCard {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 
@@ -266,7 +274,13 @@
 
 @media (min-width: 680px) {
   .selectorGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .selectorGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

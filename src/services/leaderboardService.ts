@@ -1,3 +1,4 @@
+import { validatePlayerCharacterTeamAssignment } from "@/mock-data/characterTeamMapping";
 import {
   getTeamHubCharacter,
   ILLUSTRATIVE_FACTIONS,
@@ -10,8 +11,22 @@ import {
 import type {
   FactionId,
   FactionSummary,
+  LeaderboardRosterMember,
   PlayerSessionSnapshot,
 } from "@/types/platform";
+
+export interface HomePlayerStandingSummary {
+  officialPoints: number;
+  individualRank: number | null;
+  team: {
+    id: FactionId;
+    name: string;
+    crestSrc: string;
+    rank: number | null;
+    totalOfficialPoints: number | null;
+    playerContributionPoints: number;
+  } | null;
+}
 
 /**
  * Leaderboards & Teams Service Boundary.
@@ -19,9 +34,69 @@ import type {
  */
 export function getLeaderboardsData(
   snapshot: PlayerSessionSnapshot,
-  isLeaderboardEmpty: boolean
+  isLeaderboardEmpty: boolean,
+  rosterOverride?: readonly LeaderboardRosterMember[]
 ) {
-  return deriveLeaderboardData(snapshot, isLeaderboardEmpty);
+  return deriveLeaderboardData(snapshot, isLeaderboardEmpty, rosterOverride);
+}
+
+/**
+ * Derives Home Dashboard individual rank, Official Points, and team standings
+ * from the exact same `deriveLeaderboardData` source of truth used by Leaderboards & Team Hub.
+ */
+export function getHomePlayerStanding(
+  snapshot: PlayerSessionSnapshot,
+  isLeaderboardEmpty: boolean = false
+): HomePlayerStandingSummary {
+  if (!snapshot.isAuthenticated || !snapshot.player) {
+    return {
+      officialPoints: 0,
+      individualRank: null,
+      team: null,
+    };
+  }
+
+  const officialPoints = snapshot.balances.officialPoints;
+  const { currentUserStanding, myTeamBreakdown } = deriveLeaderboardData(
+    snapshot,
+    isLeaderboardEmpty
+  );
+
+  let team: HomePlayerStandingSummary["team"] = null;
+  if (myTeamBreakdown) {
+    team = {
+      id: myTeamBreakdown.team.id,
+      name: myTeamBreakdown.team.name,
+      crestSrc: myTeamBreakdown.team.crestSrc,
+      rank: myTeamBreakdown.team.rank,
+      totalOfficialPoints: myTeamBreakdown.team.totalOfficialPoints,
+      playerContributionPoints:
+        myTeamBreakdown.currentUserContribution?.officialPoints ?? officialPoints,
+    };
+  } else {
+    const validation = validatePlayerCharacterTeamAssignment(snapshot.player, {
+      requireAssignment: true,
+    });
+    if (validation.ok) {
+      const teamMeta = getAssignedTeamForPlayer(validation.assignment.teamId);
+      if (teamMeta) {
+        team = {
+          id: teamMeta.id,
+          name: teamMeta.name,
+          crestSrc: teamMeta.crestSrc,
+          rank: null,
+          totalOfficialPoints: null,
+          playerContributionPoints: officialPoints,
+        };
+      }
+    }
+  }
+
+  return {
+    officialPoints,
+    individualRank: currentUserStanding?.entry?.rank ?? null,
+    team,
+  };
 }
 
 export function getLeaderboardsCopy() {

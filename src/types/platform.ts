@@ -5,7 +5,13 @@
 
 export type GlobalLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-export type FactionId = "ember-forge" | "astral-weave" | "verdant-pact";
+export type CharacterId = "kaelen" | "lyra" | "vorn" | "nyx";
+
+export type FactionId =
+  | "ember-forge"
+  | "astral-weave"
+  | "verdant-pact"
+  | "cobalt-crest";
 
 export type DevPresetId =
   | "logged-out"
@@ -50,7 +56,7 @@ export interface AvatarOption {
 }
 
 export interface FantasyCharacterOption {
-  id: string;
+  id: CharacterId;
   name: string;
   archetype: string;
   shortDescription: string;
@@ -225,6 +231,151 @@ export interface MockRunOutcomeSummary {
   creditsRemainingAfterRun: number;
 }
 
+/**
+ * Lifecycle status for an individual gameplay attempt:
+ * - `launched`: sole active, in-progress state created at run start awaiting settlement.
+ * - `completed`: terminal successful gameplay completion with settled score awards.
+ * - `abandoned`: terminal attempt ended prematurely (credited runs forfeit consumed credit).
+ * - `error`: terminal platform or game execution failure for this attempt.
+ */
+export type GameAttemptStatus =
+  | "launched"
+  | "completed"
+  | "abandoned"
+  | "error";
+
+/** Terminal lifecycle statuses; abandoned and error must never be treated as completed */
+export type GameAttemptTerminalStatus = Exclude<GameAttemptStatus, "launched">;
+
+/** Normalized Official Competition Points award outcome category for a scored run */
+export type OfficialScoringOutcome =
+  | "decorative"
+  | "qr-locked"
+  | "cap-already-reached"
+  | "partially-clamped"
+  | "awarded-normal";
+
+/** Integer ratio (numerator / denominator, floor-rounded) for raw-to-currency conversion */
+export interface ScoreConversionRate {
+  /** Non-negative safe integer multiplier numerator */
+  numerator: number;
+  /** Strictly positive safe integer divisor denominator */
+  denominator: number;
+}
+
+/** Provisional per-game conversion rates for Official and Redeemable scoring tracks */
+export interface GameScoringConfig {
+  slug: string;
+  officialRate: ScoreConversionRate;
+  redeemableRate: ScoreConversionRate;
+}
+
+export type GameScoringConfigMap = Record<string, GameScoringConfig>;
+
+/** Inputs required by the pure scoring engine to evaluate a completed attempt */
+export interface ScoringCalculationInput {
+  gameSlug: string;
+  rawScore: number;
+  runMode: GameRunMode;
+  unlockedLevel: GlobalLevel;
+  currentOfficialPoints: number;
+}
+
+/** Structured, side-effect-free scoring breakdown returned by calculateAttemptScoring */
+export interface ScoringCalculationResult {
+  gameSlug: string;
+  runMode: GameRunMode;
+  rawScore: number;
+  unlockedLevel: GlobalLevel;
+  /** Lifetime official cap for unlockedLevel; null represents uncapped Level 6 */
+  officialCap: number | null;
+  /** Converted Official Competition Points before level gating or cap clamping */
+  officialCalculatedPoints: number;
+  /** Actual Official Competition Points awarded after Level 0 gating and lifetime cap clamping */
+  officialPointsAwarded: number;
+  /** Redeemable Game Points awarded (unaffected by QR level or Official cap; 0 in decorative mode) */
+  redeemablePointsAwarded: number;
+  /** Per-attempt Showcase Score (equals rawScore in decorative runs; 0 in credited runs) */
+  showcaseScore: number;
+  previousOfficialPoints: number;
+  updatedOfficialPoints: number;
+  remainingCapRoomBefore: number | null;
+  remainingCapRoomAfter: number | null;
+  isCapReached: boolean;
+  /**
+   * True whenever officialPointsAwarded < officialCalculatedPoints
+   * (raw arithmetic ceiling truncation, including Level 0's 0-point ceiling).
+   * Use classifyOfficialScoringOutcome(result) to distinguish Level 0 QR-lock,
+   * cap-already-reached, partial clamping, and normal awards.
+   */
+  wasClampedByCap: boolean;
+}
+
+/** Shared immutable fields recorded when a gameplay attempt launches */
+export interface GameAttemptRecordBase {
+  attemptId: string;
+  gameSlug: string;
+  runMode: GameRunMode;
+  creditConsumed: boolean;
+  /** Per-game scoring configuration snapshot captured at launch for deterministic settlement */
+  scoringConfigSnapshot: GameScoringConfig;
+  startedAt: string;
+}
+
+/** In-progress gameplay attempt awaiting terminal settlement */
+export interface LaunchedGameAttemptRecord extends GameAttemptRecordBase {
+  status: "launched";
+  rawScore: null;
+  officialPointsAwarded: 0;
+  redeemablePointsAwarded: 0;
+  /** Stored per-attempt only; any cumulative showcase total must be derived */
+  showcaseScore: 0;
+  endedAt: null;
+}
+
+/** Terminal gameplay attempt completed normally with settled scoring breakdown */
+export interface CompletedGameAttemptRecord extends GameAttemptRecordBase {
+  status: "completed";
+  rawScore: number;
+  officialPointsAwarded: number;
+  redeemablePointsAwarded: number;
+  /** Stored per-attempt only; any cumulative showcase total must be derived */
+  showcaseScore: number;
+  endedAt: string;
+  scoringResult: ScoringCalculationResult;
+}
+
+/** Terminal attempt ended prematurely; yields zero awards and forfeits consumed credits */
+export interface AbandonedGameAttemptRecord extends GameAttemptRecordBase {
+  status: "abandoned";
+  rawScore: null;
+  officialPointsAwarded: 0;
+  redeemablePointsAwarded: 0;
+  /** Stored per-attempt only; any cumulative showcase total must be derived */
+  showcaseScore: 0;
+  endedAt: string;
+  abandonReason?: string;
+}
+
+/** Terminal attempt halted due to platform or game execution failure; yields zero awards */
+export interface ErrorGameAttemptRecord extends GameAttemptRecordBase {
+  status: "error";
+  rawScore: null;
+  officialPointsAwarded: 0;
+  redeemablePointsAwarded: 0;
+  /** Stored per-attempt only; any cumulative showcase total must be derived */
+  showcaseScore: 0;
+  endedAt: string;
+  errorMessage?: string;
+}
+
+/** Discriminated union for gameplay attempt records across active and terminal lifecycle states */
+export type GameAttemptRecord =
+  | LaunchedGameAttemptRecord
+  | CompletedGameAttemptRecord
+  | AbandonedGameAttemptRecord
+  | ErrorGameAttemptRecord;
+
 export type QrScanOutcomeStatus =
   | "valid-unlock"
   | "cap-not-reached"
@@ -251,6 +402,7 @@ export interface LeaderboardRosterMember {
   handle: string;
   displayName: string;
   avatarSrc: string;
+  characterId: string;
   characterName?: string;
   factionId: FactionId | null;
   officialPoints: number;

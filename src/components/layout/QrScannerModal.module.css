@@ -142,7 +142,7 @@
 
 /* Idle / Denied / Processing Viewfinders */
 .viewfinder {
-  min-height: 210px;
+  min-height: 340px;
   border-radius: var(--radius-lg);
   border: 1.5px dashed var(--border-control);
   background-color: var(--surface-page);
@@ -240,6 +240,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 92px;
   padding: var(--space-3);
   background-color: var(--surface-sunken);
   border-top: 1px solid var(--border-divider);
@@ -267,7 +268,10 @@
 }
 
 .cameraStateText {
+  display: block;
   font-size: 0.8rem;
+  line-height: 1.4;
+  min-height: 2.8em;
   color: var(--text-secondary);
 }
 

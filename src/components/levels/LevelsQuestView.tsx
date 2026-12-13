@@ -41,16 +41,16 @@ export function LevelsQuestView() {
       "Sign in to your student profile to track unlocked levels and scan physical campus QR codes.";
   } else if (currentLevel === 0) {
     const lvl1 = getLevelTierMetadata(1);
-    nextUnlockMessage = `Ready for Level 1 QR: Scan Level 1 (${lvl1.title}) on campus to unlock Official Competition Points.`;
+    nextUnlockMessage = `Ready to unlock ${lvl1.title}: Scan Level 0 QR on campus to enable Official Competition Points.`;
   } else if (officialScoreCap === null) {
     nextUnlockMessage =
       "Maximum tier unlocked: Level 6 removes the Official Competition Points cap across all mini-games.";
   } else if (isCapReached) {
     const nextLvl = Math.min(6, currentLevel + 1) as GlobalLevel;
     const nextTier = getLevelTierMetadata(nextLvl);
-    nextUnlockMessage = `LVL ${currentLevel} cap reached! Ready to unlock ${formatLevelContextTag(nextLvl, nextTier.title)} via campus QR.`;
+    nextUnlockMessage = `LVL ${currentLevel} cap reached! Scan Level ${currentLevel} QR on campus to unlock ${formatLevelContextTag(nextLvl, nextTier.title)}.`;
   } else {
-    nextUnlockMessage = `Next QR locked until cap reached: Earn ${formatNumber(remainingCapRoom ?? 0)} more Official Competition Points (reach ${formatNumber(officialScoreCap)}) before scanning Level ${currentLevel + 1} QR.`;
+    nextUnlockMessage = `Next QR locked until cap reached: Earn ${formatNumber(remainingCapRoom ?? 0)} more Official Competition Points (reach ${formatNumber(officialScoreCap)}) before scanning Level ${currentLevel} QR for Level ${currentLevel + 1}.`;
   }
 
   const isNextQrReady = isAuthenticated && (currentLevel === 0 || isCapReached) && currentLevel < 6;
@@ -74,7 +74,7 @@ export function LevelsQuestView() {
               className={styles.headerScanBtn}
             >
               {isNextQrReady
-                ? `Scan Level ${currentLevel + 1} QR`
+                ? `Scan Level ${currentLevel} QR`
                 : "Open QR Scanner"}
             </Button>
           ) : (
@@ -238,7 +238,7 @@ export function LevelsQuestView() {
 
               if (!isAuthenticated) {
                 stateTone = tier.level === 0 ? "info" : "default";
-                stateLabel = tier.level === 0 ? "Starting State" : `Campus QR ${tier.level}`;
+                stateLabel = tier.level === 0 ? "Starting State" : `Via Level ${tier.level - 1} QR`;
               } else if (isCurrent) {
                 stateTone =
                   tier.level === 0
@@ -343,7 +343,7 @@ export function LevelsQuestView() {
                           onClick={openQrModal}
                           trailingIcon={<Icon name="qr" size={14} />}
                         >
-                          Scan Level {tier.level} QR
+                          Scan Level {currentLevel} QR
                         </Button>
                       </div>
                     ) : null}

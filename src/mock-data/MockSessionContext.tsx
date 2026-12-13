@@ -10,12 +10,30 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { formatNumber } from "@/lib/format";
+import {
+  createInitialLifecycleState,
+  createSessionCoordinator,
+  type CoordinatorAbandonOutcome,
+  type CoordinatorCompleteOutcome,
+  type CoordinatorFailOutcome,
+  type CoordinatorLaunchOutcome,
+  type SessionCoordinator,
+} from "@/mock-data/sessionCoordinator";
+import { assertValidPlayerCharacterTeam } from "@/mock-data/characterTeamMapping";
+import type { SessionLifecycleState } from "@/mock-data/sessionLifecycle";
+import {
+  buildPersistedSessionEnvelope,
+  deriveSessionNamespace,
+  hydrateSessionFromStorage,
+  loadAndRecoverNamespace,
+  persistGuestLogoutMarker,
+  persistSessionState,
+  removeSessionNamespace,
+} from "@/mock-data/sessionPersistence";
 import {
   authorizeAttemptLaunch,
   checkSessionConnectivity,
   deriveInitialInventory,
-  getLevelTierMetadata,
   probeCampusQrCode as _unusedProbeRef,
   processStoreRedemption,
   SESSION_DEFAULT_SNAPSHOT,
@@ -24,6 +42,7 @@ import type {
   ActivityNotification,
   DevLeaderboardPresetEntry,
   DevPresetEntry,
+  GameAttemptRecord,
   GameRunMode,
   GameRunStatEntry,
   GlobalLevel,
@@ -37,11 +56,19 @@ import type {
 // Retain explicit service usage import reference cleanly
 void _unusedProbeRef;
 
+export type {
+  CoordinatorAbandonOutcome,
+  CoordinatorCompleteOutcome,
+  CoordinatorFailOutcome,
+  CoordinatorLaunchOutcome,
+};
+
 interface MockSessionContextValue {
   presetId: string;
   activeDevPresetKey: string;
   isSimulatedNetworkFailure: boolean;
   snapshot: PlayerSessionSnapshot;
+  attempts: GameAttemptRecord[];
   inventoryItems: OwnerInventoryItem[];
   gameStatsBySlug: Record<string, GameRunStatEntry>;
   notifications: ActivityNotification[];
@@ -61,6 +88,20 @@ interface MockSessionContextValue {
   ) => void;
   completeMockOnboarding: (nextSnapshot: PlayerSessionSnapshot) => void;
   logoutMockSession: () => void;
+  launchGameAttempt: (
+    gameSlug: string,
+    runMode: GameRunMode
+  ) => Promise<CoordinatorLaunchOutcome>;
+  completeGameAttempt: (
+    attemptId: string,
+    rawScore: number,
+    gameTitle?: string
+  ) => CoordinatorCompleteOutcome;
+  abandonGameAttempt: (attemptId: string) => CoordinatorAbandonOutcome;
+  failGameAttempt: (
+    attemptId: string,
+    errorMessage?: string
+  ) => CoordinatorFailOutcome;
   consumeMockCreditForAttempt: (attemptKey: string) => Promise<boolean>;
   recordMockGameRun: (
     gameSlug: string,
@@ -83,20 +124,44 @@ interface MockSessionContextValue {
 
 const MockSessionContext = createContext<MockSessionContextValue | null>(null);
 
+function createPersistenceSignature(
+  presetId: string,
+  activeDevPresetKey: string,
+  state: SessionLifecycleState,
+  inventoryItems: OwnerInventoryItem[],
+  notifications: ActivityNotification[],
+  isLeaderboardEmpty: boolean,
+  isEventsEmpty: boolean
+): string | null {
+  const envelope = buildPersistedSessionEnvelope({
+    presetId,
+    activeDevPresetKey,
+    state,
+    inventoryItems,
+    notifications,
+    isLeaderboardEmpty,
+    isEventsEmpty,
+    savedAt: "",
+  });
+  if (!envelope) {
+    return null;
+  }
+  return JSON.stringify({
+    namespace: envelope.namespace,
+    payload: envelope.payload,
+  });
+}
+
 export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [presetId, setPresetId] = useState<string>("guest");
   const [activeDevPresetKey, setActiveDevPresetKey] = useState<string>("guest");
   const [isSimulatedNetworkFailure, setIsSimulatedNetworkFailure] = useState(false);
-  const [snapshot, setSnapshot] = useState<PlayerSessionSnapshot>(
-    SESSION_DEFAULT_SNAPSHOT
+  const [lifecycleState, setLifecycleState] = useState<SessionLifecycleState>(() =>
+    createInitialLifecycleState(SESSION_DEFAULT_SNAPSHOT)
   );
   const [inventoryItems, setInventoryItems] = useState<OwnerInventoryItem[]>([]);
-  const [gameStatsBySlug, setGameStatsBySlug] = useState<
-    Record<string, GameRunStatEntry>
-  >({});
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
-  const [recentActivity, setRecentActivity] = useState<RecentActivityItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isLeaderboardEmpty, setIsLeaderboardEmpty] = useState(false);
   const [isEventsEmpty, setIsEventsEmpty] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
@@ -104,92 +169,281 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const consumedAttemptsRef = useRef<Set<string>>(new Set());
-  const storePurchaseLockRef = useRef<boolean>(false);
+  const hasHydratedRef = useRef<boolean>(false);
   const hasUserInteractedRef = useRef<boolean>(false);
-  const snapshotRef = useRef<PlayerSessionSnapshot>(snapshot);
+  const lastPersistedSignatureRef = useRef<string | null>(null);
+  const coordinatorRef = useRef<SessionCoordinator | null>(null);
 
-  useEffect(() => {
-    snapshotRef.current = snapshot;
-  }, [snapshot]);
+  const getCoordinator = useCallback((): SessionCoordinator => {
+    if (!coordinatorRef.current) {
+      coordinatorRef.current = createSessionCoordinator({
+        authorizeLaunch: authorizeAttemptLaunch,
+        processStoreRedemption,
+        onCommitLifecycleState: (nextState) => {
+          setLifecycleState(nextState);
+        },
+        onUserInteraction: () => {
+          hasUserInteractedRef.current = true;
+        },
+      });
+    }
+    return coordinatorRef.current;
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
   }, [reducedMotion]);
 
-  // Development-only preset hydration: completely eliminated from production bundles.
+  // Hydrate versioned browser-tab session after mount so SSR and initial render match cleanly.
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") {
-      return;
-    }
-
     let cancelled = false;
-    void import("@/mock-data/fixtures/devPresets.fixture").then((mod) => {
-      if (cancelled || hasUserInteractedRef.current) {
-        return;
-      }
-      const initialDevEntry = mod.DEV_PRESETS["level-3-active"];
-      setPresetId(initialDevEntry.id);
-      setActiveDevPresetKey(initialDevEntry.id);
-      setIsSimulatedNetworkFailure(initialDevEntry.simulateNetworkFailure);
-      setSnapshot(initialDevEntry.snapshot);
-      setInventoryItems(
-        initialDevEntry.initialInventory ??
-          deriveInitialInventory(initialDevEntry.snapshot)
-      );
-      setGameStatsBySlug(initialDevEntry.initialGameStats ?? {});
-      setNotifications(initialDevEntry.notifications);
-      setRecentActivity(initialDevEntry.recentActivity);
-    });
+
+    void Promise.resolve()
+      .then(() => {
+        if (cancelled || hasUserInteractedRef.current) {
+          return undefined;
+        }
+
+        const outcome = hydrateSessionFromStorage(new Date().toISOString());
+
+        if (outcome.status === "restored") {
+          const coordinator = getCoordinator();
+          coordinator.advanceEpoch();
+          setPresetId(outcome.meta.presetId);
+          setActiveDevPresetKey(outcome.meta.activeDevPresetKey);
+          setIsSimulatedNetworkFailure(false);
+          coordinator.resetSession({
+            snapshot: outcome.state.snapshot,
+            attempts: outcome.state.attempts,
+            gameStatsBySlug: outcome.state.gameStatsBySlug,
+            recentActivity: outcome.state.recentActivity,
+            markUserInteracted: false,
+          });
+          setInventoryItems(outcome.meta.inventoryItems);
+          setNotifications(outcome.meta.notifications);
+          setIsLeaderboardEmpty(outcome.meta.isLeaderboardEmpty);
+          setIsEventsEmpty(outcome.meta.isEventsEmpty);
+          setNetworkError(null);
+          lastPersistedSignatureRef.current =
+            outcome.recoveredInterruptedCount === 0
+              ? createPersistenceSignature(
+                  outcome.meta.presetId,
+                  outcome.meta.activeDevPresetKey,
+                  outcome.state,
+                  outcome.meta.inventoryItems,
+                  outcome.meta.notifications,
+                  outcome.meta.isLeaderboardEmpty,
+                  outcome.meta.isEventsEmpty
+                )
+              : null;
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+          return undefined;
+        }
+
+        if (
+          outcome.status === "explicit-guest" ||
+          process.env.NODE_ENV !== "development"
+        ) {
+          if (
+            outcome.status === "corrupted" &&
+            process.env.NODE_ENV === "development"
+          ) {
+            console.warn(
+              "[mock-session] Reset corrupted session storage entry:",
+              outcome.reason
+            );
+          }
+          lastPersistedSignatureRef.current =
+            outcome.status === "explicit-guest" ? "__guest__" : null;
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+          return undefined;
+        }
+
+        if (outcome.status === "corrupted") {
+          console.warn(
+            "[mock-session] Reset corrupted dev session storage entry:",
+            outcome.reason
+          );
+        }
+
+        // Development-only preset hydration: completely eliminated from production bundles.
+        return import("@/mock-data/fixtures/devPresets.fixture").then((mod) => {
+          if (cancelled || hasUserInteractedRef.current) {
+            return;
+          }
+          const initialDevEntry = mod.DEV_PRESETS["level-3-active"];
+          setPresetId(initialDevEntry.id);
+          setActiveDevPresetKey(initialDevEntry.id);
+          setIsSimulatedNetworkFailure(initialDevEntry.simulateNetworkFailure);
+          getCoordinator().resetSession({
+            snapshot: initialDevEntry.snapshot,
+            gameStatsBySlug: initialDevEntry.initialGameStats ?? {},
+            recentActivity: initialDevEntry.recentActivity,
+            markUserInteracted: false,
+          });
+          setInventoryItems(
+            initialDevEntry.initialInventory ??
+              deriveInitialInventory(initialDevEntry.snapshot)
+          );
+          setNotifications(initialDevEntry.notifications);
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+        });
+      })
+      .catch(() => {
+        if (cancelled || hasUserInteractedRef.current) {
+          return;
+        }
+        hasHydratedRef.current = true;
+        setIsLoading(false);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [getCoordinator]);
 
-  const applyDevCorePreset = useCallback(async (entry: DevPresetEntry) => {
-    hasUserInteractedRef.current = true;
-    consumedAttemptsRef.current.clear();
-    setPresetId(entry.id);
-    setActiveDevPresetKey(entry.id);
-    setIsSimulatedNetworkFailure(entry.simulateNetworkFailure);
-    setNotifications(entry.notifications);
-    setRecentActivity(entry.recentActivity);
-    setIsLeaderboardEmpty(false);
-    setIsEventsEmpty(false);
-    setIsLoading(true);
-    setNetworkError(null);
-
-    try {
-      await checkSessionConnectivity(entry.simulateNetworkFailure);
-      setSnapshot(entry.snapshot);
-      setInventoryItems(
-        entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
-      );
-      setGameStatsBySlug(entry.initialGameStats ?? {});
-    } catch (error) {
-      setSnapshot(entry.snapshot);
-      setInventoryItems(
-        entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
-      );
-      setGameStatsBySlug(entry.initialGameStats ?? {});
-      setNetworkError(
-        error instanceof Error ? error.message : "Simulated connection failure."
-      );
-    } finally {
-      setIsLoading(false);
+  // Persist authoritative authenticated mock session changes after hydration completes.
+  useEffect(() => {
+    if (!hasHydratedRef.current || isLoading) {
+      return;
     }
-  }, []);
+    if (!lifecycleState.snapshot.isAuthenticated) {
+      return;
+    }
+
+    const signature = createPersistenceSignature(
+      presetId,
+      activeDevPresetKey,
+      lifecycleState,
+      inventoryItems,
+      notifications,
+      isLeaderboardEmpty,
+      isEventsEmpty
+    );
+    if (!signature || signature === lastPersistedSignatureRef.current) {
+      return;
+    }
+
+    const saved = persistSessionState({
+      presetId,
+      activeDevPresetKey,
+      state: lifecycleState,
+      inventoryItems,
+      notifications,
+      isLeaderboardEmpty,
+      isEventsEmpty,
+      savedAt: new Date().toISOString(),
+    });
+    if (saved.ok) {
+      lastPersistedSignatureRef.current = signature;
+    } else if (process.env.NODE_ENV === "development") {
+      console.warn(
+        "[mock-session] Unable to persist mock session state to sessionStorage."
+      );
+    }
+  }, [
+    lifecycleState,
+    inventoryItems,
+    notifications,
+    presetId,
+    activeDevPresetKey,
+    isLeaderboardEmpty,
+    isEventsEmpty,
+    isLoading,
+  ]);
+
+  const applyDevCorePreset = useCallback(
+    async (entry: DevPresetEntry) => {
+      if (entry.snapshot.isAuthenticated && entry.snapshot.player) {
+        assertValidPlayerCharacterTeam(entry.snapshot.player, {
+          requireAssignment: true,
+        });
+      }
+      const coordinator = getCoordinator();
+      hasUserInteractedRef.current = true;
+      const opEpoch = coordinator.advanceEpoch();
+      let activeEpoch = opEpoch;
+
+      setPresetId(entry.id);
+      setActiveDevPresetKey(entry.id);
+      setIsSimulatedNetworkFailure(entry.simulateNetworkFailure);
+      setNotifications(entry.notifications);
+      setIsLeaderboardEmpty(false);
+      setIsEventsEmpty(false);
+      setIsLoading(true);
+      setNetworkError(null);
+
+      try {
+        await checkSessionConnectivity(entry.simulateNetworkFailure);
+        if (coordinator.getEpoch() !== opEpoch) {
+          return;
+        }
+        activeEpoch = coordinator.resetSession({
+          snapshot: entry.snapshot,
+          gameStatsBySlug: entry.initialGameStats ?? {},
+          recentActivity: entry.recentActivity,
+        });
+        setInventoryItems(
+          entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
+        );
+        hasHydratedRef.current = true;
+        if (!entry.snapshot.isAuthenticated) {
+          persistGuestLogoutMarker();
+          lastPersistedSignatureRef.current = "__guest__";
+        } else {
+          lastPersistedSignatureRef.current = null;
+        }
+      } catch (error) {
+        if (coordinator.getEpoch() !== opEpoch) {
+          return;
+        }
+        activeEpoch = coordinator.resetSession({
+          snapshot: entry.snapshot,
+          gameStatsBySlug: entry.initialGameStats ?? {},
+          recentActivity: entry.recentActivity,
+        });
+        setInventoryItems(
+          entry.initialInventory ?? deriveInitialInventory(entry.snapshot)
+        );
+        hasHydratedRef.current = true;
+        if (!entry.snapshot.isAuthenticated) {
+          persistGuestLogoutMarker();
+          lastPersistedSignatureRef.current = "__guest__";
+        } else {
+          lastPersistedSignatureRef.current = null;
+        }
+        setNetworkError(
+          error instanceof Error ? error.message : "Simulated connection failure."
+        );
+      } finally {
+        if (coordinator.getEpoch() === activeEpoch) {
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+        }
+      }
+    },
+    [getCoordinator]
+  );
 
   const applyDevLeaderboardPreset = useCallback(
     async (entry: DevLeaderboardPresetEntry) => {
+      if (entry.snapshot.isAuthenticated && entry.snapshot.player) {
+        assertValidPlayerCharacterTeam(entry.snapshot.player, {
+          requireAssignment: true,
+        });
+      }
+      const coordinator = getCoordinator();
       hasUserInteractedRef.current = true;
-      consumedAttemptsRef.current.clear();
+      const opEpoch = coordinator.advanceEpoch();
+      let activeEpoch = opEpoch;
+
       setPresetId(entry.basePresetId);
       setActiveDevPresetKey(entry.key);
       setIsSimulatedNetworkFailure(false);
       setNotifications(entry.notifications);
-      setRecentActivity(entry.recentActivity);
       setIsLeaderboardEmpty(Boolean(entry.simulateEmptyLeaderboard));
       setIsEventsEmpty(Boolean(entry.simulateEmptyEvents));
       setIsLoading(true);
@@ -197,17 +451,32 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
 
       try {
         await checkSessionConnectivity(false);
-        setSnapshot(entry.snapshot);
+        if (coordinator.getEpoch() !== opEpoch) {
+          return;
+        }
+        activeEpoch = coordinator.resetSession({
+          snapshot: entry.snapshot,
+          gameStatsBySlug: entry.initialGameStatsOverride ?? {},
+          recentActivity: entry.recentActivity,
+        });
         setInventoryItems(
-          entry.initialInventoryOverride ??
-            deriveInitialInventory(entry.snapshot)
+          entry.initialInventoryOverride ?? deriveInitialInventory(entry.snapshot)
         );
-        setGameStatsBySlug(entry.initialGameStatsOverride ?? {});
+        hasHydratedRef.current = true;
+        if (!entry.snapshot.isAuthenticated) {
+          persistGuestLogoutMarker();
+          lastPersistedSignatureRef.current = "__guest__";
+        } else {
+          lastPersistedSignatureRef.current = null;
+        }
       } finally {
-        setIsLoading(false);
+        if (coordinator.getEpoch() === activeEpoch) {
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+        }
       }
     },
-    []
+    [getCoordinator]
   );
 
   const applyAuthSession = useCallback(
@@ -215,104 +484,205 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       nextSnapshot: PlayerSessionSnapshot,
       nextPresetId: string = "authenticated"
     ) => {
+      if (nextSnapshot.isAuthenticated) {
+        assertValidPlayerCharacterTeam(nextSnapshot.player, {
+          requireAssignment: true,
+        });
+      }
       hasUserInteractedRef.current = true;
-      consumedAttemptsRef.current.clear();
+      hasHydratedRef.current = true;
+      const coordinator = getCoordinator();
+      coordinator.advanceEpoch();
+
+      const targetNamespace = deriveSessionNamespace(nextSnapshot, nextPresetId);
+
+      if (
+        nextSnapshot.isAuthenticated &&
+        nextPresetId === "authenticated" &&
+        nextSnapshot.hasCompletedOnboarding &&
+        targetNamespace
+      ) {
+        const restored = loadAndRecoverNamespace(
+          targetNamespace,
+          new Date().toISOString()
+        );
+        if (restored.found) {
+          const restoredPlayer = restored.state.snapshot.player
+            ? {
+                ...restored.state.snapshot.player,
+                email:
+                  restored.state.snapshot.player.email ??
+                  nextSnapshot.player?.email,
+              }
+            : null;
+          setPresetId(restored.meta.presetId);
+          setActiveDevPresetKey(restored.meta.activeDevPresetKey);
+          setIsSimulatedNetworkFailure(false);
+          coordinator.resetSession({
+            snapshot: {
+              ...restored.state.snapshot,
+              player: restoredPlayer,
+            },
+            attempts: restored.state.attempts,
+            gameStatsBySlug: restored.state.gameStatsBySlug,
+            recentActivity: restored.state.recentActivity,
+          });
+          setInventoryItems(restored.meta.inventoryItems);
+          setNotifications(restored.meta.notifications);
+          setIsLeaderboardEmpty(restored.meta.isLeaderboardEmpty);
+          setIsEventsEmpty(restored.meta.isEventsEmpty);
+          setNetworkError(null);
+          // Always ensure persistence flushes so ACTIVE_SESSION_NAMESPACE_KEY flips back from guest marker.
+          lastPersistedSignatureRef.current = null;
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      if (
+        nextSnapshot.isAuthenticated &&
+        !nextSnapshot.hasCompletedOnboarding &&
+        targetNamespace
+      ) {
+        removeSessionNamespace(targetNamespace);
+      }
+
       setPresetId(nextPresetId);
       setActiveDevPresetKey(nextPresetId);
       setIsSimulatedNetworkFailure(false);
-      setSnapshot(nextSnapshot);
+      coordinator.resetSession({
+        snapshot: nextSnapshot,
+        attempts: [],
+        gameStatsBySlug: {},
+        recentActivity: [],
+      });
       setInventoryItems(deriveInitialInventory(nextSnapshot));
-      setGameStatsBySlug({});
       setNotifications([]);
-      setRecentActivity([]);
       setIsLeaderboardEmpty(false);
       setIsEventsEmpty(false);
       setNetworkError(null);
+      if (!nextSnapshot.isAuthenticated) {
+        persistGuestLogoutMarker();
+        lastPersistedSignatureRef.current = "__guest__";
+      } else {
+        lastPersistedSignatureRef.current = null;
+      }
+      setIsLoading(false);
     },
-    []
+    [getCoordinator]
   );
 
-  const completeMockOnboarding = useCallback((nextSnapshot: PlayerSessionSnapshot) => {
-    hasUserInteractedRef.current = true;
-    consumedAttemptsRef.current.clear();
-    setPresetId("authenticated");
-    setActiveDevPresetKey("authenticated");
-    setIsSimulatedNetworkFailure(false);
-    setSnapshot(nextSnapshot);
-    setInventoryItems([]);
-    setGameStatsBySlug({});
-    setNotifications([
-      {
-        id: "notif-onboarded",
-        title: "Level 0 Player Pass Active",
-        detail:
-          "Play any mini-game right away, or scan a Level 1 campus QR to unlock Official Competition Points.",
-        timeLabel: "Just now",
-        tone: "info",
-      },
-    ]);
-    setRecentActivity([
-      {
-        id: "act-onboarded",
-        category: "team",
-        title: "Player Pass Created",
-        detail: "Started at Level 0 with Open Access to all mini-games.",
-        timeLabel: "Just now",
-      },
-    ]);
-    setIsLeaderboardEmpty(false);
-    setIsEventsEmpty(false);
-    setNetworkError(null);
-  }, []);
+  const completeMockOnboarding = useCallback(
+    (nextSnapshot: PlayerSessionSnapshot) => {
+      assertValidPlayerCharacterTeam(nextSnapshot.player, {
+        requireAssignment: true,
+      });
+      hasUserInteractedRef.current = true;
+      hasHydratedRef.current = true;
+      const coordinator = getCoordinator();
+      const previousNamespace = deriveSessionNamespace(
+        coordinator.getState().snapshot,
+        activeDevPresetKey
+      );
+      const nextNamespace = deriveSessionNamespace(nextSnapshot, "authenticated");
+      if (previousNamespace && previousNamespace !== nextNamespace) {
+        removeSessionNamespace(previousNamespace);
+      }
+
+      coordinator.advanceEpoch();
+      setPresetId("authenticated");
+      setActiveDevPresetKey("authenticated");
+      setIsSimulatedNetworkFailure(false);
+      coordinator.resetSession({
+        snapshot: nextSnapshot,
+        attempts: [],
+        gameStatsBySlug: {},
+        recentActivity: [
+          {
+            id: "act-onboarded",
+            category: "team",
+            title: "Player Pass Created",
+            detail: "Started at Level 0 with Open Access to all mini-games.",
+            timeLabel: "Just now",
+          },
+        ],
+      });
+      setInventoryItems([]);
+      setNotifications([
+        {
+          id: "notif-onboarded",
+          title: "Level 0 Player Pass Active",
+          detail:
+            "Play any mini-game right away, or scan the Level 0 campus QR to unlock Level 1 & Official Competition Points.",
+          timeLabel: "Just now",
+          tone: "info",
+        },
+      ]);
+      setIsLeaderboardEmpty(false);
+      setIsEventsEmpty(false);
+      setNetworkError(null);
+      lastPersistedSignatureRef.current = null;
+      setIsLoading(false);
+    },
+    [getCoordinator, activeDevPresetKey]
+  );
 
   const logoutMockSession = useCallback(() => {
     hasUserInteractedRef.current = true;
-    consumedAttemptsRef.current.clear();
+    hasHydratedRef.current = true;
+    const coordinator = getCoordinator();
+    coordinator.advanceEpoch();
     setPresetId("guest");
     setActiveDevPresetKey("guest");
     setIsSimulatedNetworkFailure(false);
-    setSnapshot(SESSION_DEFAULT_SNAPSHOT);
+    coordinator.resetSession({
+      snapshot: SESSION_DEFAULT_SNAPSHOT,
+      attempts: [],
+      gameStatsBySlug: {},
+      recentActivity: [],
+    });
     setInventoryItems([]);
-    setGameStatsBySlug({});
     setNotifications([]);
-    setRecentActivity([]);
     setIsLeaderboardEmpty(false);
     setIsEventsEmpty(false);
     setNetworkError(null);
-  }, []);
+    persistGuestLogoutMarker();
+    lastPersistedSignatureRef.current = "__guest__";
+    setIsLoading(false);
+  }, [getCoordinator]);
+
+  const launchGameAttempt = useCallback(
+    (gameSlug: string, runMode: GameRunMode): Promise<CoordinatorLaunchOutcome> =>
+      getCoordinator().launchGameAttempt(gameSlug, runMode),
+    [getCoordinator]
+  );
+
+  const completeGameAttempt = useCallback(
+    (
+      attemptId: string,
+      rawScore: number,
+      gameTitle?: string
+    ): CoordinatorCompleteOutcome =>
+      getCoordinator().completeGameAttempt(attemptId, rawScore, gameTitle),
+    [getCoordinator]
+  );
+
+  const abandonGameAttempt = useCallback(
+    (attemptId: string): CoordinatorAbandonOutcome =>
+      getCoordinator().abandonGameAttempt(attemptId),
+    [getCoordinator]
+  );
+
+  const failGameAttempt = useCallback(
+    (attemptId: string, errorMessage?: string): CoordinatorFailOutcome =>
+      getCoordinator().failGameAttempt(attemptId, errorMessage),
+    [getCoordinator]
+  );
 
   const consumeMockCreditForAttempt = useCallback(
-    async (attemptKey: string): Promise<boolean> => {
-      hasUserInteractedRef.current = true;
-      if (consumedAttemptsRef.current.has(attemptKey)) {
-        return false;
-      }
-
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot.isAuthenticated || currentSnapshot.availableCredits <= 0) {
-        return false;
-      }
-
-      consumedAttemptsRef.current.add(attemptKey);
-
-      try {
-        await authorizeAttemptLaunch("credited", currentSnapshot);
-        setSnapshot((prev) => {
-          if (!prev.isAuthenticated || prev.availableCredits <= 0) {
-            return prev;
-          }
-          return {
-            ...prev,
-            availableCredits: prev.availableCredits - 1,
-          };
-        });
-        return true;
-      } catch {
-        consumedAttemptsRef.current.delete(attemptKey);
-        return false;
-      }
-    },
-    []
+    (attemptKey: string): Promise<boolean> =>
+      getCoordinator().consumeCreditCompat(attemptKey),
+    [getCoordinator]
   );
 
   const recordMockGameRun = useCallback(
@@ -322,246 +692,87 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       rawRunScore: number,
       runMode: GameRunMode
     ) => {
-      if (!snapshotRef.current.isAuthenticated) {
-        return;
-      }
-
-      setGameStatsBySlug((prev) => {
-        const existing = prev[gameSlug] ?? {
-          personalBestScore: null,
-          runsLogged: 0,
-          creditedRuns: 0,
-          decorativeRuns: 0,
-        };
-
-        if (runMode === "credited") {
-          const nextBest =
-            existing.personalBestScore === null
-              ? rawRunScore
-              : Math.max(existing.personalBestScore, rawRunScore);
-          return {
-            ...prev,
-            [gameSlug]: {
-              personalBestScore: nextBest,
-              runsLogged: existing.runsLogged + 1,
-              creditedRuns: existing.creditedRuns + 1,
-              decorativeRuns: existing.decorativeRuns,
-            },
-          };
-        }
-
-        // Preserve strict distinction: decorative runs increment run counters
-        // without altering credited personalBestScore.
-        return {
-          ...prev,
-          [gameSlug]: {
-            personalBestScore: existing.personalBestScore,
-            runsLogged: existing.runsLogged + 1,
-            creditedRuns: existing.creditedRuns,
-            decorativeRuns: existing.decorativeRuns + 1,
-          },
-        };
-      });
-
-      const modeLabel =
-        runMode === "credited" ? "Credited Run (Mock)" : "Decorative Run";
-      setRecentActivity((prev) => [
-        {
-          id: `act-run-${Date.now()}`,
-          category: "game",
-          title: `${gameTitle} — ${modeLabel}`,
-          detail: `Raw score ${formatNumber(rawRunScore)} via temporary test adapter`,
-          timeLabel: "Just now",
-        },
-        ...prev.slice(0, 5),
-      ]);
+      getCoordinator().recordRunCompat(gameSlug, gameTitle, rawRunScore, runMode);
     },
-    []
+    [getCoordinator]
   );
 
-  const applyMockLevelUnlock = useCallback((targetLevel: GlobalLevel): boolean => {
-    const current = snapshotRef.current;
-    const { currentLevel, isCapReached } = current.levelInfo;
-    if (!current.isAuthenticated) {
-      return false;
-    }
-    if (targetLevel !== currentLevel + 1) {
-      return false;
-    }
-    if (currentLevel > 0 && !isCapReached) {
-      return false;
-    }
-
-    const nextTier = getLevelTierMetadata(targetLevel);
-    const nextCap = nextTier.illustrativeCap;
-    const nextRemaining =
-      nextCap === null
-        ? null
-        : Math.max(0, nextCap - current.balances.officialPoints);
-
-    setSnapshot((prev) => {
-      if (
-        !prev.isAuthenticated ||
-        targetLevel !== prev.levelInfo.currentLevel + 1
-      ) {
-        return prev;
+  const applyMockLevelUnlock = useCallback(
+    (targetLevel: GlobalLevel): boolean => {
+      const outcome = getCoordinator().applyLevelUnlock(targetLevel);
+      if (outcome.applied && outcome.notification) {
+        const nextNotification = outcome.notification;
+        setNotifications((prev) => [nextNotification, ...prev.slice(0, 4)]);
       }
-      if (prev.levelInfo.currentLevel > 0 && !prev.levelInfo.isCapReached) {
-        return prev;
-      }
-      const cap = nextTier.illustrativeCap;
-      const room =
-        cap === null ? null : Math.max(0, cap - prev.balances.officialPoints);
-      return {
-        ...prev,
-        levelInfo: {
-          currentLevel: targetLevel,
-          levelTitle: nextTier.title,
-          officialScoreCap: cap,
-          remainingCapRoom: room,
-          isCapReached: cap !== null && prev.balances.officialPoints >= cap,
-          isOfficialScoringUnlocked: true,
-        },
-      };
-    });
-
-    setNotifications((prev) => [
-      {
-        id: `notif-lvl-unlock-${targetLevel}-${Date.now()}`,
-        title: `Level ${targetLevel} Unlocked`,
-        detail:
-          nextCap === null
-            ? `${nextTier.title} unlocked — Official Competition Points are now uncapped.`
-            : `${nextTier.title} unlocked — illustrative Official cap updated to ${formatNumber(nextCap)} (${formatNumber(nextRemaining ?? 0)} room).`,
-        timeLabel: "Just now",
-        tone: "official",
-      },
-      ...prev.slice(0, 4),
-    ]);
-
-    setRecentActivity((prev) => [
-      {
-        id: `act-lvl-unlock-${targetLevel}-${Date.now()}`,
-        category: "qr",
-        title: `Level ${targetLevel} Campus QR Unlocked`,
-        detail:
-          nextCap === null
-            ? `${nextTier.title} tier activated (Uncapped Official Competition Points).`
-            : `${nextTier.title} tier activated (Illustrative cap: ${formatNumber(nextCap)}).`,
-        timeLabel: "Just now",
-      },
-      ...prev.slice(0, 5),
-    ]);
-
-    return true;
-  }, []);
+      return outcome.applied;
+    },
+    [getCoordinator]
+  );
 
   const redeemStoreReward = useCallback(
     async (
       reward: StoreRewardItem,
       method: "redeemable-points" | "real-money-placeholder"
     ): Promise<StorePurchaseResult> => {
-      if (storePurchaseLockRef.current) {
-        return {
-          status: "error",
-          message: "Another store action is already in progress.",
-        };
-      }
-
-      storePurchaseLockRef.current = true;
-      try {
-        const result = await processStoreRedemption(
-          reward,
-          snapshotRef.current,
-          method
-        );
-
-        if (result.status === "success" && result.newInventoryItem) {
-          const item = result.newInventoryItem;
-          setSnapshot((prev) => {
-            if (!prev.isAuthenticated) {
-              return prev;
-            }
-            const nextRedeemable =
-              method === "redeemable-points" && reward.redeemableCost !== null
-                ? Math.max(0, prev.balances.redeemablePoints - reward.redeemableCost)
-                : prev.balances.redeemablePoints;
-            return {
-              ...prev,
-              balances: {
-                ...prev.balances,
-                redeemablePoints: nextRedeemable,
-              },
-            };
-          });
-
-          setInventoryItems((prev) => [item, ...prev]);
-          setNotifications((prev) => [
-            {
-              id: `notif-store-${Date.now()}`,
-              title:
-                method === "redeemable-points"
-                  ? "Reward Redeemed (Mock)"
-                  : "Placeholder Cash Order Logged",
-              detail: `${reward.title} added to your Profile Inventory.`,
-              timeLabel: "Just now",
-              tone: method === "redeemable-points" ? "redeemable" : "info",
-            },
-            ...prev.slice(0, 4),
-          ]);
-          setRecentActivity((prev) => [
-            {
-              id: `act-store-${Date.now()}`,
-              category: "store",
-              title: `${reward.title} Acquired`,
-              detail:
-                method === "redeemable-points" && reward.redeemableCost !== null
-                  ? `Spent ${formatNumber(reward.redeemableCost)} Redeemable Game Points.`
-                  : "Initiated illustrative cash checkout placeholder (no payment processed).",
-              timeLabel: "Just now",
-            },
-            ...prev.slice(0, 5),
-          ]);
+      const outcome = await getCoordinator().redeemStoreReward(reward, method);
+      if (outcome.result.status === "success" && outcome.newInventoryItem) {
+        const addedItem = outcome.newInventoryItem;
+        setInventoryItems((prev) => [addedItem, ...prev]);
+        if (outcome.notification) {
+          const nextNotification = outcome.notification;
+          setNotifications((prev) => [nextNotification, ...prev.slice(0, 4)]);
         }
-
-        return result;
-      } finally {
-        storePurchaseLockRef.current = false;
       }
+      return outcome.result;
     },
-    []
+    [getCoordinator]
   );
 
   const retryLoad = useCallback(() => {
+    const coordinator = getCoordinator();
     const recoverDevFailure = isSimulatedNetworkFailure;
     hasUserInteractedRef.current = true;
+    const opEpoch = coordinator.advanceEpoch();
+    let activeEpoch = opEpoch;
+
     setIsLoading(true);
     setNetworkError(null);
     setIsSimulatedNetworkFailure(false);
 
     void checkSessionConnectivity(false)
       .then(() => {
+        if (coordinator.getEpoch() !== opEpoch) {
+          return undefined;
+        }
         if (process.env.NODE_ENV === "development" && recoverDevFailure) {
           return import("@/mock-data/fixtures/devPresets.fixture").then((mod) => {
+            if (coordinator.getEpoch() !== opEpoch) {
+              return;
+            }
             const recovered = mod.DEV_PRESETS["level-3-active"];
             setPresetId(recovered.id);
             setActiveDevPresetKey(recovered.id);
-            setSnapshot(recovered.snapshot);
+            activeEpoch = coordinator.resetSession({
+              snapshot: recovered.snapshot,
+              gameStatsBySlug: recovered.initialGameStats ?? {},
+              recentActivity: recovered.recentActivity,
+            });
             setInventoryItems(
               recovered.initialInventory ??
                 deriveInitialInventory(recovered.snapshot)
             );
-            setGameStatsBySlug(recovered.initialGameStats ?? {});
             setNotifications(recovered.notifications);
-            setRecentActivity(recovered.recentActivity);
           });
         }
         return undefined;
       })
       .finally(() => {
-        setIsLoading(false);
+        if (coordinator.getEpoch() === activeEpoch) {
+          hasHydratedRef.current = true;
+          setIsLoading(false);
+        }
       });
-  }, [isSimulatedNetworkFailure]);
+  }, [getCoordinator, isSimulatedNetworkFailure]);
 
   const openQrModal = useCallback(() => {
     setIsNotificationsOpen(false);
@@ -590,11 +801,12 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       activeDevPresetKey,
       isSimulatedNetworkFailure,
-      snapshot,
+      snapshot: lifecycleState.snapshot,
+      attempts: lifecycleState.attempts,
       inventoryItems,
-      gameStatsBySlug,
+      gameStatsBySlug: lifecycleState.gameStatsBySlug,
       notifications,
-      recentActivity,
+      recentActivity: lifecycleState.recentActivity,
       isLoading,
       isLeaderboardEmpty:
         process.env.NODE_ENV === "development" ? isLeaderboardEmpty : false,
@@ -609,6 +821,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       applyAuthSession,
       completeMockOnboarding,
       logoutMockSession,
+      launchGameAttempt,
+      completeGameAttempt,
+      abandonGameAttempt,
+      failGameAttempt,
       consumeMockCreditForAttempt,
       recordMockGameRun,
       applyMockLevelUnlock,
@@ -624,11 +840,9 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       presetId,
       activeDevPresetKey,
       isSimulatedNetworkFailure,
-      snapshot,
+      lifecycleState,
       inventoryItems,
-      gameStatsBySlug,
       notifications,
-      recentActivity,
       isLoading,
       isLeaderboardEmpty,
       isEventsEmpty,
@@ -641,6 +855,10 @@ export function MockSessionProvider({ children }: { children: ReactNode }) {
       applyAuthSession,
       completeMockOnboarding,
       logoutMockSession,
+      launchGameAttempt,
+      completeGameAttempt,
+      abandonGameAttempt,
+      failGameAttempt,
       consumeMockCreditForAttempt,
       recordMockGameRun,
       applyMockLevelUnlock,

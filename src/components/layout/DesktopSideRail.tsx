@@ -38,7 +38,7 @@ const SECONDARY_LINKS = [
 
 export function DesktopSideRail() {
   const pathname = usePathname();
-  const { snapshot, openQrModal } = useMockSession();
+  const { isLoading, snapshot, openQrModal } = useMockSession();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -91,9 +91,11 @@ export function DesktopSideRail() {
           <span>Scan Campus QR</span>
         </Button>
         <p className={styles.footerLabel}>
-          {snapshot.isAuthenticated && snapshot.player
-            ? `${snapshot.player.factionName} • LVL ${snapshot.levelInfo.currentLevel}`
-            : "Guest preview — sign in to save progress"}
+          {isLoading
+            ? "Restoring session..."
+            : snapshot.isAuthenticated && snapshot.player
+              ? `${snapshot.player.factionName} • LVL ${snapshot.levelInfo.currentLevel}`
+              : "Guest preview — sign in to save progress"}
         </p>
       </div>
     </aside>

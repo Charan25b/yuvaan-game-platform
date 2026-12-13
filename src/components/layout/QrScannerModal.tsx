@@ -76,13 +76,17 @@ function truncatePlainText(value: string, maxLength: number): string {
 }
 
 export function QrScannerModal() {
-  const { presetId, isQrModalOpen } = useMockSession();
+  const { activeDevPresetKey, snapshot, isQrModalOpen } = useMockSession();
 
   if (!isQrModalOpen) {
     return null;
   }
 
-  return <QrScannerDialog key={presetId} />;
+  return (
+    <QrScannerDialog
+      key={`${activeDevPresetKey}-${snapshot.player?.id ?? "guest"}`}
+    />
+  );
 }
 
 function QrScannerDialog() {
@@ -398,8 +402,8 @@ function QrScannerDialog() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         dialogRef.current,
-        { y: 12 },
-        { y: 0, duration: 0.16, ease: "power2.out" }
+        { opacity: 0.92 },
+        { opacity: 1, duration: 0.12, ease: "power2.out" }
       );
     });
 
@@ -480,11 +484,11 @@ function QrScannerDialog() {
     readinessNote =
       "Maximum Level 6 reached — Official Competition Points are uncapped.";
   } else if (levelInfo.currentLevel === 0) {
-    readinessNote = `Ready to unlock ${formatLevelContextTag(1, nextTier.title)} via campus QR.`;
+    readinessNote = `Ready to unlock ${formatLevelContextTag(1, nextTier.title)} — scan Level 0 QR.`;
   } else if (levelInfo.isCapReached) {
-    readinessNote = `Current cap reached! Ready to scan ${formatLevelContextTag(nextLevel, nextTier.title)} QR.`;
+    readinessNote = `Current cap reached! Ready to scan Level ${levelInfo.currentLevel} QR for ${formatLevelContextTag(nextLevel, nextTier.title)}.`;
   } else {
-    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points to unlock ${formatLevelContextTag(nextLevel, nextTier.title)}.`;
+    readinessNote = `Earn ${formatNumber(levelInfo.remainingCapRoom ?? 0)} more Official Competition Points before scanning Level ${levelInfo.currentLevel} QR for ${formatLevelContextTag(nextLevel, nextTier.title)}.`;
   }
 
   const isCameraUnavailable =
@@ -716,20 +720,19 @@ function QrScannerDialog() {
                         : QR_SCANNER_COPY.scanningInstruction}
                     </span>
                   </div>
-                  {scannerState === "scanning" ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => void switchCamera()}
-                    >
-                      <Icon name="camera-switch" size={16} />
-                      <span>
-                        {facingMode === "environment"
-                          ? QR_SCANNER_COPY.switchToFrontLabel
-                          : QR_SCANNER_COPY.switchToBackLabel}
-                      </span>
-                    </Button>
-                  ) : null}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={scannerState !== "scanning"}
+                    onClick={() => void switchCamera()}
+                  >
+                    <Icon name="camera-switch" size={16} />
+                    <span>
+                      {facingMode === "environment"
+                        ? QR_SCANNER_COPY.switchToFrontLabel
+                        : QR_SCANNER_COPY.switchToBackLabel}
+                    </span>
+                  </Button>
                 </div>
                 {switchError ? (
                   <div className={styles.switchAlert} role="alert">
