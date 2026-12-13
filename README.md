@@ -52,7 +52,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Development Mode & Presets (Co-Lead Guide)
+## Development Mode & Presets
 
 Development-only testing tools are gated strictly behind `process.env.NODE_ENV === "development"` and require no local data from prior sessions:
 
