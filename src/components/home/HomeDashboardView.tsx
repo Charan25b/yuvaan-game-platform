@@ -21,7 +21,7 @@ import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 import { formatNumber, formatTeamDisplayName } from "@/lib/format";
 import { listEvents } from "@/services/eventsService";
 import { getArenaGamesForPlayer } from "@/services/gamesService";
-import { getAssignedTeamForPlayer } from "@/services/leaderboardService";
+import { getHomePlayerStanding } from "@/services/leaderboardService";
 import { getHomeInformationalContent } from "@/services/platformInfoService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
 import type { FactionId, MiniGameCatalogItem } from "@/types/platform";
@@ -33,6 +33,7 @@ function getTeamAccentClass(factionId: FactionId | null | undefined): string {
   if (factionId === "ember-forge") return styles.teamEmber;
   if (factionId === "astral-weave") return styles.teamAstral;
   if (factionId === "verdant-pact") return styles.teamVerdant;
+  if (factionId === "cobalt-crest") return styles.teamCobalt;
   return "";
 }
 
@@ -43,6 +44,7 @@ export function HomeDashboardView() {
     notifications,
     recentActivity,
     isLoading,
+    isLeaderboardEmpty,
     isEventsEmpty,
     reducedMotion,
     openQrModal,
@@ -77,7 +79,8 @@ export function HomeDashboardView() {
   }
 
   const player = snapshot.player;
-  const assignedTeam = getAssignedTeamForPlayer(player?.factionId);
+  const homeStanding = getHomePlayerStanding(snapshot, isLeaderboardEmpty);
+  const assignedTeam = homeStanding.team;
   const { currentLevel, levelTitle, officialScoreCap, remainingCapRoom, isCapReached } =
     snapshot.levelInfo;
 
@@ -85,7 +88,7 @@ export function HomeDashboardView() {
   let questStatusLabel = "Official Active";
   if (currentLevel === 0) {
     questTone = "qr-ready";
-    questStatusLabel = "Scan LVL 1 QR";
+    questStatusLabel = "Scan LVL 0 QR";
   } else if (officialScoreCap === null) {
     questTone = "success";
     questStatusLabel = "Uncapped Tier";
@@ -125,7 +128,7 @@ export function HomeDashboardView() {
                       </strong>
                     </span>
                   ) : (
-                    <span className={styles.pendingLabel}>Team Pending</span>
+                    <span className={styles.pendingLabel}>Team Unassigned</span>
                   )}
 
                   {player.characterName ? (
@@ -139,7 +142,7 @@ export function HomeDashboardView() {
                 </div>
               ) : (
                 <div className={styles.eyebrowLine}>
-                  <span className={styles.guestEyebrow}>Yuvaan 2027 · Open Access</span>
+                  <span className={styles.guestEyebrow}>Yuvaan 2027 · Guest Preview</span>
                 </div>
               )}
 
@@ -156,7 +159,9 @@ export function HomeDashboardView() {
                   <span className={styles.rankMetric}>
                     Rank{" "}
                     <strong className="tnum">
-                      {player.individualRank !== null ? `#${player.individualRank}` : "Unranked"}
+                      {homeStanding.individualRank !== null
+                        ? `#${homeStanding.individualRank}`
+                        : "Unranked"}
                     </strong>
                   </span>
                   <span className={styles.dotSep} aria-hidden="true">
@@ -165,13 +170,17 @@ export function HomeDashboardView() {
                   <span className={styles.rankMetric}>
                     Team{" "}
                     <strong className="tnum">
-                      {assignedTeam ? `#${assignedTeam.rank}` : "Pending"}
+                      {assignedTeam
+                        ? assignedTeam.rank !== null
+                          ? `#${assignedTeam.rank}`
+                          : "Unranked"
+                        : "Pending"}
                     </strong>
                   </span>
                 </div>
               ) : (
                 <p className={styles.guestSub}>
-                  Sign in to save Official Points and Game Credits. Mini-games stay playable at Level 0 without signing in.
+                  Sign in with your student account to play mini-games, earn Official &amp; Store Points, and track Game Credits.
                 </p>
               )}
             </div>
@@ -216,7 +225,7 @@ export function HomeDashboardView() {
               <Icon name="arrow-right" size={15} className={styles.scoreArrow} />
             </div>
             <strong className={`${styles.scoreNumber} tnum`}>
-              {formatNumber(snapshot.balances.officialPoints)}
+              {formatNumber(homeStanding.officialPoints)}
             </strong>
             <span className={styles.scoreCaption}>
               Individual &amp; Team ranks · QR level capped
@@ -291,7 +300,7 @@ export function HomeDashboardView() {
                   </p>
                 ) : currentLevel === 0 ? (
                   <p className={styles.questDesc}>
-                    Official Cap: 0. Play for Store Points now, or scan Level 1 QR to compete.
+                    Official Cap: 0. Play for Store Points now, or scan Level 0 QR for Level 1.
                   </p>
                 ) : (
                   <div className={styles.questMeterWrap}>
@@ -357,7 +366,9 @@ export function HomeDashboardView() {
           <div className={styles.sectionRuleBar}>
             <div className={styles.sectionHeadingGroup}>
               <h2 className={styles.sectionHeading}>Play Mini-Games</h2>
-              <span className={styles.sectionSubnote}>Open at all levels</span>
+              <span className={styles.sectionSubnote}>
+                {snapshot.isAuthenticated ? "Open at all levels" : "Sign in to play"}
+              </span>
             </div>
             <Link href="/arena" className={styles.textNavLink}>
               All Games →
@@ -436,8 +447,10 @@ export function HomeDashboardView() {
                     <span className={styles.sideKicker}>Team Standing</span>
                     <h2 className={styles.teamTitle}>
                       {assignedTeam
-                        ? `#${assignedTeam.rank} · ${formatTeamDisplayName(assignedTeam.name)}`
-                        : "Team Assignment Pending"}
+                        ? assignedTeam.rank !== null
+                          ? `#${assignedTeam.rank} · ${formatTeamDisplayName(assignedTeam.name)}`
+                          : formatTeamDisplayName(assignedTeam.name)
+                        : "Team Assignment Unavailable"}
                     </h2>
                   </div>
                 </div>
@@ -447,8 +460,10 @@ export function HomeDashboardView() {
               </div>
               <p className={styles.teamFootnote}>
                 {assignedTeam
-                  ? `${formatNumber(player.factionContributionPoints)} Official pts contributed · ${formatNumber(assignedTeam.totalOfficialPoints)} combined team total`
-                  : "Team membership and roster contributions unlock once team assignment is active."}
+                  ? assignedTeam.totalOfficialPoints !== null
+                    ? `${formatNumber(assignedTeam.playerContributionPoints)} Official pts contributed · ${formatNumber(assignedTeam.totalOfficialPoints)} combined team total`
+                    : `${formatNumber(assignedTeam.playerContributionPoints)} Official pts contributed · Combined standings currently empty.`
+                  : "Contact organizers if your assigned character and Team could not be verified."}
               </p>
             </section>
           ) : null}

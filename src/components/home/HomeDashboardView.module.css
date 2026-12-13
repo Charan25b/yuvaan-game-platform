@@ -193,6 +193,12 @@
   --team-text: var(--identity-3-text);
 }
 
+.teamCobalt {
+  --team-stripe: var(--identity-4);
+  --team-tint: var(--identity-4-tint);
+  --team-text: var(--identity-4-text);
+}
+
 /* 3-Concept Score & Credits Panorama */
 .scorePanorama {
   display: grid;

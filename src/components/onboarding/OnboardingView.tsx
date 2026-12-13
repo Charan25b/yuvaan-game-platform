@@ -5,23 +5,104 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BadgePill } from "@/components/ui/BadgePill";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { ComicPanelCard } from "@/components/ui/ComicPanelCard";
 import { AlertIcon, Icon } from "@/components/ui/Icons";
 import { ProgressMeter } from "@/components/ui/ProgressMeter";
+import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
+import { formatTeamDisplayName } from "@/lib/format";
 import {
   checkPlayerHandleAvailability,
   completeStudentOnboarding,
   getOnboardingCatalog,
+  getOrganizerAssignedPreview,
   validateHandleFormat,
 } from "@/services/authService";
 import { getLevelTierMetadata } from "@/services/sessionService";
 import { useMockSession } from "@/mock-data/MockSessionContext";
+import type { FactionSummary, FantasyCharacterOption } from "@/types/platform";
 import styles from "./OnboardingView.module.css";
 
-type OnboardingStep = 1 | 2 | 3;
+type OnboardingStep = 1 | 2;
 
 export function OnboardingView() {
+  const { snapshot, isLoading } = useMockSession();
+
+  if (isLoading) {
+    return (
+      <div className={styles.stack} aria-busy="true" aria-label="Loading onboarding session">
+        <ComicPanelCard>
+          <div className={styles.stack}>
+            <SkeletonBlock width="42%" height="20px" />
+            <SkeletonBlock width="68%" height="34px" />
+            <SkeletonBlock width="100%" height="140px" />
+          </div>
+        </ComicPanelCard>
+      </div>
+    );
+  }
+
+  if (!snapshot.isAuthenticated || !snapshot.player) {
+    return (
+      <div className={styles.stack}>
+        <ComicPanelCard>
+          <div className={styles.stack}>
+            <div className={styles.headingBlock}>
+              <div>
+                <BadgePill tone="warning">Student Account Required</BadgePill>
+              </div>
+              <h1 className={styles.title}>Sign In Before Onboarding</h1>
+              <p className={styles.subtitle}>
+                Register or log in with your student pass first before creating your Yuvaan player identity.
+              </p>
+            </div>
+            <div className={styles.actionsRow}>
+              <ButtonLink href="/auth" variant="primary" size="md">
+                Go to Sign In / Register
+              </ButtonLink>
+              <ButtonLink href="/" variant="secondary" size="md">
+                Preview Game Home
+              </ButtonLink>
+            </div>
+          </div>
+        </ComicPanelCard>
+      </div>
+    );
+  }
+
+  if (snapshot.hasCompletedOnboarding) {
+    return (
+      <div className={styles.stack}>
+        <ComicPanelCard>
+          <div className={styles.stack}>
+            <div className={styles.headingBlock}>
+              <div>
+                <BadgePill tone="success">Pass Active</BadgePill>
+              </div>
+              <h1 className={styles.title}>Onboarding Already Complete</h1>
+              <p className={styles.subtitle}>
+                Signed in as <strong>{snapshot.player.displayName}</strong> (@{snapshot.player.handle}).
+              </p>
+            </div>
+            <div className={styles.actionsRow}>
+              <ButtonLink href="/" variant="primary" size="md">
+                Go to Game Home
+              </ButtonLink>
+              <ButtonLink href="/profile" variant="secondary" size="md">
+                Open My Profile
+              </ButtonLink>
+            </div>
+          </div>
+        </ComicPanelCard>
+      </div>
+    );
+  }
+
+  const wizardKey = `${snapshot.player.id}:${snapshot.player.handle}`;
+  return <OnboardingWizardInner key={wizardKey} />;
+}
+
+function OnboardingWizardInner() {
   const router = useRouter();
   const {
     snapshot,
@@ -29,7 +110,7 @@ export function OnboardingView() {
     completeMockOnboarding,
   } = useMockSession();
 
-  const { avatars, characters, teamPendingNote } = getOnboardingCatalog();
+  const { avatars, assignmentNote } = getOnboardingCatalog();
 
   const initialName =
     snapshot.player && !snapshot.hasCompletedOnboarding ? snapshot.player.displayName : "";
@@ -40,7 +121,6 @@ export function OnboardingView() {
   const [displayName, setDisplayName] = useState(initialName);
   const [handle, setHandle] = useState(initialHandle);
   const [avatarId, setAvatarId] = useState<string>(avatars[0].id);
-  const [characterId, setCharacterId] = useState<string>(characters[0].id);
 
   const [isCheckingHandle, setIsCheckingHandle] = useState(false);
   const [handleStatus, setHandleStatus] = useState<{
@@ -54,8 +134,70 @@ export function OnboardingView() {
 
   const selectedAvatar =
     avatars.find((item) => item.id === avatarId) ?? avatars[0];
-  const selectedCharacter =
-    characters.find((item) => item.id === characterId) ?? characters[0];
+
+  let assignedPreview: {
+    character: FantasyCharacterOption;
+    team: FactionSummary;
+  } | null = null;
+  let assignmentError: string | null = null;
+
+  try {
+    const resolved = getOrganizerAssignedPreview({
+      email: snapshot.player?.email,
+      playerId: snapshot.player?.id,
+    });
+    if (
+      snapshot.player?.characterId &&
+      snapshot.player.characterId !== resolved.character.id
+    ) {
+      assignmentError = `Account character "${snapshot.player.characterId}" contradicts organizer assignment "${resolved.character.id}".`;
+    } else if (
+      snapshot.player?.factionId &&
+      snapshot.player.factionId !== resolved.team.id
+    ) {
+      assignmentError = `Account Team "${snapshot.player.factionId}" contradicts derived Team "${resolved.team.id}".`;
+    } else {
+      assignedPreview = resolved;
+    }
+  } catch (error) {
+    assignmentError =
+      error instanceof Error
+        ? error.message
+        : "No organizer character assignment found for this student account.";
+  }
+
+  if (!assignedPreview || assignmentError) {
+    return (
+      <div className={styles.stack}>
+        <ComicPanelCard>
+          <div className={styles.stack}>
+            <div className={styles.headingBlock}>
+              <div>
+                <BadgePill tone="danger">Assignment Required</BadgePill>
+              </div>
+              <h1 className={styles.title}>Organizer Assignment Unavailable</h1>
+              <p className={styles.subtitle}>
+                {assignmentError ??
+                  "Your student account does not have a valid organizer character and Team assignment."}
+              </p>
+            </div>
+            <div className={styles.actionsRow}>
+              <ButtonLink href="/auth" variant="primary" size="md">
+                Back to Sign In
+              </ButtonLink>
+              <ButtonLink href="/" variant="secondary" size="md">
+                Preview Game Home
+              </ButtonLink>
+            </div>
+          </div>
+        </ComicPanelCard>
+      </div>
+    );
+  }
+
+  const assignedCharacter = assignedPreview.character;
+  const assignedTeam = assignedPreview.team;
+  const assignedTeamLabel = formatTeamDisplayName(assignedTeam.name);
 
   const handleCheckAvailability = async (): Promise<boolean> => {
     if (isCheckingHandle) {
@@ -117,8 +259,8 @@ export function OnboardingView() {
           displayName,
           handle,
           avatarId,
-          characterId,
           email: snapshot.player?.email,
+          playerId: snapshot.player?.id,
         },
         forceNetworkFail
       );
@@ -139,39 +281,27 @@ export function OnboardingView() {
         <div className={styles.stack}>
           <div>
             <div className={styles.stepMeta}>
-              <span>Step {step} of 3</span>
-              <span>
-                {step === 1
-                  ? "Player Identity"
-                  : step === 2
-                    ? "Character"
-                    : "Confirmation"}
-              </span>
+              <span>Step {step} of 2</span>
+              <span>{step === 1 ? "Player Identity" : "Confirmation"}</span>
             </div>
             <div style={{ marginTop: "0.45rem" }}>
               <ProgressMeter
                 value={step}
-                max={3}
+                max={2}
                 tone="primary"
-                label={`Onboarding step ${step} of 3`}
+                label={`Onboarding step ${step} of 2`}
               />
             </div>
           </div>
 
           <div className={styles.headingBlock}>
             <h1 className={styles.title}>
-              {step === 1
-                ? "Create Your Identity"
-                : step === 2
-                  ? "Select Your Character"
-                  : "Confirm Your Pass"}
+              {step === 1 ? "Create Your Identity" : "Confirm Your Pass"}
             </h1>
             <p className={styles.subtitle}>
               {step === 1
                 ? "Set your display name, handle, and avatar."
-                : step === 2
-                  ? "Choose your character card."
-                  : "Review your profile before starting at Level 0."}
+                : "Review your identity and organizer-assigned character and Team."}
             </p>
           </div>
 
@@ -267,6 +397,8 @@ export function OnboardingView() {
                 </div>
               </div>
 
+              <p className={styles.factionNote}>{assignmentNote}</p>
+
               <Button
                 variant="primary"
                 size="lg"
@@ -274,83 +406,12 @@ export function OnboardingView() {
                 disabled={isCheckingHandle}
                 onClick={() => void handleStepOneContinue()}
               >
-                {isCheckingHandle ? "Checking Handle..." : "Next: Choose Character"}
+                {isCheckingHandle ? "Checking Handle..." : "Next: Review Pass"}
               </Button>
             </div>
           ) : null}
 
           {step === 2 ? (
-            <div className={styles.stack}>
-              <div
-                className={styles.characterGrid}
-                role="radiogroup"
-                aria-label="Yuvaan character choices"
-              >
-                {characters.map((char) => {
-                  const selected = char.id === characterId;
-                  return (
-                    <button
-                      key={char.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      className={`${styles.charCard} ${selected ? styles.charCardActive : ""}`}
-                      onClick={() => setCharacterId(char.id)}
-                    >
-                      <Image
-                        src={char.artworkSrc}
-                        alt={char.name}
-                        width={42}
-                        height={42}
-                      />
-                      <div className={styles.charMeta}>
-                        <span className={styles.charName}>{char.name}</span>
-                        <span className={styles.charRole}>{char.archetype}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className={styles.detailBox}>
-                <Image
-                  src={selectedCharacter.artworkSrc}
-                  alt={selectedCharacter.name}
-                  width={52}
-                  height={52}
-                />
-                <div>
-                  <BadgePill tone="info">{selectedCharacter.archetype}</BadgePill>
-                  <p className={styles.detailDesc}>{selectedCharacter.shortDescription}</p>
-                </div>
-              </div>
-
-              <p className={styles.factionNote}>{teamPendingNote}</p>
-
-              <div className={styles.actionsRow}>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setStepError(null);
-                    setStep(1);
-                  }}
-                >
-                  Back
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setStepError(null);
-                    setStep(3);
-                  }}
-                >
-                  Review Pass
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {step === 3 ? (
             <div className={styles.stack}>
               <div className={styles.summaryBlock}>
                 <div className={styles.summaryRow}>
@@ -382,27 +443,34 @@ export function OnboardingView() {
                 <div className={styles.summaryRow}>
                   <div className={styles.summaryIdentity}>
                     <Image
-                      src={selectedCharacter.artworkSrc}
-                      alt={selectedCharacter.name}
+                      src={assignedCharacter.artworkSrc}
+                      alt={assignedCharacter.name}
                       width={44}
                       height={44}
                     />
                     <div>
-                      <strong>{selectedCharacter.name}</strong>
-                      <div className={styles.summaryHandle}>{selectedCharacter.archetype}</div>
+                      <strong>{assignedCharacter.name}</strong>
+                      <div className={styles.summaryHandle}>
+                        {assignedCharacter.archetype} · Organizer Assigned
+                      </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className={styles.editLink}
-                    onClick={() => {
-                      setStepError(null);
-                      setStep(2);
-                    }}
-                    disabled={isCompleting}
-                  >
-                    Edit
-                  </button>
+                  <BadgePill tone="info">{assignedTeamLabel}</BadgePill>
+                </div>
+
+                <div className={styles.detailBox}>
+                  <Image
+                    src={assignedTeam.crestSrc}
+                    alt={`${assignedTeamLabel} crest`}
+                    width={42}
+                    height={42}
+                  />
+                  <div>
+                    <BadgePill tone="default">
+                      Derived from {assignedCharacter.name}
+                    </BadgePill>
+                    <p className={styles.detailDesc}>{assignedCharacter.shortDescription}</p>
+                  </div>
                 </div>
 
                 <div className={styles.standingGrid}>
@@ -411,8 +479,8 @@ export function OnboardingView() {
                     <strong>{getLevelTierMetadata(0).title}</strong>
                   </div>
                   <div className={styles.standingCell}>
-                    <span className={styles.standingLabel}>Team</span>
-                    <strong>Pending (TBD)</strong>
+                    <span className={styles.standingLabel}>Assigned Team</span>
+                    <strong>{assignedTeamLabel}</strong>
                   </div>
                   <div className={styles.standingCell}>
                     <span className={styles.standingLabel}>Official Points</span>
@@ -425,13 +493,15 @@ export function OnboardingView() {
                 </div>
               </div>
 
+              <p className={styles.factionNote}>{assignmentNote}</p>
+
               <div className={styles.actionsRow}>
                 <Button
                   variant="secondary"
                   disabled={isCompleting}
                   onClick={() => {
                     setStepError(null);
-                    setStep(2);
+                    setStep(1);
                   }}
                 >
                   Back

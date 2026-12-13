@@ -27,6 +27,7 @@ function getTeamStripeClass(factionId: FactionId | null | undefined): string {
   if (factionId === "ember-forge") return styles.teamStripeEmber;
   if (factionId === "astral-weave") return styles.teamStripeAstral;
   if (factionId === "verdant-pact") return styles.teamStripeVerdant;
+  if (factionId === "cobalt-crest") return styles.teamStripeCobalt;
   return "";
 }
 
@@ -150,8 +151,9 @@ export function LeaderboardsView() {
                 </p>
               ) : currentUserStanding?.entry === null ? (
                 <p className={styles.pinnedHint}>
-                  0 Official Competition Points — scan Level 1 campus QR and finish a credited
-                  run to enter ranked standings.
+                  {snapshot.levelInfo.currentLevel === 0
+                    ? "0 Official Competition Points — scan Level 0 campus QR for Level 1 and finish a credited run to rank."
+                    : "0 Official Competition Points — finish a credited Arena run to enter ranked standings."}
                 </p>
               ) : currentUserStanding?.isOutsideTopSlice && !showAllPlayers ? (
                 <div className={styles.outsideNotice}>
@@ -176,7 +178,7 @@ export function LeaderboardsView() {
               <RanksIcon style={{ width: 28, height: 28, color: "var(--currency-official-border)" }} />
               <h2 className={styles.emptyTitle}>No Official Standings Yet</h2>
               <p className={styles.emptyBody}>
-                No Official standings yet. Scan Level 1 QR and complete credited runs to rank.
+                No Official standings yet. Scan Level 0 QR for Level 1 and complete credited runs to rank.
               </p>
               <ButtonLink href="/arena" size="sm" variant="primary">
                 Visit Game Arena
@@ -430,28 +432,34 @@ export function LeaderboardsView() {
                         </span>
                       </div>
 
-                      <ol className={styles.topContributorsList}>
-                        {team.topContributors.map((member) => (
-                          <li key={member.id} className={styles.contributorRow}>
-                            <div className={styles.contributorLeft}>
-                              <span className={styles.teamRankNum}>#{member.teamRank}</span>
-                              <Link
-                                href={`/players/${member.handle}`}
-                                className={styles.profileLink}
-                              >
-                                {member.displayName}
-                              </Link>
-                              <span className={styles.handleTag}>@{member.handle}</span>
-                              {member.isCurrentUser ? (
-                                <BadgePill tone="info">You</BadgePill>
-                              ) : null}
-                            </div>
-                            <strong className={styles.contributorPts}>
-                              {formatNumber(member.officialPoints)} pts
-                            </strong>
-                          </li>
-                        ))}
-                      </ol>
+                      {team.topContributors.length > 0 ? (
+                        <ol className={styles.topContributorsList}>
+                          {team.topContributors.map((member) => (
+                            <li key={member.id} className={styles.contributorRow}>
+                              <div className={styles.contributorLeft}>
+                                <span className={styles.teamRankNum}>#{member.teamRank}</span>
+                                <Link
+                                  href={`/players/${member.handle}`}
+                                  className={styles.profileLink}
+                                >
+                                  {member.displayName}
+                                </Link>
+                                <span className={styles.handleTag}>@{member.handle}</span>
+                                {member.isCurrentUser ? (
+                                  <BadgePill tone="info">You</BadgePill>
+                                ) : null}
+                              </div>
+                              <strong className={styles.contributorPts}>
+                                {formatNumber(member.officialPoints)} pts
+                              </strong>
+                            </li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p className={styles.contributorsMeta}>
+                          No registered players assigned to this Team yet.
+                        </p>
+                      )}
                     </div>
 
                     <div className={styles.teamActions}>
@@ -504,11 +512,11 @@ export function LeaderboardsView() {
             </ComicPanelCard>
           ) : !myTeamBreakdown ? (
             <ComicPanelCard className={styles.emptyCard}>
-              <BadgePill tone="warning">Team Pending</BadgePill>
-              <h2 className={styles.emptyTitle}>Team Assignment Pending</h2>
+              <BadgePill tone="warning">Team Unassigned</BadgePill>
+              <h2 className={styles.emptyTitle}>Team Assignment Unavailable</h2>
               <p className={styles.emptyBody}>
-                Your player pass is currently listed as Team Pending. Once team assignment is
-                active, your complete roster contribution breakdown will appear here.
+                Your player pass does not currently have a verified organizer Team
+                assignment. Contact event organizers if your character assignment is missing.
               </p>
               <ButtonLink href="/factions" size="sm" variant="secondary">
                 Visit Team Hub

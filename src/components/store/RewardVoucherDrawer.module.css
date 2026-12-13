@@ -1,32 +1,31 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-modal);
-  background-color: var(--bg-overlay);
+  z-index: var(--z-drawer);
+  background-color: var(--surface-scrim);
+  backdrop-filter: blur(2px);
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end;
   padding: 0;
 }
 
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .backdrop {
-    align-items: center;
-    padding: var(--space-4);
+    align-items: flex-end;
+    justify-content: center;
   }
 }
 
 .sheet {
   width: 100%;
-  max-width: 540px;
-  max-height: 90dvh;
+  max-width: 480px;
+  height: 100%;
+  max-height: 100dvh;
   overflow-y: auto;
-  overflow-x: hidden;
-  background-color: var(--bg-surface);
-  border: var(--border-ink-width) solid var(--border-ink);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  box-shadow: var(--shadow-comic-lg);
-  padding: var(--space-4);
+  background-color: var(--surface-voucher-bg);
+  border-left: 1px solid var(--border-surface);
+  box-shadow: var(--shadow-soft-lg);
+  padding: var(--space-4) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -36,11 +35,15 @@
   flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .sheet {
-    border-radius: var(--radius-xl);
-    padding: var(--space-5);
-    gap: var(--space-4);
+    max-width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    border-left: none;
+    border-top: 1px solid var(--border-surface);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: var(--space-4);
   }
 }
 
@@ -49,158 +52,153 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-thin-width) solid var(--border-divider);
 }
 
 .headerCopy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.3rem;
   min-width: 0;
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--action-text);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--score-redeemable-text);
 }
 
 .badgesRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0.35rem;
 }
 
 .title {
-  font-size: 1.25rem;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--surface-voucher-text);
 }
 
 .desc {
+  font-size: 0.9rem;
+  line-height: var(--leading-snug);
   color: var(--text-secondary);
-  font-size: 0.88rem;
-  line-height: 1.45;
 }
 
 .closeBtn {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-control);
-  background-color: var(--surface-raised);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-surface);
+  background-color: var(--surface-sunken);
+  color: var(--surface-voucher-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--text-primary);
-  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .closeBtn:hover {
-  border-color: var(--action-primary);
-  background-color: var(--selected-bg);
-  color: var(--action-text);
+  background-color: var(--surface-hover);
 }
 
 .artFrame {
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-page);
   width: 100%;
-  max-width: 260px;
   aspect-ratio: 16 / 9;
-  align-self: center;
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) solid var(--border-ink);
+  max-height: 158px;
   overflow: hidden;
-  background: var(--bg-canvas);
 }
 
 .artImg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
+/* High-contrast stall counter ticket stub */
 .sectionBox {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-elevated);
-  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--border-control);
+  background-color: var(--surface-page);
 }
 
 .sectionHeading {
-  font-family: var(--font-display);
   font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-primary);
+  font-weight: 700;
+  color: var(--surface-voucher-text);
 }
 
 .metaRows {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
 }
 
 .metaRow {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-size: 0.84rem;
+  gap: var(--space-2);
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-divider);
+  font-size: 0.86rem;
   color: var(--text-secondary);
+}
+
+.metaRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .metaRow strong {
-  color: var(--text-primary);
-  text-align: right;
-  overflow-wrap: anywhere;
+  color: var(--surface-voucher-text);
+  font-weight: 700;
 }
 
 .detailNoteBox {
-  margin-top: 0.2rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
+  font-size: 0.84rem;
+  line-height: var(--leading-snug);
+  color: var(--surface-voucher-text);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-divider);
 }
 
 .detailsList {
+  padding-left: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  line-height: var(--leading-snug);
   color: var(--text-secondary);
-  font-size: 0.83rem;
-  line-height: 1.4;
 }
 
 .noticeBox {
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px dashed var(--border-strong);
-  background: var(--bg-canvas);
-  padding: var(--space-3);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
+  background-color: var(--surface-sunken);
+  font-size: 0.84rem;
+  line-height: var(--leading-snug);
+  color: var(--surface-voucher-text);
 }
 
 .disclaimer {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
+  line-height: var(--leading-snug);
   color: var(--text-muted);
-  line-height: 1.4;
 }
 
 .footerRow {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-2);
+  padding-top: var(--space-1);
 }

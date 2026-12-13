@@ -8,12 +8,13 @@ import {
   ShowcaseStarMark,
 } from "@/components/ui/Icons";
 import { formatNumber } from "@/lib/format";
-import type { GameRunMode, MockRunOutcomeSummary } from "@/types/platform";
+import type { CompletedAttemptOutcomeView } from "@/services/gamesService";
+import type { GameRunMode } from "@/types/platform";
 import styles from "./PostGameResults.module.css";
 
 interface PostGameResultsProps {
   gameTitle: string;
-  outcome: MockRunOutcomeSummary;
+  outcome: CompletedAttemptOutcomeView;
   urlForcedDecorative: boolean;
   isAuthenticated: boolean;
   availableCredits: number;
@@ -39,7 +40,9 @@ export function PostGameResults({
         <BadgePill tone={isCreditedRun ? "official" : "default"}>
           {isCreditedRun ? "Credited Attempt Complete" : "Decorative Run Complete"}
         </BadgePill>
-        <BadgePill tone="info">Credits Remaining: {availableCredits}</BadgePill>
+        <BadgePill tone="info">
+          Credits Remaining: {outcome.creditsRemainingAfterRun}
+        </BadgePill>
       </div>
 
       <div className={styles.titleBlock}>
@@ -105,19 +108,9 @@ export function PostGameResults({
 
       <div className={styles.actions}>
         {!isAuthenticated ? (
-          <>
-            <ButtonLink href="/auth" variant="primary" size="md">
-              Log In for Credited Play
-            </ButtonLink>
-            <Button
-              variant="secondary"
-              size="md"
-              disabled={isLaunchingReplay}
-              onClick={() => onPlayAgain("decorative")}
-            >
-              {isLaunchingReplay ? "Starting..." : "Play Decorative Again"}
-            </Button>
-          </>
+          <ButtonLink href="/auth" variant="primary" size="md">
+            Log In to Play
+          </ButtonLink>
         ) : canReplayCredited ? (
           <>
             <Button

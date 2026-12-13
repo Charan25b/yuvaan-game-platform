@@ -12,7 +12,7 @@ import { useMockSession } from "@/mock-data/MockSessionContext";
 import styles from "./AppShell.module.css";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { networkError, retryLoad, snapshot } = useMockSession();
+  const { isLoading, networkError, retryLoad, snapshot } = useMockSession();
 
   return (
     <div className={styles.shell}>
@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
 
-        {!snapshot.isAuthenticated ? (
+        {!isLoading && !snapshot.isAuthenticated ? (
           <div className={`${styles.banner} ${styles.guestBanner}`}>
             <div className={styles.bannerContent}>
               <span>

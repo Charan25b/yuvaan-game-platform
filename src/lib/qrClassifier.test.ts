@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { QR_SCANNER_COPY } from "@/constants/qrAndVouchers";
 import {
+  buildMockQuestSamplePayload,
   classifyQrPayload,
   evaluateQrInput,
   MAX_QR_INPUT_LENGTH,
   validateQrInput,
+  type QrGateLevel,
 } from "@/lib/qrClassifier";
 import { probeCampusQrCode } from "@/services/sessionService";
 import type { PlayerSessionSnapshot } from "@/types/platform";
@@ -17,8 +19,10 @@ const SAMPLE_AUTH_SNAPSHOT: PlayerSessionSnapshot = {
     handle: "tester",
     displayName: "Tester",
     avatarSrc: "/assets/avatar-adventurer.svg",
-    factionId: null,
-    factionName: "Team Pending",
+    characterId: "nyx",
+    characterName: "Character D",
+    factionId: "cobalt-crest",
+    factionName: "Team 4",
     individualRank: null,
     factionContributionPoints: 0,
   },
@@ -41,33 +45,43 @@ describe("MAX_QR_INPUT_LENGTH", () => {
 });
 
 describe("classifyQrPayload", () => {
-  it("classifies all valid 12-character quest QR payloads (YUVAAN-LVL-1 through YUVAAN-LVL-6)", () => {
-    for (const level of [1, 2, 3, 4, 5, 6] as const) {
-      const payload = `YUVAAN-LVL-${level}`;
+  it("classifies all valid 12-character stage-gate quest QR payloads (YUVAAN-LVL-0 unlocks 1 through YUVAAN-LVL-5 unlocks 6)", () => {
+    for (const qrLevel of [0, 1, 2, 3, 4, 5] as const satisfies readonly QrGateLevel[]) {
+      const payload = `YUVAAN-LVL-${qrLevel}`;
       expect(payload.length).toBe(12);
       expect(classifyQrPayload(payload)).toEqual({
         kind: "quest",
-        level,
+        qrLevel,
+        unlocksLevel: qrLevel + 1,
       });
     }
   });
 
   it("trims whitespace and normalizes casing for quest payloads", () => {
-    expect(classifyQrPayload("  yuvaan-lvl-1 \n")).toEqual({
+    expect(classifyQrPayload("  yuvaan-lvl-0 \n")).toEqual({
       kind: "quest",
-      level: 1,
+      qrLevel: 0,
+      unlocksLevel: 1,
     });
-    expect(classifyQrPayload("\tYuvaan-Lvl-6  ")).toEqual({
+    expect(classifyQrPayload("\tYuvaan-Lvl-5  ")).toEqual({
       kind: "quest",
-      level: 6,
+      qrLevel: 5,
+      unlocksLevel: 6,
     });
   });
 
   it("classifies out-of-range or malformed quest-like codes within limit as unknown", () => {
-    expect(classifyQrPayload("YUVAAN-LVL-0")).toEqual({ kind: "unknown" });
+    expect(classifyQrPayload("YUVAAN-LVL-6")).toEqual({ kind: "unknown" });
     expect(classifyQrPayload("YUVAAN-LVL-7")).toEqual({ kind: "unknown" });
     expect(classifyQrPayload("YUVAAN-LVL-10")).toEqual({ kind: "unknown" });
     expect(classifyQrPayload("YUVAAN-LVL-")).toEqual({ kind: "unknown" });
+  });
+
+  it("builds stage-gate dev simulator payloads clamped to YUVAAN-LVL-0..5", () => {
+    expect(buildMockQuestSamplePayload(0)).toBe("YUVAAN-LVL-0");
+    expect(buildMockQuestSamplePayload(1)).toBe("YUVAAN-LVL-1");
+    expect(buildMockQuestSamplePayload(5)).toBe("YUVAAN-LVL-5");
+    expect(buildMockQuestSamplePayload(6)).toBe("YUVAAN-LVL-5");
   });
 
   it("classifies 14-character recognized mock YVN27 ticket references with trimming and case folding", () => {
@@ -109,7 +123,7 @@ describe("validateQrInput & evaluateQrInput (14-char length guard)", () => {
     expect(evaluateQrInput("  YUVAAN-LVL-2  ")).toEqual({
       kind: "classified",
       trimmed: "YUVAAN-LVL-2",
-      classification: { kind: "quest", level: 2 },
+      classification: { kind: "quest", qrLevel: 2, unlocksLevel: 3 },
     });
     expect(evaluateQrInput("  YVN27-FIN-8951  ")).toEqual({
       kind: "classified",

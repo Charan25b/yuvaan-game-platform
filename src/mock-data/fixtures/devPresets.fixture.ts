@@ -85,7 +85,7 @@ const ACTIVE_RECENT_ACTIVITY: RecentActivityItem[] = [
   {
     id: "act-2",
     category: "qr",
-    title: "Level 3 Campus QR Unlocked",
+    title: "Level 3 Unlocked (Level 2 QR)",
     detail: "Illustrative Official Competition cap raised to 1,500.",
     timeLabel: "1h ago",
   },
@@ -101,7 +101,7 @@ const ACTIVE_RECENT_ACTIVITY: RecentActivityItem[] = [
 /**
  * Illustrative mock state presets for frontend development.
  * Numbers are intentionally non-proportional so no Official-to-Redeemable conversion rate is implied.
- * Character selection determines illustrative team assignment in active presets.
+ * Organizers assign each competitor's character; Team assignment is strictly derived 1-to-1 from characterId.
  */
 export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
   "logged-out": {
@@ -167,8 +167,8 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
     notifications: [
       {
         id: "notif-lvl0",
-        title: "Scan Level 1 QR to Compete",
-        detail: "All mini-games are playable now; Level 1 QR unlocks Official Competition Points.",
+        title: "Scan Level 0 QR to Compete",
+        detail: "All mini-games are playable now; Level 0 QR unlocks Level 1 & Official Competition Points.",
         timeLabel: "Just now",
         tone: "warning",
       },
@@ -315,7 +315,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
       {
         id: "notif-cap",
         title: "Official Cap Reached (1,500 / 1,500)",
-        detail: "Scan Level 4 QR on campus to raise your Official Competition Points cap.",
+        detail: "Scan Level 3 QR on campus to unlock Level 4 and raise your Official Competition Points cap.",
         timeLabel: "4m ago",
         tone: "warning",
       },
@@ -402,7 +402,7 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
   "empty-zero-state": {
     id: "empty-zero-state",
     label: "Empty / Zero-State",
-    description: "Signed-in student with zero balances, pending team, and empty activity.",
+    description: "Pre-onboarding student with organizer-assigned Character D (Team 4) and zero balances.",
     simulateNetworkFailure: false,
     snapshot: {
       isAuthenticated: true,
@@ -412,8 +412,10 @@ export const DEV_PRESETS: Record<DevPresetId, DevPresetEntry> = {
         handle: "fresh_cadet",
         displayName: "Player 26",
         avatarSrc: "/assets/avatar-adventurer.svg",
-        factionId: null,
-        factionName: "Team Pending",
+        characterId: "nyx",
+        characterName: "Character D",
+        factionId: "cobalt-crest",
+        factionName: "Team 4",
         individualRank: null,
         factionContributionPoints: 0,
       },

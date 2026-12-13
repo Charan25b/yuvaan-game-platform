@@ -20,7 +20,7 @@ export function formatSharePercent(percent: number): string {
 export function formatTeamDisplayName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) {
-    return "Team Pending";
+    return "Team Unassigned";
   }
   return trimmed.toLowerCase().startsWith("team ") ? trimmed : `Team ${trimmed}`;
 }

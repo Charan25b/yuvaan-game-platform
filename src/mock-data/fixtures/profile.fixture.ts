@@ -1,3 +1,4 @@
+import { validatePlayerCharacterTeamAssignment } from "@/mock-data/characterTeamMapping";
 import { ILLUSTRATIVE_GAMES } from "@/mock-data/fixtures/games.fixture";
 import { ILLUSTRATIVE_FACTIONS } from "@/mock-data/fixtures/factions.fixture";
 import {
@@ -53,7 +54,7 @@ const ILLUSTRATIVE_ACHIEVEMENT_TEMPLATES: AchievementTemplate[] = [
   {
     id: "ach-gate-seeker",
     title: "Badge 2",
-    description: "Unlocked campus Level 1 QR.",
+    description: "Unlocked Level 1 via Level 0 campus QR.",
     category: "quest",
     minLevel: 1,
   },
@@ -244,12 +245,23 @@ export function resolvePublicPlayerProfile(
     isLeaderboardEmpty
   );
 
-  const rankedEntry = individualEntries.find((e) => e.id === rosterMember.id) ?? null;
-  const teamEntry = rosterMember.factionId
-    ? teamEntries.find((t) => t.id === rosterMember.factionId) ?? null
+  const assignmentValidation = validatePlayerCharacterTeamAssignment(
+    rosterMember,
+    { requireAssignment: true }
+  );
+  const resolvedTeamId = assignmentValidation.ok
+    ? assignmentValidation.assignment.teamId
     : null;
-  const staticTeam = rosterMember.factionId
-    ? ILLUSTRATIVE_FACTIONS.find((f) => f.id === rosterMember.factionId) ?? null
+  const resolvedCharacterId = assignmentValidation.ok
+    ? assignmentValidation.assignment.characterId
+    : rosterMember.characterId;
+
+  const rankedEntry = individualEntries.find((e) => e.id === rosterMember.id) ?? null;
+  const teamEntry = resolvedTeamId
+    ? teamEntries.find((t) => t.id === resolvedTeamId) ?? null
+    : null;
+  const staticTeam = resolvedTeamId
+    ? ILLUSTRATIVE_FACTIONS.find((f) => f.id === resolvedTeamId) ?? null
     : null;
   const teamMemberRow = teamEntry?.allMembers.find((m) => m.id === rosterMember.id) ?? null;
 
@@ -265,14 +277,14 @@ export function resolvePublicPlayerProfile(
     snapshot.balances.officialPoints === 0;
 
   const character = findCharacterByNameOrId(
-    isCurrentUser ? snapshot.player?.characterId : undefined,
+    resolvedCharacterId,
     rosterMember.characterName
   );
 
   const allAchievements = buildAchievements(
     rosterMember.officialPoints,
     unlockedLevel,
-    Boolean(rosterMember.factionId),
+    Boolean(resolvedTeamId),
     isEmptyExtras
   );
 
@@ -334,6 +346,14 @@ export function resolveMyProfileData(
     return null;
   }
 
+  const assignmentValidation = validatePlayerCharacterTeamAssignment(
+    snapshot.player,
+    { requireAssignment: true }
+  );
+  if (!assignmentValidation.ok) {
+    return null;
+  }
+
   const publicProfile = resolvePublicPlayerProfile(
     snapshot.player.handle,
     snapshot,
@@ -348,7 +368,7 @@ export function resolveMyProfileData(
   const fullAchievements = buildAchievements(
     snapshot.balances.officialPoints,
     snapshot.levelInfo.currentLevel,
-    Boolean(snapshot.player.factionId),
+    Boolean(assignmentValidation.assignment.teamId),
     snapshot.levelInfo.currentLevel === 0 &&
       snapshot.balances.officialPoints === 0
   );

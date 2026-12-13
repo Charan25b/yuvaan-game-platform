@@ -40,7 +40,7 @@ export const RULES_SECTIONS: Record<
     summary:
       "Sign in with a student account to save points, credits, and inventory. You begin at Level 0 with full access to all Arena mini-games.",
     bullets: [
-      "Onboarding sets your display name, handle, avatar, and placeholder character (cosmetic only).",
+      "Onboarding sets your display name, handle, and avatar; your character and derived Team are assigned by event organizers.",
       "Private account info, Store Points, Game Credits, and inventory never appear on public player profiles.",
     ],
   },
@@ -51,8 +51,8 @@ export const RULES_SECTIONS: Record<
     summary:
       "Your global level (0–6) sets your Official Competition Points cap across all mini-games—it never locks game access.",
     bullets: [
-      "Every QR level (1–6) has a unique campus QR poster and can be unlocked once permanently.",
-      "Level 0 can unlock Level 1 immediately; Levels 1–5 require reaching your current Official cap before scanning the next level QR.",
+      "Campus QR codes (Level 0–5 QRs) unlock Levels 1–6 permanently and only once each.",
+      "Level 0 QR unlocks Level 1 immediately; Level 1–5 QRs require reaching your current Official cap before unlocking the next level.",
       "Level 6 removes the Official Competition Points cap.",
       "Scan the required level QR before playing to make upcoming credited runs eligible for Official Points.",
     ],
@@ -79,11 +79,11 @@ export const RULES_SECTIONS: Record<
       "Individual and Team standings rank competitors strictly by Official Competition Points.",
     bullets: [
       "Individual Leaderboards sort players from highest Official Points down; public links open competition-only profiles.",
-      "Teams rank by the combined Official Points of their listed members.",
+      "Each of the 4 Teams corresponds 1-to-1 to one organizer-assigned character; players cannot switch Teams.",
       "Final live competition schedule and qualification format will be posted on Home & Events.",
     ],
     openDecisionNote:
-      "Final team assignment rules, tie-breakers, team scoring formulas, and live-final qualification remain [OPEN DECISION].",
+      "Final tie-breakers, team scoring formulas, and live-final qualification remain [OPEN DECISION].",
   },
   store: {
     id: "game-store",

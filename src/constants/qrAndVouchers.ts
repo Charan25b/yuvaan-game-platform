@@ -13,7 +13,7 @@ export const QR_SCANNER_COPY = {
   manualToggleLabel: "Enter code instead",
   manualHideLabel: "Use camera instead",
   manualFieldLabel: "Enter code manually",
-  manualFieldPlaceholder: "e.g. YUVAAN-LVL-4",
+  manualFieldPlaceholder: "e.g. YUVAAN-LVL-0",
   manualSubmitLabel: "Check Code",
   manualFutureNote: "Printed posters will show fallback codes in live mode.",
   emptyCodeError: "Enter a code before submitting.",

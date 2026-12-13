@@ -24,18 +24,18 @@ export function QrSimControls({
 }: QrSimControlsProps) {
   const { currentLevel, isCapReached } = snapshot.levelInfo;
   const nextLevel = Math.min(6, currentLevel + 1) as GlobalLevel;
+  const targetQrPayload = buildMockQuestSamplePayload(currentLevel);
+  const previousUnlockedQrPayload =
+    currentLevel > 0
+      ? buildMockQuestSamplePayload((currentLevel - 1) as GlobalLevel)
+      : null;
 
   const validActionLabel =
     currentLevel === 6
-      ? "Simulate Level 6 QR (Already Max)"
+      ? "Simulate Level 5 QR (Already Max)"
       : currentLevel === 0 || isCapReached
-        ? `Simulate Valid Level ${nextLevel} QR Unlock`
-        : `Simulate Level ${nextLevel} QR (Tests Cap Guard)`;
-
-  const nextLevelPayload = buildMockQuestSamplePayload(nextLevel);
-  const alreadyUnlockedPayload = buildMockQuestSamplePayload(
-    Math.max(1, currentLevel) as GlobalLevel
-  );
+        ? `Simulate Valid Level ${currentLevel} QR (Unlocks LVL ${nextLevel})`
+        : `Simulate Level ${currentLevel} QR (Tests Cap Guard)`;
 
   return (
     <div className={styles.box} aria-label="Development QR outcome simulator">
@@ -50,7 +50,7 @@ export function QrSimControls({
           size="sm"
           fullWidth
           disabled={isScanning}
-          onClick={() => onSimulateProbe(nextLevelPayload)}
+          onClick={() => onSimulateProbe(targetQrPayload)}
         >
           {isScanning ? "Simulating Scan..." : validActionLabel}
         </Button>
@@ -59,8 +59,12 @@ export function QrSimControls({
           variant="secondary"
           size="sm"
           fullWidth
-          disabled={isScanning}
-          onClick={() => onSimulateProbe(alreadyUnlockedPayload)}
+          disabled={isScanning || previousUnlockedQrPayload === null}
+          onClick={() => {
+            if (previousUnlockedQrPayload) {
+              onSimulateProbe(previousUnlockedQrPayload);
+            }
+          }}
         >
           Simulate Already-Unlocked QR
         </Button>

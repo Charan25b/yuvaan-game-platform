@@ -224,9 +224,9 @@ export function MyProfileView() {
               ) : (
                 <div className={styles.subBoxCopy}>
                   <span className={styles.boxKicker}>Team Membership</span>
-                  <BadgePill tone="warning">Team Pending</BadgePill>
+                  <BadgePill tone="warning">Team Unassigned</BadgePill>
                   <span className={styles.boxMeta}>
-                    Team assignment rules remain [OPEN DECISION].
+                    Team assignment could not be derived from character data.
                   </span>
                 </div>
               )}
@@ -353,8 +353,8 @@ export function MyProfileView() {
               </>
             ) : (
               <div className={styles.emptyNotice}>
-                Team assignment is currently <strong>Team Pending</strong>. Your
-                team contribution summary will appear once teams are assigned.
+                Team assignment is unavailable because character and Team verification
+                did not complete.
               </div>
             )}
           </div>

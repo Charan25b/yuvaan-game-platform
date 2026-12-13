@@ -1,22 +1,27 @@
 import { MOCK_AUTH_CONFIG } from "@/mock-data/fixtures/auth.fixture";
+import { ILLUSTRATIVE_FACTIONS } from "@/mock-data/fixtures/factions.fixture";
 import {
   MOCK_AVATAR_OPTIONS,
-  MOCK_CHARACTER_OPTIONS,
-  ONBOARDING_FACTION_NOTE,
+  ONBOARDING_ASSIGNMENT_NOTE,
 } from "@/mock-data/fixtures/onboarding.fixture";
 import {
+  resolveOrganizerAssignedIdentity,
   simulateMockCompleteOnboarding,
   simulateMockHandleAvailability,
   simulateMockLogin,
   simulateMockPasswordReset,
   simulateMockRegister,
   validateMockHandleFormat,
+  type OrganizerAssignmentLookupOverrides,
 } from "@/mock-data/mockClient";
 import type {
   AvatarOption,
+  FactionSummary,
   FantasyCharacterOption,
   PlayerSessionSnapshot,
 } from "@/types/platform";
+
+export type { OrganizerAssignmentLookupOverrides };
 
 /**
  * Auth & Onboarding Service Boundary.
@@ -29,14 +34,30 @@ export function getAuthGateConfig() {
 
 export function getOnboardingCatalog(): {
   avatars: AvatarOption[];
-  characters: FantasyCharacterOption[];
-  teamPendingNote: string;
+  assignmentNote: string;
 } {
   return {
     avatars: MOCK_AVATAR_OPTIONS,
-    characters: MOCK_CHARACTER_OPTIONS,
-    teamPendingNote: ONBOARDING_FACTION_NOTE,
+    assignmentNote: ONBOARDING_ASSIGNMENT_NOTE,
   };
+}
+
+export function getOrganizerAssignedPreview(
+  account: { email?: string; playerId?: string },
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
+): {
+  character: FantasyCharacterOption;
+  team: FactionSummary;
+} {
+  const { character, mapping } = resolveOrganizerAssignedIdentity(
+    account,
+    organizerOverrides
+  );
+  const team = ILLUSTRATIVE_FACTIONS.find((f) => f.id === mapping.teamId);
+  if (!team) {
+    throw new Error(`Missing Team summary for "${mapping.teamId}".`);
+  }
+  return { character, team };
 }
 
 export function validateHandleFormat(rawHandle: string): string | null {
@@ -46,18 +67,26 @@ export function validateHandleFormat(rawHandle: string): string | null {
 export function loginWithCredentials(
   email: string,
   credential: string,
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
-  return simulateMockLogin(email, credential, forceFailure);
+  return simulateMockLogin(email, credential, forceFailure, organizerOverrides);
 }
 
 export function registerStudentAccount(
   email: string,
   credential: string,
   confirmCredential: string,
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
-  return simulateMockRegister(email, credential, confirmCredential, forceFailure);
+  return simulateMockRegister(
+    email,
+    credential,
+    confirmCredential,
+    forceFailure,
+    organizerOverrides
+  );
 }
 
 export function requestCredentialReset(
@@ -79,10 +108,11 @@ export function completeStudentOnboarding(
     displayName: string;
     handle: string;
     avatarId: string;
-    characterId: string;
     email?: string;
+    playerId?: string;
   },
-  forceFailure = false
+  forceFailure = false,
+  organizerOverrides?: OrganizerAssignmentLookupOverrides
 ): Promise<PlayerSessionSnapshot> {
-  return simulateMockCompleteOnboarding(input, forceFailure);
+  return simulateMockCompleteOnboarding(input, forceFailure, organizerOverrides);
 }

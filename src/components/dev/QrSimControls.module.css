@@ -3,9 +3,9 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: var(--border-ink-width) dashed var(--status-warning);
-  background-color: var(--status-warning-bg);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-control);
+  background-color: var(--surface-page);
 }
 
 .header {
@@ -13,29 +13,23 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .devBadge {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--status-warning-text);
+  color: var(--action-text);
 }
 
 .hint {
   font-size: 0.74rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
-}
-
-.grid > * {
-  max-width: 100%;
-  white-space: normal;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }

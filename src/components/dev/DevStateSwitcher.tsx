@@ -68,9 +68,10 @@ export function DevStateSwitcher() {
     pathname.startsWith("/onboarding") ||
     pathname.startsWith("/play");
 
-  const activePresetLabel =
-    PRESET_LIST.find((item) => item.key === activeDevPresetKey)?.label ??
-    activeDevPresetKey;
+  const activePresetLabel = isLoading
+    ? "Restoring..."
+    : (PRESET_LIST.find((item) => item.key === activeDevPresetKey)?.label ??
+      activeDevPresetKey);
 
   return (
     <aside
